@@ -266,16 +266,16 @@
             <div class="live-tiles" id="live-tiles">
               <div class="stage-placeholder" id="live-placeholder">
                 <div class="stage-empty-icon">
-                  <svg width="26" height="26" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.6">
+                  <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.6">
                     <path d="M23 7l-7 5 7 5V7z"></path>
                     <rect x="1" y="5" width="15" height="14" rx="2"></rect>
                   </svg>
                 </div>
-                <div class="stage-placeholder-title" id="stage-placeholder-title">Sẵn sàng giám sát</div>
-                <div class="stage-placeholder-desc" id="stage-placeholder-desc">
-                  Tick chọn camera cần theo dõi (chọn được nhiều camera cùng lúc — camera IP, webcam, điện thoại), kiểm tra quy định PPE bắt buộc rồi bật theo dõi.
+                <div class="stage-placeholder-title" id="stage-placeholder-title">Chưa có luồng camera đang chạy</div>
+                <div class="stage-placeholder-desc" id="stage-placeholder-desc" style="max-width: 360px;">
+                  Chọn camera (Fofu, Laptop, iVCam) ở thanh công cụ phía trên hoặc bấm Bắt đầu.
                 </div>
-                <button class="btn btn-primary" onclick="window.quickStartLive()">Bật theo dõi ngay</button>
+                <button class="btn btn-primary" onclick="window.quickStartLive()">Bắt đầu giám sát</button>
               </div>
             </div>
 
@@ -344,43 +344,57 @@
       <!-- ==================== VIEW 2: NHẬT KÝ VI PHẠM & MINH CHỨNG ==================== -->
       <section class="view-pane" id="view-events">
         <div class="view-scroll" style="overflow: hidden;">
-          <!-- Bộ lọc 1 dòng chuẩn VMS -->
+          <!-- Thanh tìm kiếm gọn + Nút Bộ lọc mở rộng -->
           <div class="filter-bar">
             <div class="filter-inputs">
-              <select class="select-control" id="filter-session" onchange="window.onManualSessionFilterChange()" style="max-width: 155px;">
-                <option value="">Tất cả phiên</option>
-                <option value="live">Phiên đang chạy</option>
-              </select>
-              <select class="select-control" id="filter-source" onchange="window.renderEventsTable()" style="max-width: 155px;">
+              <input type="text" class="input-control" id="filter-q" placeholder="Tìm ID người, mã phiên…" onkeydown="if(event.key==='Enter') window.runEventSearch()" style="width: 190px;">
+              <select class="select-control" id="filter-source" style="max-width: 195px;">
                 <option value="">Tất cả nguồn</option>
               </select>
-              <select class="select-control" id="filter-state" onchange="window.renderEventsTable()" style="max-width: 135px;">
-                <option value="">Tất cả trạng thái</option>
-                <option value="active">Đang vi phạm</option>
-                <option value="pending_verification">Chờ xác minh</option>
-                <option value="in_progress">Đang xử lý</option>
-                <option value="pending_observation">Chờ quan sát</option>
-                <option value="closed">Đã đóng</option>
-              </select>
-              <select class="select-control" id="filter-ppe" onchange="window.renderEventsTable()" style="max-width: 125px;">
-                <option value="">Tất cả PPE</option>
-                <option value="helmet">[M] Mũ</option>
-                <option value="vest">[A] Áo</option>
-                <option value="gloves">[G] Găng</option>
-                <option value="goggles">[K] Kính</option>
-                <option value="boots">[U] Ủng</option>
-              </select>
-              <input type="date" class="input-control" id="filter-date-from" onchange="window.renderEventsTable()" onclick="window.openDatePicker(this)" title="Từ ngày" style="width: 118px;">
-              <input type="date" class="input-control" id="filter-date-to" onchange="window.renderEventsTable()" onclick="window.openDatePicker(this)" title="Đến ngày" style="width: 118px;">
-              <input type="text" class="input-control" id="filter-q" placeholder="Tìm ID, phiên…" oninput="window.renderEventsTable()" style="width: 120px;">
-              <button class="btn btn-sm" onclick="window.resetEventFilters()" title="Xóa bộ lọc">Xóa lọc</button>
+              <button class="btn btn-primary" onclick="window.runEventSearch()">Tìm kiếm</button>
+
+              <div class="quick-policy-wrap">
+                <button class="btn" onclick="window.toggleEventFilterPopover(event)" id="events-filter-btn">
+                  <span>Bộ lọc</span>
+                  <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="14" height="14"><path d="M6 9l6 6 6-6"></path></svg>
+                </button>
+                <div class="quick-policy-drawer" id="events-filter-popover" style="left: 0; right: auto; width: 320px;" onclick="event.stopPropagation()">
+                  <strong style="font-size: 13px; color: var(--text-primary);">Bộ lọc nâng cao</strong>
+                  <select class="select-control" id="filter-session" onchange="window.onManualSessionFilterChange()" style="width: 100%;">
+                    <option value="">Tất cả phiên</option>
+                    <option value="live">Phiên đang chạy</option>
+                  </select>
+                  <select class="select-control" id="filter-state" style="width: 100%;">
+                    <option value="">Tất cả trạng thái</option>
+                    <option value="active">Đang vi phạm</option>
+                    <option value="pending_verification">Chờ xác minh</option>
+                    <option value="in_progress">Đang xử lý</option>
+                    <option value="pending_observation">Chờ quan sát</option>
+                    <option value="closed">Đã đóng</option>
+                  </select>
+                  <select class="select-control" id="filter-ppe" style="width: 100%;">
+                    <option value="">Tất cả PPE thiếu</option>
+                    <option value="helmet">[M] Mũ bảo hộ</option>
+                    <option value="vest">[A] Áo phản quang</option>
+                    <option value="gloves">[G] Găng tay</option>
+                    <option value="goggles">[K] Kính bảo hộ</option>
+                    <option value="boots">[U] Ủng bảo hộ</option>
+                  </select>
+                  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
+                    <input type="date" class="input-control" id="filter-date-from" onclick="window.openDatePicker(this)" title="Từ ngày">
+                    <input type="date" class="input-control" id="filter-date-to" onclick="window.openDatePicker(this)" title="Đến ngày">
+                  </div>
+                  <div style="display: flex; justify-content: space-between; gap: 6px; margin-top: 4px;">
+                    <button class="btn btn-sm" onclick="window.resetEventFilters()">Đặt lại</button>
+                    <button class="btn btn-sm btn-primary" onclick="window.runEventSearch(); window.toggleEventFilterPopover();">Áp dụng</button>
+                  </div>
+                </div>
+              </div>
             </div>
 
             <div class="filter-inputs">
-              <button class="btn btn-sm" onclick="window.pruneMissingEvents()" title="Xóa khỏi danh sách các sự kiện đã mất tệp ảnh minh chứng">
-                <span>Dọn mất ảnh</span>
-              </button>
-              <button class="btn btn-sm" onclick="window.openEvidenceFolder()" title="Mở thư mục lưu ảnh minh chứng">
+              <button class="btn btn-sm" onclick="window.pruneMissingEvents()" title="Xóa các sự kiện đã mất tệp ảnh">Dọn mất ảnh</button>
+              <button class="btn btn-sm" onclick="window.openEvidenceFolder()" title="Mở thư mục ảnh minh chứng">
                 <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"></path></svg>
               </button>
               <button class="btn btn-sm" onclick="window.exportEvents('csv')" title="Xuất CSV (Ctrl+E)">CSV</button>
@@ -670,91 +684,110 @@
               </div>
             </div>
 
-            <!-- Cột Phải: Phát hiện & Mô hình (Có thể chỉnh sửa và lưu Ctrl+S) -->
-            <div class="panel">
-              <div class="panel-header">
-                <div class="panel-title">Phát hiện &amp; Mô hình</div>
-              </div>
-              <div class="panel-body">
-                <div class="form-row">
-                  <span class="form-label">Phần cứng đang hoạt động</span>
-                  <span class="mono" id="sys-gpu-info">CPU</span>
+            <!-- Cột Phải: Quản lý nguồn Camera & Cấu hình AI nâng cao -->
+            <div style="display: flex; flex-direction: column; gap: 12px;">
+              <!-- Quản lý nguồn Camera (Thêm / Xóa nguồn trực tiếp) -->
+              <div class="panel">
+                <div class="panel-header">
+                  <div class="panel-title">Quản lý nguồn Camera</div>
                 </div>
-                <div class="form-row">
-                  <span class="form-label">Tệp trọng số Detector</span>
-                  <span class="mono" id="sys-det-weights" style="word-break: break-all;">outputs/train/yolo11s_ppe6_c6_ft/weights/best.pt</span>
-                </div>
-                <div class="form-row">
-                  <span class="form-label">Mã kiểm tra SHA-256</span>
-                  <span class="mono" id="sys-det-sha">Đã xác thực</span>
-                </div>
-
-                <div class="form-row">
-                  <div>
-                    <div class="form-label">Kích thước ảnh suy luận (imgsz)</div>
-                    <div class="form-hint">Độ phân giải đầu vào YOLO11 (px)</div>
+                <div class="panel-body" style="display: flex; flex-direction: column; gap: 10px;">
+                  <div id="settings-sources-list" style="display: flex; flex-direction: column; gap: 6px;"></div>
+                  <div style="display: grid; grid-template-columns: 1fr 1.3fr auto; gap: 6px; padding-top: 8px; border-top: 1px solid var(--border-subtle);">
+                    <input type="text" class="input-control" id="set-add-cam-name" placeholder="Tên vị trí (vd: Cổng phụ)">
+                    <input type="text" class="input-control mono" id="set-add-cam-url" placeholder="rtsp://... hoặc http://.../stream.mjpg">
+                    <button class="btn btn-primary" onclick="window.addCameraFromSettings()">+ Thêm</button>
                   </div>
-                  <input type="number" class="input-control mono" id="set-det-imgsz" value="960" step="32" min="320" max="1280" style="width: 110px;">
-                </div>
-
-                <div class="form-row">
-                  <div>
-                    <div class="form-label">Ngưỡng tin cậy Người / PPE (conf_person / conf_ppe)</div>
-                    <div class="form-hint">Ngưỡng phát hiện hộp người và trang bị (0.05 – 0.95)</div>
-                  </div>
-                  <div style="display: flex; gap: 6px; align-items: center;">
-                    <input type="number" class="input-control mono" id="set-det-conf-person" value="0.40" step="0.01" min="0.05" max="0.95" style="width: 80px;" title="conf_person">
-                    <span class="mono">/</span>
-                    <input type="number" class="input-control mono" id="set-det-conf-ppe" value="0.30" step="0.01" min="0.05" max="0.95" style="width: 80px;" title="conf_ppe">
-                  </div>
-                </div>
-
-                <div class="form-row">
-                  <div>
-                    <div class="form-label">Điều kiện quan sát (tau_in / tau_occ / area_min_px)</div>
-                    <div class="form-hint">Tỉ lệ trong khung, độ che khuất tối đa và diện tích vùng tối thiểu (px²)</div>
-                  </div>
-                  <div style="display: flex; gap: 6px; align-items: center;">
-                    <input type="number" class="input-control mono" id="set-comp-tau-in" value="0.70" step="0.05" min="0.1" max="1.0" style="width: 72px;" title="tau_in">
-                    <input type="number" class="input-control mono" id="set-comp-tau-occ" value="0.40" step="0.05" min="0.0" max="1.0" style="width: 72px;" title="tau_occ">
-                    <input type="number" class="input-control mono" id="set-comp-area-min" value="900" step="50" min="0" max="5000" style="width: 82px;" title="area_min_px">
-                  </div>
-                </div>
-
-                <div class="form-row">
-                  <div>
-                    <div class="form-label">Cửa sổ xác nhận thời gian (T_on / T_off / theta_on)</div>
-                    <div class="form-hint">Thời gian mở sự kiện (s), đóng khắc phục (s) và tỉ lệ khung thiếu</div>
-                  </div>
-                  <div style="display: flex; gap: 6px; align-items: center;">
-                    <input type="number" class="input-control mono" id="set-temp-ton" value="5.0" step="0.5" min="0.5" max="30.0" style="width: 72px;" title="T_on (giây)">
-                    <input type="number" class="input-control mono" id="set-temp-toff" value="2.0" step="0.5" min="0.5" max="30.0" style="width: 72px;" title="T_off (giây)">
-                    <input type="number" class="input-control mono" id="set-temp-theta" value="0.70" step="0.05" min="0.1" max="1.0" style="width: 76px;" title="theta_on">
-                  </div>
-                </div>
-
-                <div class="form-row">
-                  <div>
-                    <div class="form-label">Chu kỳ chụp minh chứng &amp; Nối sự kiện (s)</div>
-                    <div class="form-hint">Khoảng cách giữa 2 ảnh minh chứng và thời gian giữ vết ID (relink_max_gap_s)</div>
-                  </div>
-                  <div style="display: flex; gap: 6px; align-items: center;">
-                    <input type="number" class="input-control mono" id="set-ev-interval" value="3.0" step="0.5" min="0.5" max="60.0" style="width: 80px;" title="evidence_interval_s">
-                    <input type="number" class="input-control mono" id="set-ev-relink" value="10.0" step="1.0" min="1.0" max="120.0" style="width: 80px;" title="relink_max_gap_s">
-                  </div>
-                </div>
-
-                <div class="form-row" style="display: none;">
-                  <span class="mono" id="sys-det-params"></span>
-                  <span class="mono" id="sys-temporal-params"></span>
-                  <span class="mono" id="sys-comp-params"></span>
-                </div>
-
-                <div style="margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center;">
-                  <button class="btn" onclick="window.saveDiagnosticBundle()">Lưu gói chẩn đoán (.zip)</button>
-                  <button class="btn btn-primary" onclick="window.saveSystemSettings()">Lưu cài đặt (Ctrl+S)</button>
                 </div>
               </div>
+
+              <!-- Thông số kỹ thuật AI (Thu gọn trong Nâng cao để giao diện vận hành gọn gàng) -->
+              <details class="panel">
+                <summary class="panel-header" style="cursor: pointer; list-style: none;">
+                  <div class="panel-title">Nâng cao — Thông số mô hình &amp; Ngưỡng AI</div>
+                  <span style="font-size: 12px; color: var(--text-muted);">Bấm để mở rộng ▾</span>
+                </summary>
+                <div class="panel-body">
+                  <div class="form-row">
+                    <span class="form-label">Phần cứng đang hoạt động</span>
+                    <span class="mono" id="sys-gpu-info">CPU</span>
+                  </div>
+                  <div class="form-row">
+                    <span class="form-label">Tệp trọng số Detector</span>
+                    <span class="mono" id="sys-det-weights" style="word-break: break-all;">outputs/train/yolo11s_ppe6_c6_ft/weights/best.pt</span>
+                  </div>
+                  <div class="form-row">
+                    <span class="form-label">Mã kiểm tra SHA-256</span>
+                    <span class="mono" id="sys-det-sha">Đã xác thực</span>
+                  </div>
+
+                  <div class="form-row">
+                    <div>
+                      <div class="form-label">Kích thước ảnh suy luận (imgsz)</div>
+                      <div class="form-hint">Độ phân giải đầu vào YOLO11 (px)</div>
+                    </div>
+                    <input type="number" class="input-control mono" id="set-det-imgsz" value="960" step="32" min="320" max="1280" style="width: 110px;">
+                  </div>
+
+                  <div class="form-row">
+                    <div>
+                      <div class="form-label">Ngưỡng tin cậy Người / PPE (conf_person / conf_ppe)</div>
+                      <div class="form-hint">Ngưỡng phát hiện hộp người và trang bị (0.05 – 0.95)</div>
+                    </div>
+                    <div style="display: flex; gap: 6px; align-items: center;">
+                      <input type="number" class="input-control mono" id="set-det-conf-person" value="0.40" step="0.01" min="0.05" max="0.95" style="width: 80px;" title="conf_person">
+                      <span class="mono">/</span>
+                      <input type="number" class="input-control mono" id="set-det-conf-ppe" value="0.30" step="0.01" min="0.05" max="0.95" style="width: 80px;" title="conf_ppe">
+                    </div>
+                  </div>
+
+                  <div class="form-row">
+                    <div>
+                      <div class="form-label">Điều kiện quan sát (tau_in / tau_occ / area_min_px)</div>
+                      <div class="form-hint">Tỉ lệ trong khung, độ che khuất tối đa và diện tích vùng tối thiểu (px²)</div>
+                    </div>
+                    <div style="display: flex; gap: 6px; align-items: center;">
+                      <input type="number" class="input-control mono" id="set-comp-tau-in" value="0.70" step="0.05" min="0.1" max="1.0" style="width: 72px;" title="tau_in">
+                      <input type="number" class="input-control mono" id="set-comp-tau-occ" value="0.40" step="0.05" min="0.0" max="1.0" style="width: 72px;" title="tau_occ">
+                      <input type="number" class="input-control mono" id="set-comp-area-min" value="900" step="50" min="0" max="5000" style="width: 82px;" title="area_min_px">
+                    </div>
+                  </div>
+
+                  <div class="form-row">
+                    <div>
+                      <div class="form-label">Cửa sổ xác nhận thời gian (T_on / T_off / theta_on)</div>
+                      <div class="form-hint">Thời gian mở sự kiện (s), đóng khắc phục (s) và tỉ lệ khung thiếu</div>
+                    </div>
+                    <div style="display: flex; gap: 6px; align-items: center;">
+                      <input type="number" class="input-control mono" id="set-temp-ton" value="5.0" step="0.5" min="0.5" max="30.0" style="width: 72px;" title="T_on (giây)">
+                      <input type="number" class="input-control mono" id="set-temp-toff" value="2.0" step="0.5" min="0.5" max="30.0" style="width: 72px;" title="T_off (giây)">
+                      <input type="number" class="input-control mono" id="set-temp-theta" value="0.70" step="0.05" min="0.1" max="1.0" style="width: 76px;" title="theta_on">
+                    </div>
+                  </div>
+
+                  <div class="form-row">
+                    <div>
+                      <div class="form-label">Chu kỳ chụp minh chứng &amp; Nối sự kiện (s)</div>
+                      <div class="form-hint">Khoảng cách giữa 2 ảnh minh chứng và thời gian giữ vết ID</div>
+                    </div>
+                    <div style="display: flex; gap: 6px; align-items: center;">
+                      <input type="number" class="input-control mono" id="set-ev-interval" value="3.0" step="0.5" min="0.5" max="60.0" style="width: 80px;" title="evidence_interval_s">
+                      <input type="number" class="input-control mono" id="set-ev-relink" value="10.0" step="1.0" min="1.0" max="120.0" style="width: 80px;" title="relink_max_gap_s">
+                    </div>
+                  </div>
+
+                  <div class="form-row" style="display: none;">
+                    <span class="mono" id="sys-det-params"></span>
+                    <span class="mono" id="sys-temporal-params"></span>
+                    <span class="mono" id="sys-comp-params"></span>
+                  </div>
+
+                  <div style="margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center;">
+                    <button class="btn" onclick="window.saveDiagnosticBundle()">Lưu gói chẩn đoán (.zip)</button>
+                    <button class="btn btn-primary" onclick="window.saveSystemSettings()">Lưu cài đặt (Ctrl+S)</button>
+                  </div>
+                </div>
+              </details>
             </div>
           </div>
         </div>

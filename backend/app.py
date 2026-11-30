@@ -811,10 +811,33 @@ def get_stats(source_id: Optional[str] = None, session_id: Optional[str] = None)
 def list_sources():
     conn = get_db()
     cur = conn.cursor()
-    cur.execute("SELECT * FROM sources ORDER BY source_id")
+    cur.execute("SELECT * FROM sources WHERE is_active = 1 ORDER BY source_id")
     rows = [dict(r) for r in cur.fetchall()]
     conn.close()
     return rows
+
+
+@app.delete("/api/sources/{source_id}")
+def delete_source(source_id: str):
+    """Xóa hoặc ẩn nguồn camera/video khỏi danh sách lựa chọn."""
+    lv = _LIVES.get(source_id)
+    if lv and lv.is_active():
+        lv.stop()
+    conn = get_db()
+    cur = conn.cursor()
+    cur.execute("SELECT source_id FROM sources WHERE source_id = ?", (source_id,))
+    if not cur.fetchone():
+        conn.close()
+        raise HTTPException(status_code=404, detail=f"Không tìm thấy nguồn {source_id}")
+    cur.execute("SELECT COUNT(*) FROM violation_events WHERE source_id = ?", (source_id,))
+    ev_cnt = cur.fetchone()[0]
+    if ev_cnt > 0 or source_id in ("cam0", "webcam0", "webcam1"):
+        cur.execute("UPDATE sources SET is_active = 0 WHERE source_id = ?", (source_id,))
+    else:
+        cur.execute("DELETE FROM sources WHERE source_id = ?", (source_id,))
+    conn.commit()
+    conn.close()
+    return {"status": "deleted", "source_id": source_id}
 
 
 @app.get("/api/sessions")
@@ -933,19 +956,18 @@ _LIVES: dict[str, LiveCamera] = {}   # source_id -> LiveCamera: nhiều camera c
 
 
 def _full_camera_catalog() -> list[dict]:
-    """Danh mục camera đầy đủ: catalog tĩnh (Fofu + webcam) + các nguồn URL người dùng
-    đã thêm (lưu trong bảng sources cột rtsp_url — sống qua lần khởi động lại).
-    Tên nguồn lấy theo database (người dùng có thể đổi thành tên khu vực trong xưởng)."""
+    """Danh mục camera đầy đủ: 3 camera mặc định + các nguồn URL người dùng thêm (chỉ lấy nguồn is_active = 1)."""
     items = load_camera_catalog()
     have = {i["source_id"] for i in items}
     conn = get_db()
     try:
         rows = conn.execute(
             "SELECT source_id, name, rtsp_url FROM sources "
-            "WHERE source_type = 'camera' AND rtsp_url IS NOT NULL AND rtsp_url != ''"
+            "WHERE source_type = 'camera' AND is_active = 1 AND rtsp_url IS NOT NULL AND rtsp_url != ''"
         ).fetchall()
-        names = {r["source_id"]: r["name"] for r in
-                 conn.execute("SELECT source_id, name FROM sources").fetchall()}
+        all_db = conn.execute("SELECT source_id, name, is_active FROM sources").fetchall()
+        names = {r["source_id"]: r["name"] for r in all_db}
+        inactive = {r["source_id"] for r in all_db if r["is_active"] == 0}
     finally:
         conn.close()
     for r in rows:
@@ -958,12 +980,15 @@ def _full_camera_catalog() -> list[dict]:
             "source_type": "camera",
             "in_use": False,
         })
-    # tên đã đặt lại trong database (tên khu vực) ưu tiên hơn tên mặc định
+    result = []
     for item in items:
+        if item["source_id"] in inactive:
+            continue
         db_name = names.get(item["source_id"])
         if db_name:
             item["name"] = db_name
-    return items
+        result.append(item)
+    return result
 
 
 def get_live(source_id: str) -> LiveCamera:

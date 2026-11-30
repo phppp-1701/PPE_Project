@@ -173,17 +173,16 @@ def rename_source(source_id, name):
 
 
 def ensure_default_sources():
-    """Tạo sẵn các nguồn video mặc định kèm chính sách 6 lớp."""
+    """Tạo sẵn 3 nguồn camera mặc định đại diện cho 3 khu vực: Fofu, Laptop, iVCam."""
     conn = get_db()
     cur = conn.cursor()
     now = datetime.now().isoformat()
     default_ppe = json.dumps(["helmet", "vest", "gloves", "goggles", "boots"])
 
     sources = [
-        ("video", "Luồng Video Trực tiếp / Mặc định", "video", None),
-        ("video4", "Video 4 (Công trường 3 công nhân)", "video", None),
-        ("video5", "Video 5 (Công trường bắt tay)", "video", None),
-        ("video6", "Video 6 (Công trường cắt biên chân)", "video", None),
+        ("cam0", "CAM-IP01 | Camera Fofu (Khu vực 1)", "camera", None),
+        ("webcam0", "CAM-USB01 | Webcam Laptop (Khu vực 2)", "camera", None),
+        ("webcam1", "CAM-USB02 | Camera iVCam (Khu vực 3)", "camera", None),
     ]
 
     for sid, name, stype, url in sources:

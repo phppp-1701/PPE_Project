@@ -131,6 +131,8 @@ function renderCameraPicker() {
           <span class="camera-check-name">${c.name}</span>
           <button class="btn btn-sm" title="Đặt tên khu vực cho camera này"
                   onclick="event.preventDefault(); window.renameSourcePrompt('${c.source_id}')">✎</button>
+          <button class="btn btn-sm" title="Xóa nguồn camera này" style="color: var(--text-muted);"
+                  onclick="event.preventDefault(); window.deleteSourceItem('${c.source_id}')">×</button>
           ${running ? '<span class="badge badge-ok">Đang chạy</span>' : ''}
         </label>
       `;

@@ -229,30 +229,31 @@ def standard_camera_name(source_id: str, label: str) -> str:
 
 
 def load_camera_catalog() -> list[dict]:
-    """Danh mục camera người dùng có thể chọn theo dõi:
-    - cam0: camera IP từ configs/live.yaml (Fofu qua bridge MJPEG) — source_id giữ nguyên
-      cho khớp dữ liệu sự kiện/policy cũ;
-    - webcam{index}: các webcam quét được trên máy.
+    """Danh mục 3 camera mặc định đại diện cho 3 khu vực:
+    - cam0: Camera Fofu (IP bridge)
+    - webcam0: Webcam Laptop
+    - webcam1: Camera iVCam (USB/ảo)
     """
     cfg = load_live_config()
     items = [{
         "source_id": str(cfg.get("source_id", "cam0")),
-        "name": standard_camera_name(str(cfg.get("source_id", "cam0")), str(cfg.get("source_name", "Camera IP"))),
+        "name": standard_camera_name(str(cfg.get("source_id", "cam0")), "Camera Fofu"),
         "camera_index": cfg.get("camera_index", 0),
         "source_type": "camera",
-        "in_use": False,   # app.py gán lại theo trạng thái phiên
+        "in_use": False,
     }]
-    try:
-        for cam in probe_cameras(max_index=3, active_indices=[]):
-            items.append({
-                "source_id": f"webcam{cam['index']}",
-                "name": standard_camera_name(f"webcam{cam['index']}", f"Webcam {cam['index']}"),
-                "camera_index": int(cam["index"]),
-                "source_type": "camera",
-                "in_use": False,
-            })
-    except Exception:
-        pass
+    usb_defaults = [
+        ("webcam0", "CAM-USB01 | Webcam Laptop", 0),
+        ("webcam1", "CAM-USB02 | Camera iVCam", 1),
+    ]
+    for sid, label, idx in usb_defaults:
+        items.append({
+            "source_id": sid,
+            "name": label,
+            "camera_index": idx,
+            "source_type": "camera",
+            "in_use": False,
+        })
     return items
 
 

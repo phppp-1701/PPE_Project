@@ -18,11 +18,11 @@
   --cds-border-strong: #6f6f6f;      /* Đường viền focus, input active */
   --cds-border-interactive: #0f62fe; /* Focus outline chuẩn Carbon */
 
-  /* --- 3. TYPOGRAPHY COLORS --- */
+  /* --- 3. TYPOGRAPHY COLORS (WCAG AA High-Legibility) --- */
   --cds-text-primary: #f4f4f4;       /* Văn bản chính, số liệu */
-  --cds-text-secondary: #c6c6c6;     /* Nhãn cột, mô tả phụ */
-  --cds-text-helper: #8d8d8d;        /* Timestamp phụ, caption, phím tắt */
-  --cds-text-disabled: #525252;      /* Phần tử vô hiệu hóa */
+  --cds-text-secondary: #d4d4d4;     /* Nhãn cột, mô tả phụ */
+  --cds-text-helper: #a8a8a8;        /* Timestamp phụ, caption, phím tắt */
+  --cds-text-disabled: #6f6f6f;      /* Phần tử vô hiệu hóa */
 
   /* --- 4. SEMANTIC SEVERITY (Chỉ xuất hiện khi có sự kiện vi phạm thực tế) --- */
   --vms-alarm-red: #da1e28;          /* Vi phạm an toàn đang mở (Carbon Red 60) */
@@ -46,10 +46,10 @@
   --vms-font-ui: "Be Vietnam Pro", "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --vms-font-mono: "IBM Plex Mono", "JetBrains Mono", Consolas, monospace;
 
-  --vms-type-display: 16px;          /* Tiêu đề trang, Counter số lượng lớn */
-  --vms-type-body: 13px;             /* Văn bản đọc chính, nội dung bảng */
-  --vms-type-label: 12px;            /* Nhãn bảng, trạng thái, nút nhỏ */
-  --vms-type-caption: 11px;          /* Timestamp, ID kỹ thuật, badge nhỏ */
+  --vms-type-display: 17px;          /* Tiêu đề trang, Counter số lượng lớn */
+  --vms-type-body: 14px;             /* Văn bản đọc chính, nội dung bảng */
+  --vms-type-label: 13px;            /* Nhãn bảng, trạng thái, nút nhỏ */
+  --vms-type-caption: 12px;          /* Timestamp, ID kỹ thuật, badge nhỏ */
 
   /* --- 6. SPACING SCALE (Carbon 4px/8px compact layout) --- */
   --vms-space-2: 2px;

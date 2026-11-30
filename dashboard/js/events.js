@@ -21,6 +21,7 @@ export const eventsState = {
   currentPage: 1,
   pageSize: 50,
   sessionFilterTouched: false,
+  hasSearched: false,
   currentEventData: null,
   currentFrameIdx: 0,
 };
@@ -106,6 +107,22 @@ export function getFilteredEvents() {
   });
 }
 
+export function toggleEventFilterPopover(ev) {
+  if (ev) ev.stopPropagation();
+  const pop = document.getElementById('events-filter-popover');
+  if (pop) pop.classList.toggle('open');
+}
+
+export function runEventSearch(presetState = null) {
+  if (presetState !== null) {
+    const stEl = document.getElementById('filter-state');
+    if (stEl) stEl.value = presetState;
+  }
+  eventsState.hasSearched = true;
+  eventsState.currentPage = 1;
+  renderEventsTable();
+}
+
 export function resetEventFilters() {
   ['filter-source', 'filter-state', 'filter-ppe', 'filter-date-from', 'filter-date-to', 'filter-q'].forEach((id) => {
     const el = document.getElementById(id);
@@ -114,6 +131,7 @@ export function resetEventFilters() {
   const ses = document.getElementById('filter-session');
   if (ses) ses.value = '';
   eventsState.sessionFilterTouched = true;
+  eventsState.hasSearched = false;
   eventsState.currentPage = 1;
   renderEventsTable();
 }
@@ -163,6 +181,29 @@ export function renderEventsTable() {
   const tbody = document.getElementById('events-tbody');
   if (!tbody) return;
 
+  const pageInfo = document.getElementById('events-page-info');
+  const prevBtn = document.getElementById('events-prev-btn');
+  const nextBtn = document.getElementById('events-next-btn');
+
+  if (!eventsState.hasSearched) {
+    if (pageInfo) pageInfo.textContent = `Tổng ${eventsState.allEvents.length} bản ghi — chưa lọc`;
+    if (prevBtn) prevBtn.disabled = true;
+    if (nextBtn) nextBtn.disabled = true;
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="8" style="text-align: center; padding: 48px 20px; color: var(--text-muted);">
+          <div style="font-size: 14px; color: var(--text-secondary); margin-bottom: 12px;">
+            Chọn nguồn hoặc điều kiện tìm kiếm rồi bấm <strong>Tìm kiếm</strong> để hiển thị nhật ký vi phạm.
+          </div>
+          <div style="display: inline-flex; gap: 8px;">
+            <button class="btn btn-primary" onclick="window.runEventSearch('')">Xem tất cả (${eventsState.allEvents.length})</button>
+            <button class="btn" onclick="window.runEventSearch('pending_verification')">Lọc chờ xác minh</button>
+          </div>
+        </td>
+      </tr>`;
+    return;
+  }
+
   const sessionFilter = document.getElementById('filter-session')?.value || '';
   const filtered = getFilteredEvents();
   const total = filtered.length;
@@ -171,9 +212,6 @@ export function renderEventsTable() {
     eventsState.currentPage = totalPages;
   }
 
-  const pageInfo = document.getElementById('events-page-info');
-  const prevBtn = document.getElementById('events-prev-btn');
-  const nextBtn = document.getElementById('events-next-btn');
   if (pageInfo) {
     pageInfo.textContent = `Hiển thị ${total ? (eventsState.currentPage - 1) * eventsState.pageSize + 1 : 0}–${Math.min(
       total,

@@ -26,9 +26,11 @@ import {
   pruneMissingEvents,
   renderEventsTable,
   resetEventFilters,
+  runEventSearch,
   selectFrame,
   stepFrame,
   submitFeedback,
+  toggleEventFilterPopover,
   toggleFalseAlarmSection,
   viewEvent,
 } from './events.js';
@@ -612,8 +614,69 @@ export async function loadSettingsAndSystemInfo() {
       `tau_in=${tauInVal}, tau_occ=${tauOccVal}, area_min=${areaMinVal} px²`
     );
     setSysTxt('sys-gpu-info', sysInfo.compute?.active_device || 'CPU');
+
+    await renderSettingsSourcesList();
   } catch (err) {
     console.error('Lỗi tải cài đặt hệ thống:', err);
+  }
+}
+
+export async function renderSettingsSourcesList() {
+  const box = document.getElementById('settings-sources-list');
+  if (!box) return;
+  try {
+    const sources = await apiGet('/api/sources');
+    if (!sources.length) {
+      box.innerHTML = `<div style="color:var(--text-muted);font-size:13px;">Chưa có nguồn nào. Thêm nguồn camera bên dưới.</div>`;
+      return;
+    }
+    box.innerHTML = sources
+      .map(
+        (s) => `
+      <div class="form-row" style="padding: 8px 0;">
+        <div>
+          <div class="form-label" style="font-size: 13.5px;">${s.name}</div>
+          <div class="mono form-hint">${s.source_id}${s.rtsp_url ? ` · ${s.rtsp_url}` : ''}</div>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-sm" onclick="window.renameSourcePrompt('${s.source_id}')">Đổi tên</button>
+          <button class="btn btn-sm btn-danger" onclick="window.deleteSourceItem('${s.source_id}')">Xóa</button>
+        </div>
+      </div>`
+      )
+      .join('');
+  } catch (_) {}
+}
+
+export async function deleteSourceItem(sourceId) {
+  const ok = window.confirm(`Xóa nguồn "${sourceId}" khỏi danh sách?`);
+  if (!ok) return;
+  try {
+    await apiSend(`/api/sources/${encodeURIComponent(sourceId)}`, 'DELETE');
+    showToast(`Đã xóa nguồn ${sourceId}.`, 'ok');
+    await Promise.all([loadCamerasList(), refreshSourcesAndPolicies(), renderSettingsSourcesList()]);
+  } catch (err) {
+    showToast(`Không xóa được nguồn: ${err.message}`, 'danger');
+  }
+}
+
+export async function addCameraFromSettings() {
+  const nameEl = document.getElementById('set-add-cam-name');
+  const urlEl = document.getElementById('set-add-cam-url');
+  const name = (nameEl?.value || '').trim() || 'Camera ngoài';
+  const url = (urlEl?.value || '').trim();
+  if (!url) {
+    showToast('Vui lòng nhập URL stream (rtsp:// hoặc http://)', 'danger');
+    return;
+  }
+  try {
+    const data = await apiSend('/api/cameras/url', 'POST', { name, url });
+    showToast(`Đã thêm nguồn "${data.name}" (${data.source_id}).`, 'ok');
+    if (nameEl) nameEl.value = '';
+    if (urlEl) urlEl.value = '';
+    await Promise.all([loadCamerasList(), refreshSourcesAndPolicies(), renderSettingsSourcesList()]);
+  } catch (err) {
+    showToast(`Không thêm được camera: ${err.message}`, 'danger');
   }
 }
 
@@ -854,7 +917,11 @@ Object.assign(window, {
   schedulePolicySave,
   renderEvents: renderEventsTable,
   renderEventsTable,
+  runEventSearch,
+  toggleEventFilterPopover,
   resetEventFilters,
+  deleteSourceItem,
+  addCameraFromSettings,
   changeEventsPage,
   exportEvents,
   viewEvent,
