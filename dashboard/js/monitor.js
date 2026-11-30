@@ -440,6 +440,31 @@ export async function stopLive(sourceId) {
   if (sourceId && monitorState.focusedSourceId === sourceId) {
     monitorState.focusedSourceId = null;
   }
+  // Gỡ bỏ ngay tile trong giao diện để ẩn tức thì, không bị chớp ô đen
+  const grid = document.getElementById('live-tiles');
+  if (grid) {
+    if (sourceId) {
+      const tile = grid.querySelector(`.cam-tile[data-source="${CSS.escape(sourceId)}"]`);
+      if (tile) {
+        const img = tile.querySelector('img');
+        if (img) img.removeAttribute('src');
+        tile.remove();
+        delete monitorState.tileSessions[sourceId];
+      }
+    } else {
+      for (const tile of Array.from(grid.querySelectorAll('.cam-tile'))) {
+        const img = tile.querySelector('img');
+        if (img) img.removeAttribute('src');
+        tile.remove();
+      }
+      monitorState.tileSessions = {};
+    }
+    const remaining = grid.querySelectorAll('.cam-tile');
+    const placeholder = document.getElementById('live-placeholder');
+    if (placeholder) {
+      placeholder.style.display = remaining.length ? 'none' : 'flex';
+    }
+  }
   await loadCamerasList();
   await pollLive();
   if (window.fetchAllData) {
@@ -504,41 +529,46 @@ export async function pollLive() {
     return;   // backend chưa sẵn sàng (desktop đang khởi động)
   }
   const statuses = data.cameras || [];
-  monitorState.liveStatuses = statuses;
+  // Lọc chỉ các nguồn đang hoạt động (starting, running, stopping) hoặc có lỗi cần báo (error)
+  const activeStatuses = statuses.filter((s) => s.state && s.state !== 'idle');
+  monitorState.liveStatuses = activeStatuses;
 
   // tập phiên đang chạy: bộ lọc "live" của Nhật ký vi phạm dùng tập này
   monitorState.activeSessionIds = new Set(
-    statuses.filter((s) => s.session_id && (s.state === 'running' || s.state === 'starting')).map((s) => s.session_id)
+    activeStatuses.filter((s) => s.session_id && (s.state === 'running' || s.state === 'starting')).map((s) => s.session_id)
   );
 
   // focus: nguồn người dùng chọn, nếu mất thì lấy nguồn đầu tiên
-  if (!statuses.some((s) => s.source_id === monitorState.focusedSourceId)) {
-    monitorState.focusedSourceId = statuses.length ? statuses[0].source_id : null;
+  if (!activeStatuses.some((s) => s.source_id === monitorState.focusedSourceId)) {
+    monitorState.focusedSourceId = activeStatuses.length ? activeStatuses[0].source_id : null;
   }
-  const focused = statuses.find((s) => s.source_id === monitorState.focusedSourceId) || null;
+  const focused = activeStatuses.find((s) => s.source_id === monitorState.focusedSourceId) || null;
   if (focused) {
     monitorState.liveSourceId = focused.source_id;
     monitorState.liveSessionId = focused.session_id;
+  } else {
+    monitorState.liveSourceId = null;
+    monitorState.liveSessionId = null;
   }
 
   // tự đặt bộ lọc sự kiện về "live" khi một phiên mới xuất hiện
   const filSession = document.getElementById('filter-session');
   if (filSession) {
-    const hasNew = statuses.some((s) => s.session_id && (s.state === 'running' || s.state === 'starting'));
+    const hasNew = activeStatuses.some((s) => s.session_id && (s.state === 'running' || s.state === 'starting'));
     if (hasNew && filSession.value !== 'live') {
       filSession.value = 'live';
       if (window.onSessionFilterAutoChanged) window.onSessionFilterAutoChanged(true);
-    } else if (!hasNew && !s_statusesHasAnySession(statuses) && window.isSessionFilterUntouched && window.isSessionFilterUntouched()) {
+    } else if (!hasNew && !s_statusesHasAnySession(activeStatuses) && window.isSessionFilterUntouched && window.isSessionFilterUntouched()) {
       filSession.value = '';
     }
     if (window.renderEventsTable) window.renderEventsTable();
   }
 
-  renderAllTiles(statuses);
+  renderAllTiles(activeStatuses);
   renderPersonsInspector(focused);
 
   // nhãn tổng trên topbar + thanh trạng thái đáy
-  const runningCount = statuses.filter((s) => s.state === 'running').length;
+  const runningCount = activeStatuses.filter((s) => s.state === 'running').length;
   const stateBadge = document.getElementById('live-state');
   if (stateBadge) {
     stateBadge.textContent = runningCount
@@ -546,13 +576,13 @@ export async function pollLive() {
       : (focused ? (LIVE_STATE_LABELS[focused.state] || focused.state) : 'Đang dừng');
     stateBadge.className = `badge ${runningCount ? 'badge-ok' : (focused && focused.state === 'error' ? 'badge-danger' : 'badge-neutral')}`;
   }
-  updateBottomStatusBar(focused, runningCount, statuses.length);
+  updateBottomStatusBar(focused, runningCount, activeStatuses.length);
 
   // nút điều khiển
   const startBtn = document.getElementById('live-start');
   const stopBtn = document.getElementById('live-stop');
   const pauseBtn = document.getElementById('live-pause');
-  const fileStatus = statuses.find((s) => s.source_type === 'file');
+  const fileStatus = activeStatuses.find((s) => s.source_type === 'file');
   const anyActive = statuses.some((s) => s.state === 'starting' || s.state === 'running');
   if (startBtn) startBtn.disabled = false;
   if (stopBtn) stopBtn.disabled = !statuses.length;
@@ -593,18 +623,21 @@ function renderAllTiles(statuses) {
   const grid = document.getElementById('live-tiles');
   if (!grid) return;
   const placeholder = document.getElementById('live-placeholder');
+  const visible = (statuses || []).filter((s) => s.state && s.state !== 'idle');
 
-  // xóa tile của nguồn đã dừng
+  // xóa tile của nguồn đã dừng hoặc không còn hiển thị
   for (const el of Array.from(grid.querySelectorAll('.cam-tile'))) {
     const sid = el.getAttribute('data-source');
-    if (!statuses.some((s) => s.source_id === sid)) {
+    if (!visible.some((s) => s.source_id === sid)) {
+      const img = el.querySelector('img');
+      if (img) img.removeAttribute('src');
       el.remove();
       delete monitorState.tileSessions[sid];
     }
   }
 
   // tạo / cập nhật tile cho từng nguồn
-  for (const s of statuses) {
+  for (const s of visible) {
     const color = sourceColor(s.source_id);
     let tile = grid.querySelector(`.cam-tile[data-source="${CSS.escape(s.source_id)}"]`);
     if (!tile) {
@@ -679,11 +712,11 @@ function renderAllTiles(statuses) {
   }
 
   if (placeholder) {
-    placeholder.style.display = statuses.length ? 'none' : 'flex';
+    placeholder.style.display = visible.length ? 'none' : 'flex';
   }
   // đánh dấu các nguồn không còn tồn tại trong monitorState.tileSessions
   for (const sid of Object.keys(monitorState.tileSessions)) {
-    if (!statuses.some((s) => s.source_id === sid)) {
+    if (!visible.some((s) => s.source_id === sid)) {
       delete monitorState.tileSessions[sid];
     }
   }

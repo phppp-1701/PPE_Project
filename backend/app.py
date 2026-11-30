@@ -984,9 +984,9 @@ def live_status(source_id: Optional[str] = Query(default=None)):
 @app.get("/api/live/statuses")
 def live_statuses():
     """Trạng thái của tất cả nguồn camera đang được theo dõi (một request cho cả dashboard).
-    Bỏ qua các nguồn idle chưa từng chạy để dashboard hiện empty-state thay vì tile đen."""
+    Bỏ qua các nguồn idle để dashboard hiện empty-state thay vì tile đen."""
     def _interesting(lv: LiveCamera) -> bool:
-        return lv.is_active() or lv.frames > 0 or lv.state in ("starting", "stopping", "error")
+        return lv.is_active() or lv.state in ("starting", "stopping", "error")
     return {"cameras": [lv.status() for lv in _LIVES.values() if _interesting(lv)], "max_parallel": MAX_PARALLEL}
 
 
