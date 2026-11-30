@@ -5,53 +5,53 @@
    ========================================================================== */
 
 :root {
-  /* --- 1. IBM CARBON g100 SURFACE LAYERS (Phân vùng theo sắc độ lớp) --- */
-  --cds-background: #161616;         /* Nền tổng app */
-  --cds-layer-01: #262626;           /* Sidebar, panel phụ, thanh công cụ */
-  --cds-layer-02: #393939;           /* Container camera tile, row hover, modal */
-  --cds-layer-03: #525252;           /* Input active, thẻ nổi, popover */
-  --cds-field-01: #161616;           /* Nền input / ô tìm kiếm / dropdown */
+  /* --- 1. NATURAL DARK SURFACE LAYERS (Không đóng khung viền rập khuôn) --- */
+  --cds-background: #18191a;         /* Nền tổng app */
+  --cds-layer-01: #242526;           /* Sidebar, panel, card nổi tự nhiên */
+  --cds-layer-02: #3a3b3c;           /* Hover, nút phụ, input surface */
+  --cds-layer-03: #4e4f50;           /* Hover mạnh */
+  --cds-field-01: #3a3b3c;           /* Nền ô tìm kiếm / dropdown */
 
-  /* --- 2. TECHNICAL BORDERS (1px solid phân tách kỹ thuật, không dùng viền bo dày) --- */
-  --cds-border-subtle: #262626;      /* Phân tách dòng bảng, thanh công cụ */
-  --cds-border-main: #393939;        /* Viền panel, khung camera mặc định */
-  --cds-border-strong: #6f6f6f;      /* Đường viền focus, input active */
-  --cds-border-interactive: #0f62fe; /* Focus outline chuẩn Carbon */
+  /* --- 2. SUBTLE DIVIDERS (Chỉ dùng vạch ngăn mảnh, không đóng hộp mọi thứ) --- */
+  --cds-border-subtle: rgba(255, 255, 255, 0.08);
+  --cds-border-main: rgba(255, 255, 255, 0.10);
+  --cds-border-strong: rgba(255, 255, 255, 0.22);
+  --cds-border-interactive: #2d88ff;
 
-  /* --- 3. TYPOGRAPHY COLORS (WCAG AA High-Legibility) --- */
-  --cds-text-primary: #f4f4f4;       /* Văn bản chính, số liệu */
-  --cds-text-secondary: #e0e0e0;     /* Nhãn cột, mô tả phụ sáng rõ */
-  --cds-text-helper: #b8b8b8;        /* Timestamp phụ, caption, phím tắt */
-  --cds-text-disabled: #7a7a7a;      /* Phần tử vô hiệu hóa */
+  /* --- 3. TYPOGRAPHY COLORS (Sáng rõ, dễ đọc nhiều giờ) --- */
+  --cds-text-primary: #e4e6eb;       /* Văn bản chính */
+  --cds-text-secondary: #e4e6eb;     /* Nhãn chính */
+  --cds-text-helper: #b0b3b8;        /* Chữ phụ sáng rõ */
+  --cds-text-disabled: #65676b;
 
-  /* --- 4. SEMANTIC SEVERITY (Chỉ xuất hiện khi có sự kiện vi phạm thực tế) --- */
-  --vms-alarm-red: #da1e28;          /* Vi phạm an toàn đang mở (Carbon Red 60) */
-  --vms-alarm-red-hover: #b81922;
-  --vms-alarm-red-bg: rgba(218, 30, 40, 0.16);
-  --vms-alarm-red-border: rgba(218, 30, 40, 0.6);
+  /* --- 4. SEMANTIC SEVERITY --- */
+  --vms-alarm-red: #f02849;
+  --vms-alarm-red-hover: #d91b3a;
+  --vms-alarm-red-bg: rgba(240, 40, 73, 0.16);
+  --vms-alarm-red-border: rgba(240, 40, 73, 0.55);
 
-  --vms-alarm-amber: #f1c21b;        /* Cảnh báo / Đang kiểm tra (Yellow 30) */
-  --vms-alarm-amber-bg: rgba(241, 194, 27, 0.16);
-  --vms-alarm-amber-border: rgba(241, 194, 27, 0.5);
+  --vms-alarm-amber: #f7b928;
+  --vms-alarm-amber-bg: rgba(247, 185, 40, 0.16);
+  --vms-alarm-amber-border: rgba(247, 185, 40, 0.5);
 
-  --vms-status-live: #24a148;        /* Camera đang trực tiếp (Green 50) */
-  --vms-status-live-bg: rgba(36, 161, 72, 0.16);
-  --vms-status-stopped: #6f6f6f;     /* Camera đã dừng (Gray 50) */
+  --vms-status-live: #31a24c;
+  --vms-status-live-bg: rgba(49, 162, 76, 0.16);
+  --vms-status-stopped: #8a8d91;
 
-  --vms-interactive-cyan: #0f62fe;   /* Nút thao tác chính (Carbon Blue 60) */
-  --vms-interactive-hover: #0353e9;  /* Carbon Blue 70 */
-  --vms-interactive-active: #002d9c;
+  --vms-interactive-cyan: #2d88ff;
+  --vms-interactive-hover: #1b74e4;
+  --vms-interactive-active: #165ec2;
 
-  /* --- 5. TYPOGRAPHY SCALE (Dễ đọc chuẩn Desktop) --- */
-  --vms-font-ui: Inter, "Segoe UI", Roboto, sans-serif;
-  --vms-font-mono: "IBM Plex Mono", "JetBrains Mono", Consolas, monospace;
+  /* --- 5. TYPOGRAPHY SCALE (Chuẩn Segoe UI như Facebook Desktop) --- */
+  --vms-font-ui: "Segoe UI Historic", "Segoe UI", Helvetica, Arial, sans-serif;
+  --vms-font-mono: "IBM Plex Mono", Consolas, monospace;
 
-  --vms-type-display: 18px;          /* Tiêu đề trang (16-20px) */
-  --vms-type-body: 14.5px;           /* Văn bản chính, bảng (14-16px) */
-  --vms-type-label: 14px;            /* Nhãn bảng, trạng thái, nút */
-  --vms-type-caption: 12.5px;        /* Timestamp, ID kỹ thuật */
+  --vms-type-display: 20px;          /* Tiêu đề trang */
+  --vms-type-body: 15px;             /* Văn bản chính, bảng (14-16px) */
+  --vms-type-label: 14.5px;          /* Nhãn, nút */
+  --vms-type-caption: 13px;          /* Chú thích phụ */
 
-  /* --- 6. SPACING SCALE (Carbon 4px/8px compact layout) --- */
+  /* --- 6. SPACING & SIZING --- */
   --vms-space-2: 2px;
   --vms-space-4: 4px;
   --vms-space-8: 8px;
@@ -60,12 +60,11 @@
   --vms-space-24: 24px;
   --vms-space-32: 32px;
 
-  /* --- 7. SIZING & DENSITY --- */
-  --vms-sidebar-rail: 54px;          /* Chiều rộng sidebar khi thu gọn */
-  --vms-sidebar-expanded: 232px;     /* Chiều rộng sidebar khi mở */
-  --vms-topbar-height: 44px;         /* Thanh trạng thái đỉnh */
-  --vms-statusbar-height: 28px;      /* Thanh trạng thái chân trang */
-  --vms-table-row-height: 36px;      /* Chiều cao 1 dòng bảng dữ liệu */
-  --vms-radius: 2px;                 /* Bán kính bo góc kỹ thuật tối thiểu */
-  --vms-radius-sm: 2px;
+  --vms-sidebar-rail: 60px;
+  --vms-sidebar-expanded: 252px;
+  --vms-topbar-height: 48px;
+  --vms-statusbar-height: 28px;
+  --vms-table-row-height: 40px;
+  --vms-radius: 8px;
+  --vms-radius-sm: 6px;
 }

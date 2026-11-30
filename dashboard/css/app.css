@@ -72,10 +72,10 @@ html, body {
   overflow: hidden;
   background: var(--bg-shell);
   color: var(--text-primary);
-  font-family: Inter, "Segoe UI", Roboto, sans-serif;
-  font-size: 14.5px;
+  font-family: "Segoe UI Historic", "Segoe UI", Helvetica, Arial, sans-serif;
+  font-size: 15px;
   font-weight: 400;
-  line-height: 1.5;
+  line-height: 1.45;
   -webkit-font-smoothing: antialiased;
   user-select: none;
 }
@@ -86,7 +86,7 @@ html, body {
 .stage-placeholder-title,
 .cam-tile-name,
 .stat-card-label {
-  font-family: Inter, "Segoe UI", Roboto, sans-serif;
+  font-family: "Segoe UI Historic", "Segoe UI", Helvetica, Arial, sans-serif;
   font-weight: 600;
   letter-spacing: 0;
 }
@@ -140,8 +140,8 @@ table, .selectable, input, textarea, code, pre {
 .sidebar {
   grid-column: 1;
   grid-row: 1;
-  background: var(--cds-layer-01, #262626);
-  border-right: 1px solid var(--border-main);
+  background: var(--cds-layer-01, #242526);
+  border-right: 1px solid var(--border-subtle);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -154,29 +154,29 @@ table, .selectable, input, textarea, code, pre {
 }
 
 .sidebar-bottom {
-  padding-bottom: 6px;
-  border-top: 1px solid var(--border-main);
+  padding-bottom: 8px;
+  border-top: 1px solid var(--border-subtle);
   padding-top: 6px;
 }
 
 .brand-box {
   height: var(--topbar-height);
-  padding: 0 10px;
+  padding: 0 14px;
   display: flex;
   align-items: center;
-  gap: 8px;
-  border-bottom: 1px solid var(--border-main);
-  background: var(--cds-background, #161616);
+  gap: 10px;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--cds-layer-01, #242526);
 }
 
 .brand-mark {
-  width: 24px;
-  height: 24px;
+  width: 28px;
+  height: 28px;
   background: var(--accent);
   color: #fff;
   font-weight: 700;
-  font-size: 11px;
-  border-radius: var(--radius-sm);
+  font-size: 13px;
+  border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -184,8 +184,8 @@ table, .selectable, input, textarea, code, pre {
 }
 
 .brand-name {
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 16px;
+  font-weight: 700;
   color: var(--text-primary);
   white-space: nowrap;
   flex: 1;
@@ -233,14 +233,14 @@ table, .selectable, input, textarea, code, pre {
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 12px 10px;
+  gap: 4px;
+  padding: 10px 8px;
 }
 
 .nav-divider {
   height: 1px;
-  background: var(--border-main);
-  margin: 8px 6px;
+  background: var(--border-subtle);
+  margin: 8px 10px;
 }
 
 .nav-btn {
@@ -248,52 +248,49 @@ table, .selectable, input, textarea, code, pre {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 13px 14px;
+  padding: 11px 12px;
   border: none;
-  border-left: 3px solid transparent;
-  border-radius: var(--radius-sm);
+  border-radius: 8px;
   background: transparent;
-  color: var(--text-secondary);
-  font-size: 15px;
-  font-weight: 500;
-  line-height: 1.45;
+  color: var(--text-primary);
+  font-size: 15.5px;
+  font-weight: 600;
+  line-height: 1.4;
   cursor: pointer;
   text-align: left;
-  transition: background 0.1s, color 0.1s;
+  transition: background 0.12s, color 0.12s;
 }
 
 .nav-btn-left {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
 }
 
 .nav-btn svg {
-  width: 19px;
-  height: 19px;
-  stroke-width: 1.85;
-  color: var(--text-helper, #b8b8b8);
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.9;
+  color: var(--text-helper, #b0b3b8);
   flex-shrink: 0;
 }
 
 .nav-btn:hover {
-  background: var(--cds-layer-02, #393939);
+  background: rgba(255, 255, 255, 0.08);
   color: #fff;
 }
 
 .nav-btn:hover svg {
-  color: var(--text-primary);
+  color: #e4e6eb;
 }
 
 .nav-btn.active {
-  background: var(--cds-layer-02, #393939);
-  border-left-color: var(--accent);
-  color: #fff;
-  font-weight: 600;
+  background: rgba(45, 136, 255, 0.16);
+  color: #4599ff;
 }
 
 .nav-btn.active svg {
-  color: var(--accent-light);
+  color: #4599ff;
 }
 
 .nav-badge {
@@ -366,9 +363,9 @@ table, .selectable, input, textarea, code, pre {
 }
 
 .view-title {
-  font-size: 18px;
-  font-weight: 600;
-  color: #f4f4f4;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text-primary);
 }
 
 .view-subtitle {
@@ -550,13 +547,13 @@ table, .selectable, input, textarea, code, pre {
 }
 
 .input-control, .select-control {
-  height: 32px;
-  padding: 0 10px;
+  height: 36px;
+  padding: 0 12px;
   background: var(--bg-input);
-  border: 1px solid var(--border-main);
-  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  border-radius: 6px;
   color: var(--text-primary);
-  font-size: var(--vms-type-label, 12px);
+  font-size: 14.5px;
   font-family: inherit;
   outline: none;
   transition: border-color 0.1s;
@@ -564,29 +561,28 @@ table, .selectable, input, textarea, code, pre {
 
 .input-control:focus, .select-control:focus {
   border-color: var(--accent);
-  box-shadow: 0 0 0 1px var(--accent);
 }
 
 .panel {
-  background: var(--bg-panel);
-  border: 1px solid var(--border-main);
-  border-radius: var(--radius-md);
+  background: var(--cds-layer-01, #242526);
+  border: none;
+  border-radius: 8px;
   display: flex;
   flex-direction: column;
 }
 
 .panel-header {
-  padding: 10px 14px;
+  padding: 14px 16px;
   border-bottom: 1px solid var(--border-subtle);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: rgba(15, 23, 42, 0.45);
+  background: transparent;
 }
 
 .panel-title {
-  font-size: 16px;
-  font-weight: 600;
+  font-size: 17px;
+  font-weight: 700;
   color: var(--text-primary);
   display: flex;
   align-items: center;
@@ -594,7 +590,7 @@ table, .selectable, input, textarea, code, pre {
 }
 
 .panel-body {
-  padding: 14px;
+  padding: 16px;
 }
 
 /* Badges chuẩn công nghiệp */
@@ -1363,14 +1359,14 @@ input:checked + .slider:before { transform: translateX(18px); }
    ========================================================================== */
 
 .filter-bar {
-  background: var(--cds-layer-01, #262626);
-  border: 1px solid var(--border-main);
-  border-radius: var(--radius-sm);
-  padding: 8px 12px;
+  background: var(--cds-layer-01, #242526);
+  border: none;
+  border-radius: 8px;
+  padding: 10px 14px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 10px;
   flex-wrap: wrap;
 }
 
@@ -1384,9 +1380,9 @@ input:checked + .slider:before { transform: translateX(18px); }
 .table-panel {
   flex: 1;
   min-height: 0;
-  background: var(--cds-layer-01, #262626);
-  border: 1px solid var(--border-main);
-  border-radius: var(--radius-sm);
+  background: var(--cds-layer-01, #242526);
+  border: none;
+  border-radius: 8px;
   display: flex;
   flex-direction: column;
   overflow: hidden;
