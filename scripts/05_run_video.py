@@ -239,7 +239,19 @@ def draw(frame, out, cfg, draw_regions):
         else:                                           # hộp người dưới ngưỡng conf: chỉ giữ ID, không xét trạng thái
             dashed_rect(img, t.xyxy, color, t_ppe)
         x, y = int(t.xyxy[0]), int(t.xyxy[1])
-        x += tag(img, f"ID {t.track_id}", x, y, color, scale=s)
+        # Nhãn ID kèm Confidence score và trạng thái track (active / recovered / low-conf)
+        st_tag = ""
+        extra_status = getattr(t, "extra", {}).get("track_status")
+        if extra_status == "recovered":
+            st_tag = " [REC]"
+        elif not getattr(t, "confident", True):
+            st_tag = " [LOW]"
+        conf_val = getattr(t, "det_conf", getattr(t, "conf", None))
+        if conf_val is not None:
+            id_label = f"ID {t.track_id} ({float(conf_val):.2f}){st_tag}"
+        else:
+            id_label = f"ID {t.track_id}{st_tag}"
+        x += tag(img, id_label, x, y, color, scale=s)
         disp = out.get("display", {}).get(t.track_id, {})  # A2: trạng thái đã làm mượt (chỉ để vẽ) nếu bật display.hold_s
         for name, v in st.items():                       # ô trạng thái: M/A/G, nền theo trạng thái
             x += tag(img, SHORT.get(name, name[0].upper()), x, y, STATE_COLOR.get(disp.get(name, v["state"]), UNKNOWN_COLOR),
