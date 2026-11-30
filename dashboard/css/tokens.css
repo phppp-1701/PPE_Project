@@ -42,8 +42,8 @@
   --vms-interactive-hover: #1b74e4;
   --vms-interactive-active: #165ec2;
 
-  /* --- 5. TYPOGRAPHY SCALE (Chuẩn Segoe UI như Facebook Desktop) --- */
-  --vms-font-ui: "Segoe UI Historic", "Segoe UI", Helvetica, Arial, sans-serif;
+  /* --- 5. TYPOGRAPHY SCALE (Font chuyên dụng cho tiếng Việt) --- */
+  --vms-font-ui: "Be Vietnam Pro", "Segoe UI", Roboto, sans-serif;
   --vms-font-mono: "IBM Plex Mono", Consolas, monospace;
 
   --vms-type-display: 20px;          /* Tiêu đề trang */

@@ -72,10 +72,10 @@ html, body {
   overflow: hidden;
   background: var(--bg-shell);
   color: var(--text-primary);
-  font-family: "Segoe UI Historic", "Segoe UI", Helvetica, Arial, sans-serif;
+  font-family: "Be Vietnam Pro", "Segoe UI", Roboto, sans-serif;
   font-size: 15px;
   font-weight: 400;
-  line-height: 1.45;
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   user-select: none;
 }
@@ -86,7 +86,7 @@ html, body {
 .stage-placeholder-title,
 .cam-tile-name,
 .stat-card-label {
-  font-family: "Segoe UI Historic", "Segoe UI", Helvetica, Arial, sans-serif;
+  font-family: "Be Vietnam Pro", "Segoe UI", Roboto, sans-serif;
   font-weight: 600;
   letter-spacing: 0;
 }
