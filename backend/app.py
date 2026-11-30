@@ -411,18 +411,17 @@ def list_events(
     ev_root = get_evidence_dir()
     events = []
     for r, items in sliced:
-        cur.execute("SELECT file_path FROM event_evidence WHERE event_id = ? LIMIT 1", (r["event_id"],))
-        ev_row = cur.fetchone()
+        cur.execute("SELECT file_path FROM event_evidence WHERE event_id = ?", (r["event_id"],))
+        ev_rows = cur.fetchall()
+        ev_count = len(ev_rows)
         thumb_url = None
-        if ev_row and ev_row["file_path"]:
-            p_raw = Path(ev_row["file_path"])
+        for er in ev_rows:
+            p_raw = Path(er["file_path"])
             thumb_name = p_raw.name
             candidate = ev_root / r["session_id"] / thumb_name
             if p_raw.exists() or candidate.exists() or (ev_root.exists() and any(ev_root.glob(f"**/{thumb_name}"))):
                 thumb_url = f"/api/evidence/{r['session_id']}/{thumb_name}"
-
-        cur.execute("SELECT COUNT(*) FROM event_evidence WHERE event_id = ?", (r["event_id"],))
-        ev_count = cur.fetchone()[0]
+                break
 
         cur.execute("SELECT feedback_type FROM event_feedback WHERE event_id = ? ORDER BY id DESC LIMIT 1", (r["event_id"],))
         fb_row = cur.fetchone()
