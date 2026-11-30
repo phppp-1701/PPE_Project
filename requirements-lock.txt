@@ -79,3 +79,5 @@ ultralytics-platform==0.1.111
 ultralytics-thop==2.2.5
 urllib3==2.8.0
 uvicorn==0.54.0
+# 25/11/2026: thêm cho WebSocket dashboard (A3), người dùng đồng ý
+websockets==15.0.1

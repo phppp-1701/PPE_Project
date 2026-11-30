@@ -9,6 +9,7 @@ Chạy trên các video kiểm thử (video4, video5, video6) với đầy đủ
 
 Cách chạy:
     python scripts/06_evaluate_ablation.py
+    python scripts/06_evaluate_ablation.py --config path/to/pipeline.yaml --out path/to/ablation.json   # cấu hình khác
 """
 
 import argparse
@@ -124,6 +125,7 @@ def run_ablation_for_video(video_path, cfg, gt_events):
             "shape": frame.shape,
             "persons": persons,
             "ppe": ppe_dets,
+            "weak": list(getattr(detector, "weak", [])),   # F2: hộp PPE điểm thấp
             "frame": frame,
         })
         frame_idx += 1
@@ -157,6 +159,7 @@ def run_ablation_for_video(video_path, cfg, gt_events):
         if pose_est and f["frame"] is not None:
             pose_and_parts(f["frame"], tracks_b)
         assoc = associator_b(tracks_b, f["ppe"])
+        compliance_b.weak = f["weak"]
         states = compliance_b(tracks_b, assoc, f["shape"], required_ppe)
         for tr in tracks_b:
             gt_track = match_person_to_gt_track(tr.xyxy, video_name, f["idx"])
@@ -176,6 +179,7 @@ def run_ablation_for_video(video_path, cfg, gt_events):
         if pose_est and f["frame"] is not None:
             pose_and_parts(f["frame"], tracks_c)
         assoc = associator_b(tracks_c, f["ppe"])
+        comp_c.weak = f["weak"]
         states = comp_c(tracks_c, assoc, f["shape"], required_ppe, t)   # có track: bật giữ trạng thái Có
         for tr in tracks_c:
             if not tr.confident:
@@ -198,6 +202,7 @@ def run_ablation_for_video(video_path, cfg, gt_events):
         if pose_est and f["frame"] is not None:
             pose_and_parts(f["frame"], tracks_d)
         assoc = associator_b(tracks_d, f["ppe"])
+        comp_d.weak = f["weak"]
         states = comp_d(tracks_d, assoc, f["shape"], required_ppe, t)   # có track: bật giữ trạng thái Có
         for tr in tracks_d:
             if not tr.confident:
@@ -215,35 +220,35 @@ def run_ablation_for_video(video_path, cfg, gt_events):
     comp_e = Compliance(cfg)
     temporal_e = TemporalConfirmer(cfg)
     events_created = []
-    event_mgr = EventManager("video", video_name, required_ppe, on_change=lambda kind, ev: events_created.append(ev) if kind == "created" else None)
+    cur = {}        # hộp người đang được update: sự kiện "created" phát ra trong update() của chính người này
+    event_mgr = EventManager("video", video_name, required_ppe, relink=(cfg.get("events") or {}).get("relink"),
+                             on_change=lambda kind, ev: events_created.append((ev, cur.get("box"), cur.get("idx")))
+                             if kind == "created" else None)
     for f in cached_frames:
         t = f["t"]
         tracks_e = tracker_e.update(f["persons"], f["frame"])
         if pose_est and f["frame"] is not None:
             pose_and_parts(f["frame"], tracks_e)
         assoc = associator_b(tracks_e, f["ppe"])
+        comp_e.weak = f["weak"]
         states = comp_e(tracks_e, assoc, f["shape"], required_ppe, t)   # có track: bật giữ trạng thái Có
         for tr in tracks_e:
             st = states[tr.track_id]
             checks = {p: temporal_e.update(t, tr.track_id, p, st[p]["state"]) for p in required_ppe}
+            cur["box"], cur["idx"] = tr.xyxy.copy(), f["idx"]
             event_mgr.update(t, tr.track_id, checks, f["frame"], tr.xyxy)
         event_mgr.absent(t, {tr.track_id for tr in tracks_e})
     event_mgr.end_session(cached_frames[-1]["t"])
 
+    # Sửa 27/11/2026: E chấm bằng cùng hàm với A-D (khớp người - PPE - khoảng thời gian, Thuật toán 3.7). Trước đây
+    # evaluate_events_e chỉ so món PPE, không xét người và thời gian (chấm dễ hơn A-D); giữ hàm cũ chỉ để đối chiếu.
     alerts_e = []
-    for ev in events_created:
-        gt_track = match_person_to_gt_track(
-            [0, 0, 0, 0], video_name, 0
-        )  # sẽ map theo ev['track_id'] hoặc thời điểm
+    for ev, box, idx in events_created:
+        gt_track = match_person_to_gt_track(box, video_name, idx)
         for item in ev["missing_items"]:
-            alerts_e.append({
-                "t": ev["confirmed_at"],
-                "track_id": ev["track_id"],
-                "ppe": item,
-                "is_event": True,
-            })
-    # Với E, map track_id sang GT track bằng cách quan sát track_id phổ biến
-    results["E"] = evaluate_events_e(events_created, gt_events, video_name)
+            alerts_e.append({"t": ev["confirmed_at"], "gt_track": gt_track, "track_id": ev["track_id"], "ppe": item})
+    results["E"] = evaluate_alerts(alerts_e, gt_events)
+    results["E_old_scoring"] = evaluate_events_e([ev for ev, _, _ in events_created], gt_events, video_name)
 
     return results
 
@@ -338,7 +343,12 @@ def evaluate_events_e(events, gt_events, video_name):
 
 
 def main():
-    cfg = load_config()
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--config", help="file cấu hình khác (mặc định configs/pipeline.yaml)")
+    ap.add_argument("--out", help="file kết quả (mặc định outputs/results/ablation/ablation_results.json)")
+    args = ap.parse_args()
+    sys.stdout.reconfigure(encoding="utf-8")
+    cfg = load_config(args.config) if args.config else load_config()
     videos = ["video4", "video5", "video6"]
     summary_by_config = defaultdict(lambda: defaultdict(int))
     latencies_by_config = defaultdict(list)
@@ -398,7 +408,8 @@ def main():
 
     out_dir = ROOT / "outputs" / "results" / "ablation"
     out_dir.mkdir(parents=True, exist_ok=True)
-    out_file = out_dir / "ablation_results.json"
+    out_file = Path(args.out) if args.out else out_dir / "ablation_results.json"
+    out_file.parent.mkdir(parents=True, exist_ok=True)
     out_file.write_text(json.dumps({"summary": summary_table, "by_video": all_video_results}, indent=2, ensure_ascii=False), encoding="utf-8")
 
     print("\n" + "=" * 90)

@@ -3,6 +3,7 @@
    ========================================================================== */
 
 import {
+  API_BASE,
   PPE_KEYS,
   PPE_META,
   apiGet,
@@ -665,6 +666,60 @@ window.addEventListener('DOMContentLoaded', async () => {
   await fetchAllData();
   await pollLive();
 
-  setInterval(fetchAllData, 3000);
-  setInterval(pollLive, 1000);
+  // A3 (25/11/2026): WebSocket /ws đẩy "changed" (tải lại sự kiện ngay) và "live" (trạng thái camera mỗi giây).
+  // Dự phòng khi WebSocket mất kết nối: hỏi định kỳ như cũ (sự kiện 3 giây, camera 1 giây); khi đang nối thì 30 giây / 3 giây.
+  let wsOpen = false;
+  let lastPoll = Date.now();
+  let lastLive = Date.now();
+  function connectWs() {
+    const url = (API_BASE || window.location.origin).replace(/^http/, 'ws') + '/ws';
+    let ws;
+    try {
+      ws = new WebSocket(url);
+    } catch (err) {
+      setTimeout(connectWs, 3000);
+      return;
+    }
+    ws.onopen = () => {
+      wsOpen = true;
+    };
+    ws.onmessage = (m) => {
+      let msg;
+      try {
+        msg = JSON.parse(m.data);
+      } catch (err) {
+        return;
+      }
+      if (msg.type === 'changed') {
+        lastPoll = Date.now();
+        fetchAllData();
+      } else if (msg.type === 'live') {
+        lastLive = Date.now();
+        pollLive();
+      }
+    };
+    ws.onclose = () => {
+      wsOpen = false;
+      setTimeout(connectWs, 3000);
+    };
+    ws.onerror = () => {
+      try {
+        ws.close();
+      } catch (err) {}
+    };
+  }
+  connectWs();
+
+  setInterval(() => {
+    if (!wsOpen || Date.now() - lastPoll > 30000) {
+      lastPoll = Date.now();
+      fetchAllData();
+    }
+  }, 3000);
+  setInterval(() => {
+    if (!wsOpen || Date.now() - lastLive > 3000) {
+      lastLive = Date.now();
+      pollLive();
+    }
+  }, 1000);
 });

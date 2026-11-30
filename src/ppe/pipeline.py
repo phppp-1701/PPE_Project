@@ -11,6 +11,7 @@ from . import ROOT, load_config
 from .association import Associator
 from .compliance import Compliance
 from .detector import Detector
+from .display import DisplaySmoother
 from .events import EventManager
 from .parts import PartClassifier
 from .pose import PoseEstimator
@@ -31,14 +32,23 @@ class Pipeline:
         self.pose = PoseEstimator(self.cfg, ROOT) if use_pose else None
         use_parts = use_pose and self.stage >= 3 and (self.cfg.get("part_cls") or {}).get("enabled")
         self.parts = PartClassifier(self.cfg, ROOT) if use_parts else None
+        # Bước S (docs/experiments/2026-11-27_unknown_fix_plan.md): chạy bộ phân loại mỗi N khung; khung bỏ qua dùng lại phiếu
+        # đã gộp trong vote_window_s (compliance.part_ps). Vắng khóa: mỗi khung.
+        self.parts_every = int((self.cfg.get("part_cls") or {}).get("every_n_frames") or 1)
+        self._parts_k = -1
+        self._parts_seen = set()     # P3 (round5): track đã được bộ phân loại chạy ít nhất một lần
+        self.parts_new_track = bool((self.cfg.get("part_cls") or {}).get("run_on_new_track"))   # khóa P3, vắng = như cuối 4
         self.associator = Associator(self.cfg) if self.stage >= 2 else None
         self.compliance = Compliance(self.cfg) if self.stage >= 3 else None
+        hold = (self.cfg.get("display") or {}).get("hold_s")          # A2: chỉ để vẽ
+        self.display = DisplaySmoother(hold) if self.stage >= 3 and hold is not None else None
         if self.stage >= 4:
             self.temporal = TemporalConfirmer(self.cfg)
             self.events = EventManager(source_id, session_id, self.required,
                                        ROOT / self.cfg["events"]["evidence_dir"], on_change=on_event,
                                        evidence_interval_s=self.cfg["events"].get("evidence_interval_s", 0.0),
-                                       evidence_max=self.cfg["events"].get("evidence_max", 0))
+                                       evidence_max=self.cfg["events"].get("evidence_max", 0),
+                                       relink=self.cfg["events"].get("relink"))
 
     def process(self, frame, t):
         """Xử lý một khung ở thời điểm t (giây). Trả về dict kết quả của các bước đã chạy và thời gian từng bước."""
@@ -57,11 +67,26 @@ class Pipeline:
         if self.pose:
             timed("pose", self.pose, frame, out["tracks"])
         if self.parts:
-            timed("parts", self.parts, frame, out["tracks"])
+            self._parts_k += 1
+            run = self._parts_k % self.parts_every == 0 or (self.parts_new_track and any(
+                t.track_id not in self._parts_seen for t in out["tracks"]))   # P3: người mới
+            if run:
+                self._parts_seen.update(t.track_id for t in out["tracks"])
+            for tr in out["tracks"]:
+                tr.extra["parts_skip"] = not run
+                if not run:
+                    tr.extra.pop("parts", None)
+            if run:
+                timed("parts", self.parts, frame, out["tracks"])
+        if self.stage >= 2 and self.detector.feet is not None and self.detector.zoom_model is not None:
+            out["ppe"] = timed("feet_roi", self.detector.feet_ppe, frame, out["tracks"], out["ppe"])   # round5 U1
         if self.stage >= 2:
             out["assoc"] = timed("association", self.associator, out["tracks"], out["ppe"], frame.shape)
         if self.stage >= 3:
+            self.compliance.weak = getattr(self.detector, "weak", [])   # F2: hộp PPE điểm thấp của khung này
             out["states"] = timed("compliance", self.compliance, out["tracks"], out["assoc"], frame.shape, self.required, t)
+            if self.display is not None:
+                out["display"] = self.display(t, out["states"])     # A2: trạng thái để vẽ, không dùng cho sự kiện
         if self.stage >= 4:
             def temporal_and_events():
                 checks_all = {}

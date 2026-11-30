@@ -12,6 +12,7 @@ Mỗi file ứng với một bước xử lý:
 | `model_cache.py` | Cache model YOLO dùng chung giữa các camera khi chạy nhiều nguồn đồng thời: load một bản theo đường dẫn trọng số, predict khoá theo model. Không đổi kết quả nhận diện |
 | `association.py` | Gán mũ, áo, găng cho đúng người theo vùng cơ thể |
 | `compliance.py` | Kết luận Có / Thiếu / Chưa xác định |
+| `display.py` | Lớp hiển thị (A2, 25/11/2026): làm mượt ô trạng thái PPE vẽ trên người (`display.hold_s`); chỉ để vẽ, không đổi kết quả |
 | `temporal.py` | Cửa sổ thời gian xác nhận vi phạm, khắc phục |
 | `events.py` | Mở, cập nhật, đóng sự kiện cảnh báo |
 | `pipeline.py` | Nối các bước trên thành một luồng; `set_required` đổi PPE bắt buộc khi đang chạy (camera trực tiếp): đóng sự kiện đang mở với lý do `policy_changed`, đếm lại từ đầu |

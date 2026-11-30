@@ -25,6 +25,14 @@ def _load_yolo(path):
     return YOLO(path)
 
 
+def _iou(a, b):
+    ix = max(0.0, min(a[2], b[2]) - max(a[0], b[0]))
+    iy = max(0.0, min(a[3], b[3]) - max(a[1], b[1]))
+    i = ix * iy
+    u = (a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - i
+    return i / u if u > 0 else 0.0
+
+
 def letterbox_square(img, size):
     """Thu ảnh về cạnh dài `size`, đệm xám (114) thành vuông size x size. Trả về (ảnh, tỉ lệ, dx, dy).
 
@@ -81,7 +89,17 @@ class Detector:
         else:
             self.zoom_model, self._zoom_lock = None, None
         self.frame_idx = -1
-        bad = {c: n for c, n in self.names.items() if self.model.names.get(c) != n}
+        self._zoom_mem = []                    # S2: [(hộp người, [Det zoom])] của khung zoom gần nhất
+        self.feet = d.get("feet_roi") if (d.get("feet_roi") or {}).get("enabled") else None   # round5 U1
+        self.feet_runs = 0
+        # F2 (2026-11-25_close_range_fixes): hộp PPE điểm thấp (hold_conf <= điểm < ngưỡng lớp) cho bước nhớ PPE.
+        mem = (cfg.get("compliance") or {}).get("ppe_memory")
+        self.hold_conf = mem["hold_conf"] if mem else None
+        if self.hold_conf is not None:
+            assert self.hold_conf >= self.predict_conf or self.source == "crop", \
+                "compliance.ppe_memory.hold_conf phải >= mức dò thấp nhất của detector"
+        self.weak = []
+        bad ={c: n for c, n in self.names.items() if self.model.names.get(c) != n}
         assert not bad, f"lớp của mô hình {self.model.names} khác cấu hình {bad}"
 
     def _predict(self, *args, **kwargs):
@@ -150,20 +168,38 @@ class Detector:
     def _zoom_ppe(self, frame, persons, ppe):
         """C9: dò lại lớp `zoom.classes` trên ảnh cắt của người lớn, gộp với `ppe` (đã lọc conf) bằng NMS theo lớp."""
         h, w = frame.shape[:2]
-        crops, offs = [], []
+        crops, offs, boxes_used = [], [], []
         for p in persons:
             x1, y1, x2, y2 = self._zoom_box(p, w, h)
             if max(x2 - x1, y2 - y1) >= self.zoom["min_side_ratio"] * self.zoom["imgsz"]:
                 sq, r, dx, dy = letterbox_square(frame[y1:y2, x1:x2], self.zoom["imgsz"])
                 crops.append(sq)
                 offs.append((r, dx, dy, x1, y1))
+                boxes_used.append(np.array(p.xyxy, dtype=float))
         if not crops:
+            self._zoom_mem = []
             return ppe
         scale = self.zoom["conf_scale"]
         min_conf = min(self.conf[n] for n in self.zoom_names.values()) / scale
         res = [self._zoom_predict(c, min_conf) for c in crops]
-        add = [Det(c, unletterbox(b, *off), s * scale) for off, r in zip(offs, res) for c, b, s in self._boxes(r)
-               if c in self.zoom_names and s * scale >= self.conf[self.zoom_names[c]]]
+        per = [[Det(c, unletterbox(b, *off), s * scale) for c, b, s in self._boxes(r)
+                if c in self.zoom_names and s * scale >= self.conf[self.zoom_names[c]]] for off, r in zip(offs, res)]
+        self._zoom_mem = list(zip(boxes_used, per))            # S2: hộp zoom theo từng người, mang sang khung sau
+        return self._zoom_merge(ppe, [d for ds in per for d in ds])
+
+    def _zoom_carry(self, persons, ppe):
+        """S2: khung không zoom: mang hộp zoom của người cũ khớp (IoU >= 0,5) sang người hiện tại, dời theo tâm hộp người."""
+        add = []
+        for p in persons:
+            best = max(self._zoom_mem, key=lambda m: _iou(m[0], p.xyxy), default=None)
+            if best is None or _iou(best[0], p.xyxy) < 0.5:
+                continue
+            dx = (p.xyxy[0] + p.xyxy[2] - best[0][0] - best[0][2]) / 2
+            dy = (p.xyxy[1] + p.xyxy[3] - best[0][1] - best[0][3]) / 2
+            add += [Det(d.cls, d.xyxy + np.array([dx, dy, dx, dy], dtype=d.xyxy.dtype), d.conf) for d in best[1]]
+        return self._zoom_merge(ppe, add)
+
+    def _zoom_merge(self, ppe, add):
         if not add:
             return ppe
         import torch
@@ -177,11 +213,51 @@ class Detector:
         keep = batched_nms(xy, sc, cl, self.zoom["nms_iou"]).numpy()
         return keep_other + [pool[i] for i in keep]
 
+    def feet_box(self, t, w, h):
+        """Round5 U1: vùng chân của người t (tọa độ khung gốc) hoặc None. Đỉnh = gối thấp nhất có keypoint >= kp_conf,
+        không có thì feet_top x chiều cao hộp người; đáy = đáy hộp người; nới pad theo cỡ vùng; cắt theo mép ảnh."""
+        f = self.feet
+        x1, y1, x2, y2 = t.xyxy
+        kps = getattr(t, "extra", {}).get("kps")
+        knees = [kps[i][1] for i in (13, 14) if kps and kps[i][2] >= f["kp_conf"] and y1 <= kps[i][1] <= y2] if kps else []
+        top = min(knees) if knees else y1 + f["feet_top"] * (y2 - y1)
+        bw, bh = x2 - x1, y2 - top
+        if bh <= 1:
+            return None
+        b = (int(max(0, x1 - f["pad"] * bw)), int(max(0, top - f["pad"] * bh)),
+             int(min(w, x2 + f["pad"] * bw)), int(min(h, y2 + f["pad"] * bh)))
+        return b if max(b[2] - b[0], b[3] - b[1]) >= f["min_px"] else None
+
+    def feet_ppe(self, frame, tracks, ppe):
+        """Round5 U1 (`detector.feet_roi`): dò lại ủng trên vùng chân của người tin cậy chưa có hộp ủng (theo dự đoán)
+        trong vùng; đổi hộp về khung gốc, gộp NMS theo lớp với hộp ủng sẵn có."""
+        h, w = frame.shape[:2]
+        cls = self.feet["cls"]
+        have = [d for d in ppe if d.cls == cls]
+        add = []
+        for t in tracks:
+            if not t.confident:
+                continue
+            b = self.feet_box(t, w, h)
+            if b is None or any(b[0] <= d.center[0] <= b[2] and b[1] <= d.center[1] <= b[3] for d in have):
+                continue                                     # chỉ chạy khi cần: vùng chân chưa có hộp ủng
+            sq, r, dx, dy = letterbox_square(frame[b[1]:b[3], b[0]:b[2]], self.feet["imgsz"])
+            kw = dict(imgsz=self.feet["imgsz"], conf=self.conf["boots"] / self.feet["conf_scale"],
+                      iou=self.nms_iou, device=self.device, verbose=False,
+                      quantize=16 if self.zoom["half"] else None)
+            lock = getattr(self, "_zoom_lock", None)
+            res = (locked_predict(lock, self.zoom_model, sq, **kw) if lock is not None else self.zoom_model.predict(sq, **kw))[0]
+            add += [Det(c, unletterbox(bx, r, dx, dy, b[0], b[1]), sc * self.feet["conf_scale"])
+                    for c, bx, sc in self._boxes(res) if c == cls and sc * self.feet["conf_scale"] >= self.conf["boots"]]
+            self.feet_runs += 1
+        return self._zoom_merge(ppe, add) if add else ppe
+
     def __call__(self, frame):
         """(danh sách hộp người kể cả conf thấp, danh sách hộp PPE đã lọc theo conf từng lớp)."""
         r = self._predict(frame, imgsz=self.imgsz, conf=self.predict_conf, iou=self.nms_iou,
                           device=self.device, verbose=False)[0]
         persons, ppe = [], []
+        self.weak = []
         for c, xyxy, s in self._boxes(r):
             name = self.names.get(c)
             if name is None:
@@ -191,6 +267,8 @@ class Detector:
                     persons.append(Det(c, xyxy, s))
             elif self.source != "crop" and s >= self.conf[name]:
                 ppe.append(Det(c, xyxy, s))
+            elif self.source != "crop" and self.hold_conf is not None and s >= self.hold_conf:
+                self.weak.append(Det(c, xyxy, s))
         confident = [p for p in persons if p.conf >= self.conf["person"]]
         if self.source == "crop":
             ppe = self._crop_ppe(frame, confident)
@@ -219,4 +297,13 @@ class Detector:
                 large = confident
             if large:
                 ppe = self._zoom_ppe(frame, large, ppe)
+            else:
+                self._zoom_mem = []
+        elif self.zoom is not None and self.zoom.get("carry") and self._zoom_mem:
+            if self.source == "auto":
+                scale = self.imgsz / max(frame.shape[:2])
+                large = [p for p in confident if (p.xyxy[3] - p.xyxy[1]) * scale >= self.crop["max_person_px"]]
+            else:
+                large = confident
+            ppe = self._zoom_carry(large, ppe)
         return persons, ppe

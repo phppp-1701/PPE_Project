@@ -109,10 +109,15 @@ def test_pose_clasped_hands_single_glove_box_marks_other_wrist_contested(test_cf
     """Khi hai cổ tay sát nhau (chắp tay), 1 khung găng tay nhỏ nằm trong cả 2 elip:
     tay gần hơn nhận găng, tay còn lại được đánh dấu contested -> UNKNOWN thay vì báo sai MISSING."""
     p = with_wrists((195, 500, 0.9), (215, 500, 0.9))
-    _, s = run(pose_cfg(test_cfg), [p], [det(3, 190, 490, 210, 510)])
+    cfg = pose_cfg(test_cfg)
+    cfg["compliance"].pop("gloves_any_have", None)   # luật gộp hai tay gốc (không G1b)
+    _, s = run(cfg, [p], [det(3, 190, 490, 210, 510)])
     assert s[1]["gloves"]["sides"]["left"][0] == HAVE
     assert s[1]["gloves"]["sides"]["right"][0] == UNKNOWN
     assert s[1]["gloves"]["state"] == UNKNOWN
+    cfg["compliance"]["gloves_any_have"] = {"min_conf": 0.9}   # G1b (28/11/2026): một tay găng chắc chắn -> Có
+    _, s = run(cfg, [p], [det(3, 190, 490, 210, 510)])
+    assert s[1]["gloves"]["state"] == HAVE
 
 
 def test_pose_clasped_hands_wide_glove_box_covers_both_wrists(test_cfg):
@@ -217,14 +222,21 @@ def test_gate_ankles_not_visible_boots_unknown(test_cfg):
 
 
 def test_have_hold_short_dropout_not_missing(test_cfg):
-    """Vừa thấy Có kính, mất phát hiện 1 khung sau đó không thành Thiếu; quá thời gian giữ thì thành Thiếu."""
-    cfg = _six(test_cfg)
-    comp, assoc = Compliance(cfg), Associator(cfg)
-    p = _kps(person(1, 100, 100, 300, 700))
-    g = det(4, 170, 130, 230, 160)
-    assert comp([p], assoc([p], [g]), FRAME, None, 0.0)[1]["goggles"]["state"] == HAVE
-    assert comp([p], assoc([p], []), FRAME, None, 0.5)[1]["goggles"]["state"] == UNKNOWN
-    assert comp([p], assoc([p], []), FRAME, None, 5.0)[1]["goggles"]["state"] == MISSING
+    """Vừa thấy Có kính, mất phát hiện 1 khung sau đó không thành Thiếu; quá thời gian giữ thì thành Thiếu.
+    Không có F2: trong thời gian giữ là Chưa xác định; có F2 (ppe_memory, cấu hình thật bật cho kính): vẫn Có."""
+    import copy
+    for mem, mid in ((False, UNKNOWN), (True, HAVE)):
+        cfg = _six(copy.deepcopy(test_cfg))
+        if not mem:
+            cfg["compliance"].pop("ppe_memory", None)
+        else:
+            cfg["compliance"]["ppe_memory"] = {"hold_conf": 0.1, "hold_iou": 0.5}
+        comp, assoc = Compliance(cfg), Associator(cfg)
+        p = _kps(person(1, 100, 100, 300, 700))
+        g = det(4, 170, 130, 230, 160)
+        assert comp([p], assoc([p], [g]), FRAME, None, 0.0)[1]["goggles"]["state"] == HAVE
+        assert comp([p], assoc([p], []), FRAME, None, 0.5)[1]["goggles"]["state"] == mid
+        assert comp([p], assoc([p], []), FRAME, None, 5.0)[1]["goggles"]["state"] == MISSING
 
 
 def _parts(test_cfg, fallback=True):
@@ -329,6 +341,19 @@ def test_parts_veto_goggles(test_cfg):
     assert s[1]["goggles"]["state"] == HAVE
     cfg["part_cls"]["veto"] = ["goggles"]
     _, s = run(cfg, [p], [det(4, 170, 130, 230, 160)])
+    assert s[1]["goggles"]["state"] == MISSING
+
+
+def test_parts_veto_goggles_skipped_for_sure_box(test_cfg):
+    """F3 (2026-11-25): hộp kính có conf >= part_cls.veto_max_conf thì không bị phủ quyết; dưới mức thì vẫn phủ quyết."""
+    cfg = _parts(test_cfg)
+    cfg["part_cls"]["veto"] = ["goggles"]
+    cfg["part_cls"]["veto_max_conf"] = {"goggles": 0.6}
+    p = _kps(person(1, 100, 100, 300, 700))
+    p.extra["parts"] = {("goggles", None): 0.02}
+    _, s = run(cfg, [p], [det(4, 170, 130, 230, 160, conf=0.7)])
+    assert s[1]["goggles"]["state"] == HAVE
+    _, s = run(cfg, [p], [det(4, 170, 130, 230, 160, conf=0.5)])
     assert s[1]["goggles"]["state"] == MISSING
 
 

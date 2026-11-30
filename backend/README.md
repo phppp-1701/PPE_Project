@@ -29,6 +29,7 @@ FastAPI nhận cảnh báo từ chuỗi xử lý, lưu vào SQLite và cung cấ
 | `GET /api/live/status` | Trạng thái một nguồn (`?source_id=...`), hoặc nguồn mặc định/đang chạy nếu không truyền: FPS, tiến độ video (`frame`, `total_frames`, `position_s`, `duration_s`), danh sách trạng thái từng người trong khung (`persons_detail`) |
 | `GET /api/live/statuses` | Trạng thái của **tất cả** nguồn đang theo dõi trong một request (dashboard đa camera poll mỗi giây) |
 | `GET /api/live/stream` | Luồng MJPEG của một nguồn: `?source_id=...` (gắn trực tiếp vào `<img src>` của từng tile) |
+| `GET /api/live/snapshot` | Một ảnh JPEG mới nhất |
 | `GET /api/cameras` | Danh mục camera chọn được theo dõi: `catalog` (cam0 Fofu + webcam{n} + urlcam{n} đã thêm, cờ `in_use`, tên theo database), webcam quét được, `discovered` (camera LAN tự quảng cáo), `max_parallel`, các nguồn đang chạy |
 | `POST /api/cameras/url` | Thêm camera ngoài bằng URL stream (`{name, url}` — iPhone app DroidCam/iVCam, laptop khác, camera IP) → lưu vào bảng sources với `rtsp_url` |
 | `GET /api/cameras/discovered` | Camera trong mạng LAN tự quảng cáo qua UDP trong 12 giây gần nhất (laptop_cam_server) |
@@ -36,3 +37,12 @@ FastAPI nhận cảnh báo từ chuỗi xử lý, lưu vào SQLite và cung cấ
 | `GET /api/settings`, `PUT /api/settings` | Đọc / ghi cài đặt người dùng (`%LOCALAPPDATA%\PPEMonitor\settings.yaml`) |
 | `GET /api/system` | Thông tin phiên bản, GPU/CPU, dung lượng ổ đĩa, mã SHA-256 trọng số và ngưỡng nhận diện (chỉ đọc) |
 | `GET /api/export/events.csv`, `GET /api/export/events.zip` | Xuất sự kiện theo bộ lọc ra CSV (UTF-8 có BOM cho Excel) hoặc gói ZIP kèm ảnh minh chứng |
+
+Khi đổi chính sách lúc đang chạy (`PUT /api/sources/{source_id}/policy`): sự kiện đang mở đóng với lý do `policy_changed`,
+cửa sổ thời gian đếm lại từ đầu theo danh sách mới, sự kiện mới mang `policy_version` mới.
+
+## WebSocket `/ws` (A3, 25/11/2026)
+
+Kết nối `ws://<máy>:8000/ws`. Server đẩy `{"type": "changed", "version", "kind"}` mỗi khi dữ liệu đổi (POST/PUT/PATCH vào
+`/api`, sự kiện từ camera trực tiếp) và `{"type": "live", "status"}` (như `/api/live/status`) mỗi giây. Dashboard nhận
+"changed" thì tải lại sự kiện; mất kết nối thì tự quay về hỏi định kỳ. Cần gói `websockets==15.0.1` (requirements.txt).

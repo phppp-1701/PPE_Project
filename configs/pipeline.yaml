@@ -39,11 +39,12 @@ detector:
     pad: 0.15
     imgsz: 640
     min_side_ratio: 0.6
-    classes: [3, 4, 5]
+    classes: [1, 3, 4, 5]   # M1 (27/11/2026, đạt tiêu chí val + video3-6): thêm mũ; trước [3, 4, 5]
     conf_scale: 0.8
     nms_iou: 0.5
     half: true
-    every_n_frames: 1      # chạy zoom mỗi N khung; chọn bằng 07 (tốc độ) và video chỉnh tham số
+    carry: true            # S3 (28/11/2026, NGOẠI LỆ người dùng): khung không zoom mang hộp zoom của khung trước
+    every_n_frames: 2      # S3 (28/11/2026, NGOẠI LỆ); trước 1. chạy zoom mỗi N khung; chọn bằng 07 (tốc độ) và video chỉnh tham số
 
 # Danh sách PPE. Thêm loại mới (vd. giày) = thêm một mục ở đây, một vùng ở association.regions
 # và một mục ở compliance; không sửa code. `region`: tên vùng; `sides`: true = xét từng bên (trái/phải).
@@ -99,7 +100,7 @@ part_cls:
   # (mục "Ngoại lệ bản 4 cho mũ"). Bản trước (mũ theo luật cũ): commit 0645f53.
   weights_by_ppe:
     gloves: outputs/train/yolo11n_cls_parts_v2/weights/best.pt
-    helmet: outputs/train/yolo11n_cls_parts_v4/weights/best.pt
+    helmet: outputs/train/yolo11n_cls_parts_v5/weights/best.pt   # M2' (28/11/2026): bản 5, giữ luật D
     boots: outputs/train/yolo11n_cls_parts_v4/weights/best.pt   # bước M1: chọn trên val (05e --boots-veto)
   imgsz: 160                # như lúc train (configs/ppe6.yaml parts.train)
   min_px: 24                # cạnh ảnh cắt tối thiểu, như parts.min_px lúc tạo dữ liệu train
@@ -114,7 +115,7 @@ part_cls:
   # thấy CHV): t_veto x face_conf lưới 0,7/0,8/0,9, tổ hợp đầu tiên đạt V-C1 <= 2% (n >= 100) và V-C3 <= 5%:
   # V-C1 3/280 (1,07%), V-C3 2/280 (0,71%). Hồi quy 13 video (stepCD/c2_*): mũ báo Có sai 49 -> 2, độ chính xác 0,880 -> 0,900.
   veto_frontal:
-    helmet: {face_conf: 0.7, t_veto: 0.7}
+    helmet: {face_conf: 0.7, t_veto: 0.7, face_only: true}   # C3 (28/11/2026): chỉ cần thấy mặt; val helmet_veto3_val.json
   # Bước M1 (kế hoạch 2026-11-16_post_holdout_fixes mục 2; người dùng duyệt bật 16/11/2026 sau hồi quy 13 video ở
   # close_eval/stepM1): chọn trên val, 05e --boots-veto -> parts_cls/boots_veto_val.json (v4, bác bỏ nhầm 0/71).
   # Mọi chân có ảnh cắt đều có 1 - p >= t_veto thì bỏ hộp ủng của detector (dép, giày thường).
@@ -126,6 +127,8 @@ part_cls:
   # Thử [gloves] 14/11/2026 trên video 3-6: bỏ sót găng video3 326 -> 216 nhưng báo sai video3 155 -> 167, video4 0 -> 2
   # -> không đạt, không bật.
   observe_from_crop: []
+  run_on_new_track: true   # round5 P3 (28/11/2026): chạy bộ phân loại ngay khi có người mới (sửa lỗi ủng của S3)
+  every_n_frames: 3        # S3 (28/11/2026, NGOẠI LỆ): bộ phân loại mỗi 3 khung, khung bỏ qua dùng lại phiếu đã gộp
   vote_window_s: 1.0        # gộp phiếu: trung bình p trong khoảng này (giây). Claude đặt 13/11/2026, không chọn trên video
   # Mục tiêu độ chính xác khi chọn ngưỡng trên val (Claude đặt 13/11/2026, trước khi chạy 05e):
   # pos = p >= t_pos là Có đúng; neg = 1 - p >= t_neg là không có PPE đúng.
@@ -138,7 +141,7 @@ part_cls:
     foot: {k: 0.0, s: 1.6}
     eye: {s: 2.0}
     torso: {s: 2.0, h: 1.6}     # 14/11: 05e có thêm người CHV val (279 áo / 1.159 không áo), độ chính xác cân bằng 0,941
-    head: {k: 0.2, s: 1.3}      # bản 4, 05e trên val (val_select_v4.json): độ chính xác cân bằng 0,956 (1.014 ảnh cắt, 118 mũ)
+    head: {k: 0.2, s: 1.0}      # M2' (28/11/2026): bản 5, 05e trên val (val_select_v5.json); bản 4: s 1.3
   # găng: t_pos 0,99 (độ chính xác 0,955, độ nhạy 0,444), t_neg 0,50 (0,974; 0,937).
   # kính: t_pos 0,74 (0,95; 0,679, 20 ảnh cắt), t_neg 0,50 (0,988; 0,996).
   # áo: không t_pos đạt 0,95 (val 68 áo / 977 không áo) -> bộ phân loại không tự kết luận Có áo; t_neg 0,50 (0,990; 0,980).
@@ -148,7 +151,7 @@ part_cls:
     gloves: {t_pos: null, t_neg: 0.50}
     goggles: {t_pos: 0.74, t_neg: 0.50}
     # Mũ bản 4 (val_select_v4.json): t_pos 0,91 (độ chính xác 0,951, độ nhạy 0,822), t_neg 0,50 (0,991; 0,980).
-    helmet: {t_pos: 0.91, t_neg: 0.50}
+    helmet: {t_pos: 0.94, t_neg: 0.50}   # M2': bản 5 (val_select_v5.json); bản 4: t_pos 0.91
     # Áo bản 3 không đạt trên video 3-6 (bỏ sót video3 11 -> 76) -> không dùng:
     # vest: {t_pos: null, t_neg: 0.50}
 
@@ -187,6 +190,23 @@ association:
   # 6 -> 26/28, V3b 1 -> 1. Hồi quy 13 video (stepF): kính báo thiếu oan 114 -> 54, độ chính xác 0,906 -> 0,924.
   # F2 (áo theo vai, edge_frac) và F3 (găng dự phòng theo vùng) không đạt V3b: tắt, ghi vào Giới hạn.
   eye_anchor: {kp_conf: 0.5, k_eye: 1.776}
+  # Bước V3 (docs/experiments/2026-11-27_unknown_fix_plan.md; bật 27/11/2026, đạt tiêu chí khóa trên video3-6): vùng thân
+  # đặt theo hai vai khi hộp người bị tay dang kéo rộng; kx, s_min = tham số B2/F2 chọn trên val 15-16/11/2026.
+  # Video3-6: áo Có đúng 2.430 -> 2.505, Có->CXĐ 114 -> 39, báo Có sai 3 -> 3, các PPE khác và sự kiện không đổi.
+  torso_shift: {kp_conf: 0.5, kx: 1.259, s_min: 1.116}
+  # F1 tầm gần (docs/experiments/2026-11-25_close_range_fixes.md; bật 25/11/2026 theo NGOẠI LỆ người dùng duyệt): ủng là ứng
+  # viên của người khi gối và mắt cá cùng bên >= kp_conf và tâm ủng cách mắt cá <= k_ankle x ống chân (gối - mắt cá), chỉ
+  # khi mép trên hộp người <= edge_px (người bị khung cắt, chỉ thấy phần dưới); hợp với vùng chân cũ. k_ankle chọn trên val
+  # (05a --assoc-close-edge, phân vị cao 72 ủng val_new); edge_px = keypoint_gate.helmet.edge_px. Val: người chỉ thấy phần
+  # dưới 45% ghép đúng 18 -> 70 / 73, nhưng (c) sai người +1, (d) V3b +1 ở hai mức cắt (cùng một ảnh ba người chân đan nhau)
+  # -> không đạt tiêu chí khóa; người dùng chọn ngoại lệ. Hồi quy video3-6 (close_eval/stepF1close): không đổi khung nào.
+  ankle_anchor: {kp_conf: 0.5, k_ankle: 0.634, edge_px: 4}
+  # A1 (2026-11-25_close_range_fixes; bật 25/11/2026 theo NGOẠI LỆ người dùng): găng của người chạm mép khung là ứng viên của
+  # cổ tay (>= kp_conf, khuỷu >= kp_conf) khi tâm găng cách cổ tay <= k_wrist x max(cẳng tay, bắp tay), cổ tay đó gần găng
+  # nhất trong mọi người và tâm găng trong hộp người nới inside_margin (exclusive); chỉ dẫn tới Có cho tay đó. k_wrist chọn
+  # trên ppe4 val (05a --assoc-close-gloves3). Val: (a)-(c) đạt (sai người 3 -> 3), (d) V3b 15 -> 32 không đạt (chủ găng bị
+  # bỏ sót thì găng có thể sang người cạnh). Hồi quy video3-6 (close_eval/stepA1): găng Có sai 1 -> 1, Thiếu oan 0 -> 0.
+  wrist_anchor: {kp_conf: 0.5, k_wrist: 1.745, scale: arm_max, edge_px: 4, exclusive: true}
 
 compliance:
   # Vùng đủ quan sát (công thức 3.7): v >= tau_in, o <= tau_occ, diện tích vùng trong ảnh >= area_min_px.
@@ -212,6 +232,14 @@ compliance:
   back_view: {kp_conf: 0.3, min_sep: 0.05, face_strong: 0.9, hold_s: 1.0}
   # Vừa thấy Có trong khoảng này (giây) thì PPE mất vài khung không bị kết luận Thiếu (Chưa xác định). Claude đặt.
   have_hold_s: {helmet: 1.0, vest: 1.0, gloves: 1.5, goggles: 2.0, boots: 1.5}
+  gloves_any_have: {min_conf: 0.9}   # G1b (28/11/2026): c_g chọn trên val (g1b_gloves_conf_val.json)
+  # F2 nhớ PPE (docs/experiments/2026-11-25_close_range_fixes.md; bật 25/11/2026 theo NGOẠI LỆ người dùng, chỉ găng, kính,
+  # ủng). Món vừa có hộp gán: hộp cùng lớp điểm >= hold_conf trùng vị trí nhớ (IoU >= hold_iou) làm mới bộ nhớ; không có thì
+  # giữ Có tối đa have_hold_s (báo chậm tối đa 1,5-2 s). Phiếu neg, phủ quyết, mâu thuẫn chặn việc giữ. hold_conf =
+  # tracker.track_low_thresh, hold_iou = calibration.match_iou (đặt, không chỉnh). Video3-6 (close_eval/stepF2): không đạt
+  # mốc nhấp nháy -80% (mọi món -26,5%; Có<->Chưa xác định -50%), mũ/áo báo Có sai tăng (23 -> 34, 3 -> 33) nên không bật cho
+  # mũ, áo; găng, kính, ủng: Có sai, Thiếu oan không đổi, Có đúng găng 686 -> 753, kính 357 -> 367, ủng 318 -> 651.
+  ppe_memory: {hold_conf: 0.10, hold_iou: 0.5, ppe: [gloves, goggles, boots]}
 
 temporal:
   # Cửa sổ theo giây (spec 5.4); chọn trên video chỉnh tham số (video2..video6).
@@ -228,6 +256,13 @@ temporal:
   # sự kiện video 3-6; 0.5 (lớn nhất) A-E E 0,957 không đổi, D 0,0100 -> 0,0103.
   min_valid_frac_on: 0.5
 
+display:
+  # A2 (docs/experiments/2026-11-25_close_range_fixes.md): CHỈ ĐỂ VẼ (src/ppe/display.py). Ô trạng thái PPE trên người hiện
+  # trạng thái chắc chắn gần nhất (Có/Thiếu) thêm tối đa hold_s giây khi khung hiện tại là Chưa xác định. Không đổi trạng thái
+  # từng khung, sự kiện, chỉ số. Chọn 25/11/2026 trên video3-6 (05i, lưới 0,5/1,0/1,5/2,0; nhỏ nhất đạt giảm >= 80%): đổi
+  # trạng thái hiển thị 28,5 -> 5,3 lần/phút (-81,4%); 1,0 s: -79,3%.
+  hold_s: 1.5
+
 events:
   evidence_dir: outputs/evidence     # ảnh minh chứng: <evidence_dir>/<session_id>/<event_id>_<n>.jpg
   # Chu kỳ chụp minh chứng (đặt 19/11/2026, theo chuẩn hệ thống giám sát PPE thương mại):
@@ -236,6 +271,7 @@ events:
   # và không quá evidence_max ảnh cho một sự kiện để tránh phình ổ đĩa.
   evidence_interval_s: 3.0
   evidence_max: 6
+  relink: {iou: 0.5, max_gap_s: 2.0}   # R1 (28/11/2026): nối sự kiện khi đổi mã theo dõi
 
 calibration:
   # Dùng bởi 05a_calibrate_val.py (chỉ trên val, không đụng test).

@@ -170,6 +170,18 @@ def pl_regions(out, cfg, shape):
     return res
 
 
+def held_boxes(out):
+    """F2 (2026-11-25_close_range_fixes): [(track_id, ppe, bên, hộp, kiểu)] của món đang Có nhờ nhớ PPE (không có hộp gán ở
+    khung này). kiểu "weak": có hộp điểm thấp trùng vị trí nhớ; "time": giữ theo thời gian (tối đa have_hold_s)."""
+    res = []
+    for tid, per in out.get("states", {}).items():
+        for name, v in per.items():
+            for side, (state, d) in v["sides"].items():
+                if state == HAVE and d.get("held"):
+                    res.append((tid, name, side, d["held_box"], d["held"]))
+    return res
+
+
 def display_check(out, cfg, shape):
     """Kiểm nhất quán giữa hình vẽ và trạng thái (dùng cho kiểm tự động): trả về danh sách vi phạm
     ("hop_mau_khong_co", ...) hộp có màu PPE mà món đó của người không phải Có;
@@ -187,6 +199,7 @@ def display_check(out, cfg, shape):
         if not have:
             bad.append(("hop_mau_khong_co", tid, own[0][1] if own else None, own[0][2] if own else None))
     pl = {(t, n, s) for t, n, s, _ in pl_regions(out, cfg, shape)}
+    pl |= {(t, n, s) for t, n, s, _, _ in held_boxes(out)}       # F2: hộp giữ (nét đứt) là bằng chứng đã vẽ
     for tid, per in out.get("states", {}).items():
         for nm, v in per.items():
             for side, (state, _) in v["sides"].items():
@@ -211,7 +224,8 @@ def draw(frame, out, cfg, draw_regions):
     states = out.get("states", {})
     for t in out.get("tracks", []):
         st = states.get(t.track_id, {})
-        overall = [v["state"] for v in st.values()]
+        disp0 = out.get("display", {}).get(t.track_id, {})
+        overall = [disp0.get(n, v["state"]) for n, v in st.items()]
         if not st:
             color = PERSON_COLOR
         elif MISSING in overall:
@@ -226,8 +240,10 @@ def draw(frame, out, cfg, draw_regions):
             dashed_rect(img, t.xyxy, color, t_ppe)
         x, y = int(t.xyxy[0]), int(t.xyxy[1])
         x += tag(img, f"ID {t.track_id}", x, y, color, scale=s)
+        disp = out.get("display", {}).get(t.track_id, {})  # A2: trạng thái đã làm mượt (chỉ để vẽ) nếu bật display.hold_s
         for name, v in st.items():                       # ô trạng thái: M/A/G, nền theo trạng thái
-            x += tag(img, SHORT.get(name, name[0].upper()), x, y, STATE_COLOR.get(v["state"], UNKNOWN_COLOR), scale=s)
+            x += tag(img, SHORT.get(name, name[0].upper()), x, y, STATE_COLOR.get(disp.get(name, v["state"]), UNKNOWN_COLOR),
+                     scale=s)
         if draw_regions and "assoc" in out:
             for name, p in cfg["ppe"].items():
                 reg = cfg["association"]["regions"][p["region"]]
@@ -243,6 +259,12 @@ def draw(frame, out, cfg, draw_regions):
         thick = (t_ppe + 2 if name == "boots" else t_ppe) if (colored or tid is not None) else (2 if name == "boots" else 1)
         cv2.rectangle(img, (x1, y1), (x2, y2), c, thick)
         tag(img, label, x1, y2, c, scale=s * 0.75, above=False)
+
+    # F2: món đang Có nhờ nhớ PPE: vẽ hộp nhớ nét đứt màu PPE, nhãn "(giu)" để hộp không tắt khi điểm tụt dưới ngưỡng.
+    for tid, name, _, b, _kind in held_boxes(out):
+        c = PPE_COLOR.get(name, LOST_COLOR)
+        dashed_rect(img, b, c, t_ppe, dash=6)
+        tag(img, f"{TAG.get(name, name)}>{tid} (giu)", int(b[0]), int(b[3]), c, scale=s * 0.75, above=False)
 
     # Bằng chứng của bộ phân loại (bước A, 14/11/2026): nét đứt, nhãn "(PL)". Chỉ vẽ, không đổi dữ liệu kết quả.
     for _, name, _, b in pl_regions(out, cfg, img.shape):
@@ -263,6 +285,8 @@ def main():
     ap.add_argument("--draw-regions", action="store_true", help="vẽ vùng cơ thể của từng người")
     ap.add_argument("--api-url", default="http://127.0.0.1:8000/api", help="địa chỉ Backend API để đẩy sự kiện trực tiếp")
     ap.add_argument("--config", help="file cấu hình (mặc định configs/pipeline.yaml)")
+    ap.add_argument("--reasons", action="store_true",
+                    help="ghi thêm reasons.csv: lý do Chưa xác định từng PPE, từng bên (chỉ để chẩn đoán)")
     args = ap.parse_args()
     cfg_in = load_config(args.config) if args.config else None
 
@@ -317,6 +341,12 @@ def main():
     f_csv = open(out_dir / "frames.csv", "w", newline="", encoding="utf-8")
     wr = csv.writer(f_csv)
     wr.writerow(["frame", "t", "track_id", "x1", "y1", "x2", "y2", "confident"] + names + ["missing_ppe"])
+    f_rs = open(out_dir / "reasons.csv", "w", newline="", encoding="utf-8") if args.reasons else None
+    wr_rs = csv.writer(f_rs) if f_rs else None
+    if wr_rs:
+        # nearby: số hộp PPE cùng lớp (khung này) có tâm nằm trong hộp người, để tách "detector không thấy" với "không gán được"
+        # near_status: số phận các hộp đó (gan_minh / gan_khac / outside / far / contested)
+        wr_rs.writerow(["frame", "track_id", "ppe", "side", "state", "why", "has", "vote", "nearby", "near_status"])
     timings, i, start = [], 0, time.perf_counter()
     while True:
         ok, frame = cap.read()
@@ -330,6 +360,21 @@ def main():
             row = [st[n]["state"] if n in st else "" for n in names]
             wr.writerow([i, round(t, 3), tr.track_id, *np.round(tr.xyxy, 1), int(tr.confident), *row,
                          ";".join(n for n in names if st.get(n, {}).get("state") == MISSING)])
+            if wr_rs:
+                x1, y1, x2, y2 = tr.xyxy
+                asc = out.get("assoc")
+                rej = {id(d): why for _, d, why, _ in (asc.rejected if asc else [])}
+                mine = {id(d) for (_, _), ds in (asc.owned.get(tr.track_id, {}) if asc else {}).items() for d in ds}
+                for n in names:
+                    if n not in st:
+                        continue
+                    cls = cfg["ppe"][n]["cls"]
+                    nd = [d for d in out.get("ppe", []) if d.cls == cls
+                          and x1 <= d.center[0] <= x2 and y1 <= d.center[1] <= y2]
+                    ns = ";".join(sorted({"gan_minh" if id(d) in mine else rej.get(id(d), "gan_khac") for d in nd}))
+                    for side, (s_, det) in st[n]["sides"].items():
+                        wr_rs.writerow([i, tr.track_id, n, side or "", s_, det.get("why", ""), int(bool(det.get("has"))),
+                                        det.get("vote") or "", len(nd), ns])
         if writer:
             writer.write(draw(frame, out, cfg, args.draw_regions))
         i += 1
@@ -342,6 +387,8 @@ def main():
     if writer:
         writer.release()
     f_csv.close()
+    if f_rs:
+        f_rs.close()
     ev_file.close()
 
     steps = sorted({k for t in timings for k in t})
