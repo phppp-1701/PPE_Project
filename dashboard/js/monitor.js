@@ -576,11 +576,14 @@ export async function pollLive() {
   // nhãn tổng trên topbar + thanh trạng thái đáy
   const runningCount = activeStatuses.filter((s) => s.state === 'running').length;
   const stateBadge = document.getElementById('live-state');
+  const topDot = document.getElementById('topbar-dot');
   if (stateBadge) {
     stateBadge.textContent = runningCount
       ? `Đang giám sát ${runningCount} cam`
       : (focused ? (LIVE_STATE_LABELS[focused.state] || focused.state) : 'Đang dừng');
-    stateBadge.className = `badge ${runningCount ? 'badge-ok' : (focused && focused.state === 'error' ? 'badge-danger' : 'badge-neutral')}`;
+  }
+  if (topDot) {
+    topDot.className = `status-dot ${runningCount ? 'live' : (focused && focused.state === 'error' ? 'alarm' : 'stopped')}`;
   }
   updateBottomStatusBar(focused, runningCount, activeStatuses.length);
 
@@ -919,8 +922,8 @@ export function renderLiveAlertFeed(allEvents) {
           : `${API_BASE}${ev.thumbnail_url}`
         : '';
       const thumbHtml = thumbUrl
-        ? `<div class="ev-thumb-box" onclick="window.viewEvent('${ev.event_id}')"><img class="alert-thumb" src="${thumbUrl}" alt="Minh chứng" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"><div class="ev-thumb-deleted" style="display:none;">Đã xóa</div></div>`
-        : `<div class="ev-thumb-deleted" onclick="window.viewEvent('${ev.event_id}')">Đã xóa</div>`;
+        ? `<div class="ev-thumb-box" onclick="window.viewEvent('${ev.event_id}')"><img class="alert-thumb" src="${thumbUrl}" alt="Minh chứng" onerror="this.parentElement.innerHTML='<span style=&quot;color:var(--text-dim);font-size:11px;&quot;>—</span>'"></div>`
+        : `<div class="alert-thumb" style="display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--text-dim);" onclick="window.viewEvent('${ev.event_id}')">—</div>`;
 
       const missNames = ev.missing_items.length
         ? ev.missing_items.map((k) => PPE_META[k]?.name || k).join(', ')

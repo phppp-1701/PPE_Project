@@ -12,129 +12,121 @@
 </head>
 <body>
 
-  <div class="app-shell">
-    <!-- ==================== 1. THANH ĐIỀU HƯỚNG CHỨC NĂNG BÊN TRÁI ==================== -->
-    <aside class="sidebar">
-      <div>
+  <div class="app-shell" id="app-shell">
+    <!-- ==================== 1. SIDEBAR THU GỌN CHUẨN VMS ==================== -->
+    <aside class="sidebar" id="app-sidebar">
+      <div class="sidebar-top">
         <div class="brand-box">
           <div class="brand-mark">P6</div>
-          <div class="brand-text">
-            <span class="brand-name">PPE MONITOR</span>
-            <span class="brand-sub">Industrial Safety VMS</span>
-          </div>
+          <span class="brand-name">PPE Monitor</span>
+          <button class="sidebar-toggle-btn" onclick="window.toggleSidebar()" title="Thu gọn / Mở rộng thanh điều hướng">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="15" height="15">
+              <path d="M15 18l-6-6 6-6"></path>
+            </svg>
+          </button>
         </div>
 
-        <div class="nav-section-label">Chức năng chính</div>
         <ul class="nav-list">
           <li>
-            <button class="nav-btn active" data-view="monitor" onclick="window.switchView('monitor')">
+            <button class="nav-btn active" data-view="monitor" onclick="window.switchView('monitor')" title="Giám sát trực tiếp">
               <span class="nav-btn-left">
                 <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <rect x="2" y="4" width="15" height="14" rx="2"></rect>
                   <path d="M17 9l5-3v10l-5-3z"></path>
                 </svg>
-                <span>Giám sát trực tiếp</span>
+                <span class="nav-label">Giám sát</span>
               </span>
             </button>
           </li>
           <li>
-            <button class="nav-btn" data-view="events" onclick="window.switchView('events')">
+            <button class="nav-btn" data-view="events" onclick="window.switchView('events')" title="Nhật ký vi phạm">
               <span class="nav-btn-left">
                 <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"></path>
                   <rect x="9" y="3" width="6" height="4" rx="1"></rect>
                   <path d="M9 12h6M9 16h4"></path>
                 </svg>
-                <span>Nhật ký vi phạm</span>
+                <span class="nav-label">Nhật ký</span>
               </span>
               <span class="nav-badge mono" id="nav-active-badge">0</span>
             </button>
           </li>
           <li>
-            <button class="nav-btn" data-view="policy" onclick="window.switchView('policy')">
+            <button class="nav-btn" data-view="policy" onclick="window.switchView('policy')" title="Quy định PPE">
               <span class="nav-btn-left">
                 <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path d="M12 3l8 4v5c0 5.25-3.5 9.75-8 11-4.5-1.25-8-5.75-8-11V7l8-4z"></path>
                   <path d="M9 12l2 2 4-4"></path>
                 </svg>
-                <span>Quy định PPE</span>
+                <span class="nav-label">Quy định</span>
               </span>
             </button>
           </li>
           <li>
-            <button class="nav-btn" data-view="stats" onclick="window.switchView('stats')">
+            <button class="nav-btn" data-view="stats" onclick="window.switchView('stats')" title="Thống kê">
               <span class="nav-btn-left">
                 <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path d="M18 20V10M12 20V4M6 20v-6"></path>
                 </svg>
-                <span>Thống kê</span>
+                <span class="nav-label">Thống kê</span>
               </span>
             </button>
           </li>
         </ul>
+      </div>
 
-        <div class="nav-section-label">Hệ thống &amp; Tài liệu</div>
+      <div class="sidebar-bottom">
         <ul class="nav-list">
           <li>
-            <button class="nav-btn" data-view="settings" onclick="window.switchView('settings')">
+            <button class="nav-btn" data-view="settings" onclick="window.switchView('settings')" title="Cài đặt">
               <span class="nav-btn-left">
                 <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <circle cx="12" cy="12" r="3"></circle>
                   <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9c.26.6.77 1.02 1.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"></path>
                 </svg>
-                <span>Cài đặt</span>
+                <span class="nav-label">Cài đặt</span>
               </span>
             </button>
           </li>
           <li>
-            <button class="nav-btn" data-view="help" onclick="window.switchView('help')">
+            <button class="nav-btn" data-view="help" onclick="window.switchView('help')" title="Trợ giúp (F1)">
               <span class="nav-btn-left">
                 <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <circle cx="12" cy="12" r="10"></circle>
                   <path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3M12 17h.01"></path>
                 </svg>
-                <span>Trợ giúp &amp; Giới thiệu</span>
+                <span class="nav-label">Trợ giúp</span>
               </span>
-              <span class="nav-badge mono">F1</span>
             </button>
           </li>
         </ul>
-      </div>
-
-      <div class="sidebar-footer">
-        <div class="sidebar-footer-row">
-          <span>Phiên bản</span>
-          <strong class="mono" id="sidebar-version" style="color: var(--text-secondary);">v1.0.0</strong>
-        </div>
-        <div class="sidebar-footer-row">
-          <span>Mô hình</span>
-          <span class="mono" id="sidebar-model">YOLO11s PPE-6</span>
-        </div>
+        <span id="sidebar-version" style="display:none;">v1.0.0</span>
+        <span id="sidebar-model" style="display:none;">YOLO11s PPE-6</span>
       </div>
     </aside>
 
     <!-- ==================== 2. KHÔNG GIAN LÀM VIỆC CHÍNH ==================== -->
     <main class="main-area">
-      <!-- Thanh tiêu đề trên cùng -->
+      <!-- Thanh tiêu đề 1 dòng chuẩn VMS -->
       <header class="topbar">
         <div class="topbar-left">
           <h1 class="view-title" id="topbar-title">Giám sát trực tiếp</h1>
-          <span class="view-subtitle" id="topbar-subtitle">Trung tâm phát hiện vi phạm PPE thời gian thực qua Camera &amp; Tệp Video</span>
         </div>
         <div class="topbar-right">
-          <span class="badge badge-neutral" id="live-state">Đang dừng</span>
-          <button class="btn btn-sm" onclick="window.fetchAllData()" title="Làm mới dữ liệu sự kiện và thống kê">
+          <span class="status-inline" id="live-state-wrap">
+            <span class="status-dot stopped" id="topbar-dot"></span>
+            <span id="live-state">Đang dừng</span>
+          </span>
+          <button class="btn btn-sm" onclick="window.fetchAllData()" title="Làm mới dữ liệu">
             <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path d="M23 4v6h-6M1 20v-6h6"></path>
               <path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"></path>
             </svg>
-            <span>Làm mới</span>
           </button>
-          <button class="btn btn-sm" onclick="window.toggleAppFullscreen()" title="Bật / Tắt chế độ toàn màn hình (F11)">
+          <button class="btn btn-sm" onclick="window.toggleAppFullscreen()" title="Toàn màn hình (F11)">
             <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path d="M8 3H5a2 2 0 00-2 2v3m18 0V5a2 2 0 00-2-2h-3m0 18h3a2 2 0 002-2v-3M3 16v3a2 2 0 002 2h3"></path>
             </svg>
-            <span>Toàn màn hình</span>
           </button>
         </div>
       </header>
@@ -352,17 +344,17 @@
       <!-- ==================== VIEW 2: NHẬT KÝ VI PHẠM & MINH CHỨNG ==================== -->
       <section class="view-pane" id="view-events">
         <div class="view-scroll" style="overflow: hidden;">
-          <!-- Bộ lọc đa chiều & Xuất dữ liệu -->
+          <!-- Bộ lọc 1 dòng chuẩn VMS -->
           <div class="filter-bar">
             <div class="filter-inputs">
-              <select class="select-control" id="filter-session" onchange="window.onManualSessionFilterChange()">
-                <option value="">Tất cả các phiên</option>
-                <option value="live">Phiên trực tiếp gần nhất</option>
+              <select class="select-control" id="filter-session" onchange="window.onManualSessionFilterChange()" style="max-width: 155px;">
+                <option value="">Tất cả phiên</option>
+                <option value="live">Phiên đang chạy</option>
               </select>
-              <select class="select-control" id="filter-source" onchange="window.renderEventsTable()">
-                <option value="">Tất cả nguồn phát</option>
+              <select class="select-control" id="filter-source" onchange="window.renderEventsTable()" style="max-width: 155px;">
+                <option value="">Tất cả nguồn</option>
               </select>
-              <select class="select-control" id="filter-state" onchange="window.renderEventsTable()">
+              <select class="select-control" id="filter-state" onchange="window.renderEventsTable()" style="max-width: 135px;">
                 <option value="">Tất cả trạng thái</option>
                 <option value="active">Đang vi phạm</option>
                 <option value="pending_verification">Chờ xác minh</option>
@@ -370,55 +362,50 @@
                 <option value="pending_observation">Chờ quan sát</option>
                 <option value="closed">Đã đóng</option>
               </select>
-              <select class="select-control" id="filter-ppe" onchange="window.renderEventsTable()">
-                <option value="">Tất cả trang bị thiếu</option>
-                <option value="helmet">[M] Mũ bảo hộ</option>
-                <option value="vest">[A] Áo phản quang</option>
-                <option value="gloves">[G] Găng tay</option>
-                <option value="goggles">[K] Kính bảo hộ</option>
-                <option value="boots">[U] Ủng bảo hộ</option>
+              <select class="select-control" id="filter-ppe" onchange="window.renderEventsTable()" style="max-width: 125px;">
+                <option value="">Tất cả PPE</option>
+                <option value="helmet">[M] Mũ</option>
+                <option value="vest">[A] Áo</option>
+                <option value="gloves">[G] Găng</option>
+                <option value="goggles">[K] Kính</option>
+                <option value="boots">[U] Ủng</option>
               </select>
-              <input type="date" class="input-control" id="filter-date-from" onchange="window.renderEventsTable()" onclick="window.openDatePicker(this)" title="Từ ngày">
-              <input type="date" class="input-control" id="filter-date-to" onchange="window.renderEventsTable()" onclick="window.openDatePicker(this)" title="Đến ngày">
-              <input type="text" class="input-control" id="filter-q" placeholder="Tìm ID người, mã phiên…" oninput="window.renderEventsTable()" style="width: 165px;">
-              <button class="btn btn-sm" onclick="window.resetEventFilters()">Xóa lọc</button>
+              <input type="date" class="input-control" id="filter-date-from" onchange="window.renderEventsTable()" onclick="window.openDatePicker(this)" title="Từ ngày" style="width: 118px;">
+              <input type="date" class="input-control" id="filter-date-to" onchange="window.renderEventsTable()" onclick="window.openDatePicker(this)" title="Đến ngày" style="width: 118px;">
+              <input type="text" class="input-control" id="filter-q" placeholder="Tìm ID, phiên…" oninput="window.renderEventsTable()" style="width: 120px;">
+              <button class="btn btn-sm" onclick="window.resetEventFilters()" title="Xóa bộ lọc">Xóa lọc</button>
             </div>
 
             <div class="filter-inputs">
-              <button class="btn" onclick="window.openEvidenceFolder()" title="Mở thư mục lưu toàn bộ ảnh minh chứng trong ổ đĩa">
+              <button class="btn btn-sm" onclick="window.pruneMissingEvents()" title="Xóa khỏi danh sách các sự kiện đã mất tệp ảnh minh chứng">
+                <span>Dọn mất ảnh</span>
+              </button>
+              <button class="btn btn-sm" onclick="window.openEvidenceFolder()" title="Mở thư mục lưu ảnh minh chứng">
                 <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"></path></svg>
-                <span>Mở thư mục minh chứng</span>
               </button>
-              <button class="btn" onclick="window.exportEvents('csv')" title="Xuất danh sách đang lọc ra tệp CSV chuẩn tiếng Việt (Ctrl+E)">
-                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"></path></svg>
-                <span>Xuất CSV</span>
-              </button>
-              <button class="btn btn-primary" onclick="window.exportEvents('zip')" title="Xuất gói ZIP gồm bảng CSV và toàn bộ ảnh minh chứng">
-                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"></path></svg>
-                <span>Xuất CSV + Ảnh (ZIP)</span>
-              </button>
+              <button class="btn btn-sm" onclick="window.exportEvents('csv')" title="Xuất CSV (Ctrl+E)">CSV</button>
+              <button class="btn btn-sm btn-primary" onclick="window.exportEvents('zip')" title="Xuất gói ZIP (CSV + Ảnh)">Xuất ZIP</button>
             </div>
           </div>
 
-          <!-- Bảng dữ liệu sự kiện -->
+          <!-- Bảng dữ liệu mật độ cao Carbon -->
           <div class="table-panel">
             <div class="table-scroll">
               <table class="data-table">
                 <thead>
                   <tr>
-                    <th>Ảnh minh chứng</th>
-                    <th>Thời điểm &amp; Thời lượng</th>
-                    <th>Nguồn / Phiên giám sát</th>
+                    <th style="width: 64px;">Ảnh</th>
+                    <th>Thời gian</th>
+                    <th>Nguồn</th>
                     <th>Đối tượng</th>
-                    <th>Trang bị thiếu</th>
+                    <th>Thiếu PPE</th>
                     <th>Trạng thái</th>
-                    <th>Lý do đóng</th>
-                    <th>Đánh giá</th>
-                    <th>Thao tác</th>
+                    <th>Lý do / Đánh giá</th>
+                    <th style="text-align: right;">Thao tác</th>
                   </tr>
                 </thead>
                 <tbody id="events-tbody">
-                  <tr><td colspan="9" style="text-align: center; color: var(--text-muted); padding: 32px;">Đang tải dữ liệu sự kiện…</td></tr>
+                  <tr><td colspan="8" style="text-align: center; color: var(--text-muted); padding: 32px;">Đang tải dữ liệu sự kiện…</td></tr>
                 </tbody>
               </table>
             </div>
@@ -520,64 +507,82 @@
       <!-- ==================== VIEW 4: THỐNG KÊ & PHÂN TÍCH ==================== -->
       <section class="view-pane" id="view-stats">
         <div class="view-scroll">
-          <!-- 5 Thẻ chỉ số KPI -->
-          <div class="kpi-row">
-            <div class="kpi-box kpi-accent">
-              <div class="kpi-label">Tổng đợt vi phạm</div>
-              <div class="kpi-number mono" id="kpi-total">0</div>
-              <div class="kpi-sub">Toàn bộ sự kiện đã ghi nhận</div>
+          <!-- Dải chỉ số tổng hợp chuẩn Carbon (không dùng viền màu AI) -->
+          <div class="metric-strip">
+            <div class="metric-cell">
+              <div class="metric-label">Tổng sự kiện</div>
+              <div class="metric-value mono" id="kpi-total">0</div>
             </div>
-            <div class="kpi-box kpi-danger">
-              <div class="kpi-label">Đang vi phạm (Active)</div>
-              <div class="kpi-number mono" id="kpi-active" style="color: #f87171;">0</div>
-              <div class="kpi-sub">Đang diễn ra trong phiên mở</div>
+            <div class="metric-cell">
+              <div class="metric-label">Đang vi phạm</div>
+              <div class="metric-value mono" id="kpi-active">0</div>
             </div>
-            <div class="kpi-box kpi-warn">
-              <div class="kpi-label">Chờ quan sát (Pending)</div>
-              <div class="kpi-number mono" id="kpi-pending" style="color: #fbbf24;">0</div>
-              <div class="kpi-sub">Đối tượng tạm thời bị che khuất</div>
+            <div class="metric-cell">
+              <div class="metric-label">Chờ xác minh / Xử lý</div>
+              <div class="metric-value mono" id="kpi-pending">0</div>
             </div>
-            <div class="kpi-box kpi-ok">
-              <div class="kpi-label">Đã khắc phục / Đóng</div>
-              <div class="kpi-number mono" id="kpi-closed" style="color: #4ade80;">0</div>
-              <div class="kpi-sub">Đã trang bị đủ hoặc kết thúc phiên</div>
+            <div class="metric-cell">
+              <div class="metric-label">Đã xử lý</div>
+              <div class="metric-value mono" id="kpi-closed">0</div>
             </div>
-            <div class="kpi-box">
-              <div class="kpi-label">Tỷ lệ báo sai (Feedback)</div>
-              <div class="kpi-number mono" id="kpi-false-rate">0.0%</div>
-              <div class="kpi-sub" id="kpi-false-sub">Chưa có đánh giá</div>
+            <div class="metric-cell">
+              <div class="metric-label">Tỷ lệ báo sai AI</div>
+              <div class="metric-value mono" id="kpi-false-rate">0.0%</div>
+              <div class="metric-sub" id="kpi-false-sub">0 đã đánh giá</div>
             </div>
           </div>
 
-          <div class="grid-2col">
-            <!-- Biểu đồ phân bố theo 5 loại PPE -->
+          <!-- Hàng 1: Biểu đồ 24h (65%) + Biểu đồ tròn PPE (35%) -->
+          <div class="stats-charts-grid">
             <div class="panel">
               <div class="panel-header">
-                <div class="panel-title">Tần suất vi phạm theo loại trang bị bảo hộ</div>
+                <div class="panel-title">Phân bố vi phạm theo khung giờ (24h)</div>
+                <span class="mono" id="stats-peak-hour" style="font-size: 11px; color: var(--text-muted);">—</span>
               </div>
               <div class="panel-body">
-                <div class="bar-list" id="ppe-bars-container"></div>
+                <div id="stats-hourly-chart" class="chart-box"></div>
               </div>
             </div>
 
-            <!-- Phân bố sự kiện theo nguồn phát -->
             <div class="panel">
               <div class="panel-header">
-                <div class="panel-title">Thống kê sự kiện theo nguồn phát</div>
+                <div class="panel-title">Tỷ trọng theo trang bị thiếu</div>
+              </div>
+              <div class="panel-body" style="display: flex; align-items: center; gap: 18px;">
+                <div id="stats-ppe-donut" style="flex-shrink: 0;"></div>
+                <div class="bar-list" id="ppe-bars-container" style="flex: 1; min-width: 0;"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Hàng 2: Nguồn phát + Tiến độ xử lý -->
+          <div class="grid-2col">
+            <div class="panel">
+              <div class="panel-header">
+                <div class="panel-title">Thống kê theo nguồn phát</div>
               </div>
               <div class="panel-body" style="padding: 0;">
                 <table class="data-table">
                   <thead>
                     <tr>
-                      <th>Mã nguồn phát</th>
-                      <th>Số lượng sự kiện</th>
-                      <th>Tỷ trọng</th>
+                      <th>Nguồn phát</th>
+                      <th style="width: 110px;">Số lượng</th>
+                      <th style="width: 160px;">Tỷ trọng</th>
                     </tr>
                   </thead>
                   <tbody id="stats-by-source-tbody">
-                    <tr><td colspan="3" style="text-align: center; color: var(--text-dim); padding: 18px;">Đang tải…</td></tr>
+                    <tr><td colspan="3" style="text-align: center; color: var(--text-dim); padding: 18px;">Chưa có dữ liệu</td></tr>
                   </tbody>
                 </table>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header">
+                <div class="panel-title">Trạng thái xử lý &amp; Độ tin cậy</div>
+              </div>
+              <div class="panel-body" id="stats-resolution-box" style="display: flex; flex-direction: column; gap: 14px;">
+                <div style="color: var(--text-dim); font-size: 12px;">Đang tải…</div>
               </div>
             </div>
           </div>
@@ -823,34 +828,23 @@
       </section>
     </main>
 
-    <!-- ==================== 3. THANH TRẠNG THÁI DƯỚI ĐÁY (BOTTOM STATUS BAR) ==================== -->
+    <!-- ==================== 3. THANH TRẠNG THÁI TỐI GIẢN ==================== -->
     <footer class="statusbar">
       <div class="statusbar-group">
         <div class="status-item">
           <span class="status-dot" id="sb-dot"></span>
-          <span>Nguồn: <strong id="sb-state">Sẵn sàng</strong></span>
+          <strong id="sb-state">Sẵn sàng</strong>
         </div>
         <div class="status-sep"></div>
-        <div class="status-item">
-          <span>Tốc độ: <strong class="mono" id="sb-fps">— FPS</strong></span>
-        </div>
-        <div class="status-sep"></div>
-        <div class="status-item">
-          <span>Thiết bị: <strong class="mono" id="sb-device">Đang kiểm tra…</strong></span>
-        </div>
-        <div class="status-sep"></div>
-        <div class="status-item">
-          <span>Phiên: <strong class="mono" id="sb-session">Chưa mở phiên</strong></span>
-        </div>
+        <div class="status-item mono" id="sb-fps">— FPS</div>
+        <span id="sb-device" style="display:none;"></span>
+        <span id="sb-session" style="display:none;"></span>
+        <span id="sb-disk" style="display:none;"></span>
       </div>
 
       <div class="statusbar-group">
         <div class="status-item">
-          <span>Vi phạm đang mở: <strong class="mono" id="sb-active-events">0</strong></span>
-        </div>
-        <div class="status-sep"></div>
-        <div class="status-item">
-          <span>Lưu trữ: <strong class="mono" id="sb-disk">—</strong></span>
+          <span>Vi phạm mở: <strong class="mono" id="sb-active-events">0</strong></span>
         </div>
         <div class="status-sep"></div>
         <div class="status-item mono" id="sb-clock">--:--:-- --/--/----</div>

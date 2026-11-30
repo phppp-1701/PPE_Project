@@ -408,14 +408,18 @@ def list_events(
     total_matched = len(matched_rows)
     sliced = matched_rows[offset: offset + limit] if limit > 0 else matched_rows
 
+    ev_root = get_evidence_dir()
     events = []
     for r, items in sliced:
         cur.execute("SELECT file_path FROM event_evidence WHERE event_id = ? LIMIT 1", (r["event_id"],))
         ev_row = cur.fetchone()
         thumb_url = None
         if ev_row and ev_row["file_path"]:
-            thumb_name = Path(ev_row["file_path"]).name
-            thumb_url = f"/api/evidence/{r['session_id']}/{thumb_name}"
+            p_raw = Path(ev_row["file_path"])
+            thumb_name = p_raw.name
+            candidate = ev_root / r["session_id"] / thumb_name
+            if p_raw.exists() or candidate.exists() or (ev_root.exists() and any(ev_root.glob(f"**/{thumb_name}"))):
+                thumb_url = f"/api/evidence/{r['session_id']}/{thumb_name}"
 
         cur.execute("SELECT COUNT(*) FROM event_evidence WHERE event_id = ?", (r["event_id"],))
         ev_count = cur.fetchone()[0]
@@ -648,6 +652,61 @@ def submit_feedback(event_id: str, fb: FeedbackSchema):
     return {"status": "ok", "message": "Đã lưu đánh giá và cập nhật trạng thái sự kiện", "system_time": now}
 
 
+@app.delete("/api/events/{event_id}")
+def delete_event(event_id: str):
+    """DELETE /api/events/{event_id}: Xóa vĩnh viễn sự kiện và các tệp minh chứng đi kèm."""
+    conn = get_db()
+    cur = conn.cursor()
+    cur.execute("SELECT event_id, session_id FROM violation_events WHERE event_id = ?", (event_id,))
+    row = cur.fetchone()
+    if not row:
+        conn.close()
+        raise HTTPException(status_code=404, detail="Event not found")
+
+    ev_root = get_evidence_dir()
+    cur.execute("SELECT file_path FROM event_evidence WHERE event_id = ?", (event_id,))
+    for er in cur.fetchall():
+        p = Path(er["file_path"])
+        for cand in (p, ev_root / row["session_id"] / p.name):
+            if cand.exists() and cand.is_file():
+                try:
+                    cand.unlink()
+                except Exception:
+                    pass
+
+    cur.execute("DELETE FROM violation_events WHERE event_id = ?", (event_id,))
+    conn.commit()
+    conn.close()
+    return {"status": "deleted", "event_id": event_id}
+
+
+@app.post("/api/events/prune-missing")
+def prune_missing_evidence_events():
+    """POST /api/events/prune-missing: Xóa các sự kiện mà toàn bộ ảnh minh chứng đã bị xóa khỏi ổ đĩa."""
+    conn = get_db()
+    cur = conn.cursor()
+    ev_root = get_evidence_dir()
+    cur.execute("SELECT event_id, session_id FROM violation_events")
+    all_rows = cur.fetchall()
+    deleted_ids = []
+    for r in all_rows:
+        cur.execute("SELECT file_path FROM event_evidence WHERE event_id = ?", (r["event_id"],))
+        ev_rows = cur.fetchall()
+        has_any = False
+        for er in ev_rows:
+            p = Path(er["file_path"])
+            if p.exists() or (ev_root / r["session_id"] / p.name).exists() or (ev_root.exists() and any(ev_root.glob(f"**/{p.name}"))):
+                has_any = True
+                break
+        if not has_any:
+            deleted_ids.append(r["event_id"])
+    for eid in deleted_ids:
+        cur.execute("DELETE FROM violation_events WHERE event_id = ?", (eid,))
+    conn.commit()
+    conn.close()
+    return {"status": "ok", "deleted_count": len(deleted_ids)}
+
+
 @app.get("/api/evidence/{session_id}/{filename}")
 def serve_evidence(session_id: str, filename: str):
     """GET /events/{event_id}/evidence: Trả về tệp ảnh minh chứng cắt từ video."""
@@ -664,7 +723,7 @@ def serve_evidence(session_id: str, filename: str):
 
 @app.get("/api/stats")
 def get_stats(source_id: Optional[str] = None, session_id: Optional[str] = None):
-    """GET /api/stats: Thống kê sự kiện, trạng thái, phân bố 5 lớp PPE, phản hồi giám sát và phân bố theo nguồn/giờ."""
+    """GET /api/stats: Thống kê sự kiện, trạng thái chính xác, phân bố 5 lớp PPE, theo giờ/ngày và phản hồi giám sát."""
     conn = get_db()
     cur = conn.cursor()
 
@@ -673,15 +732,31 @@ def get_stats(source_id: Optional[str] = None, session_id: Optional[str] = None)
     cur.execute(f"SELECT COUNT(*) FROM violation_events {where_clause}", params)
     total_events = cur.fetchone()[0]
 
-    cur.execute(f"SELECT event_state, COUNT(*) FROM violation_events {where_clause} GROUP BY event_state", params)
-    by_state = {r[0]: r[1] for r in cur.fetchall()}
-
-    cur.execute(f"SELECT missing_items, system_time, source_id FROM violation_events {where_clause}", params)
+    cur.execute(f"SELECT event_state, close_reason, missing_items, system_time, source_id FROM violation_events {where_clause}", params)
     ppe_counts = {"helmet": 0, "vest": 0, "gloves": 0, "goggles": 0, "boots": 0}
     hourly_counts = {f"{h:02d}": 0 for h in range(24)}
+    daily_counts: dict[str, int] = {}
     by_source: dict[str, int] = {}
+    active_events = 0
+    pending_obs_events = 0
+    pending_ver_events = 0
+    in_progress_events = 0
+    closed_events = 0
 
     for r in cur.fetchall():
+        st_name = r["event_state"]
+        c_reason = r["close_reason"]
+        if st_name == "active":
+            active_events += 1
+        elif st_name == "pending_observation":
+            pending_obs_events += 1
+        elif st_name == "in_progress":
+            in_progress_events += 1
+        elif st_name == "pending_verification" or (st_name == "closed" and c_reason == "session_ended_unverified"):
+            pending_ver_events += 1
+        elif st_name == "closed":
+            closed_events += 1
+
         items = json.loads(r["missing_items"])
         for it in items:
             if it in ppe_counts:
@@ -689,10 +764,14 @@ def get_stats(source_id: Optional[str] = None, session_id: Optional[str] = None)
         src = r["source_id"]
         by_source[src] = by_source.get(src, 0) + 1
         st = r["system_time"] or ""
-        if "T" in st and len(st.split("T")[1]) >= 2:
-            hr = st.split("T")[1][:2]
-            if hr in hourly_counts:
-                hourly_counts[hr] += 1
+        if "T" in st:
+            date_part, time_part = st.split("T", 1)
+            if len(date_part) == 10:
+                daily_counts[date_part] = daily_counts.get(date_part, 0) + 1
+            if len(time_part) >= 2:
+                hr = time_part[:2]
+                if hr in hourly_counts:
+                    hourly_counts[hr] += 1
 
     # Thống kê phản hồi giám sát viên (lấy phản hồi mới nhất của mỗi sự kiện)
     cur.execute("""
@@ -710,12 +789,15 @@ def get_stats(source_id: Optional[str] = None, session_id: Optional[str] = None)
     conn.close()
     return {
         "total_events": total_events,
-        "active_events": by_state.get("active", 0),
-        "pending_events": by_state.get("pending_observation", 0),
-        "closed_events": by_state.get("closed", 0),
+        "active_events": active_events,
+        "pending_events": pending_obs_events,
+        "pending_verification_events": pending_ver_events,
+        "in_progress_events": in_progress_events,
+        "closed_events": closed_events,
         "ppe_violations": ppe_counts,
         "by_source": by_source,
         "hourly_violations": hourly_counts,
+        "daily_violations": dict(sorted(daily_counts.items())[-14:]),
         "feedback_summary": {
             "reviewed_events": reviewed_total,
             "correct_count": fb_map.get("correct", 0),

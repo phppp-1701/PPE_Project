@@ -17,11 +17,13 @@ import {
 import {
   changeEventsPage,
   closeModal,
+  deleteEventItem,
   exportEvents,
   isSessionFilterUntouched,
   loadEventsAndSessions,
   onFeedbackStateChange,
   onSessionFilterAutoChanged,
+  pruneMissingEvents,
   renderEventsTable,
   resetEventFilters,
   selectFrame,
@@ -85,6 +87,15 @@ const VIEW_METADATA = {
 };
 
 let policySaveTimer = null;
+
+export function toggleSidebar() {
+  const shell = document.getElementById('app-shell');
+  if (!shell) return;
+  const collapsed = shell.classList.toggle('sidebar-collapsed');
+  try {
+    localStorage.setItem('ppe_sidebar_collapsed', collapsed ? '1' : '0');
+  } catch (_) {}
+}
 
 export function switchView(viewId) {
   if (!VIEW_METADATA[viewId]) return;
@@ -271,82 +282,220 @@ export async function loadStatsView() {
   try {
     const stats = await apiGet('/api/stats');
 
-    // Cập nhật KPI
     const setTxt = (id, val) => {
       const el = document.getElementById(id);
       if (el) el.textContent = val;
     };
-    setTxt('kpi-total', stats.total_events ?? 0);
-    setTxt('kpi-active', stats.active_events ?? 0);
-    setTxt('kpi-pending', stats.pending_events ?? 0);
-    setTxt('kpi-closed', stats.closed_events ?? 0);
+
+    const totalEv = stats.total_events ?? 0;
+    const activeEv = stats.active_events ?? 0;
+    const pendingTotal =
+      (stats.pending_verification_events ?? 0) +
+      (stats.in_progress_events ?? 0) +
+      (stats.pending_events ?? 0);
+    const closedEv = stats.closed_events ?? 0;
+
+    setTxt('kpi-total', totalEv);
+    setTxt('kpi-active', activeEv);
+    setTxt('kpi-pending', pendingTotal);
+    setTxt('kpi-closed', closedEv);
 
     const fb = stats.feedback_summary || {};
     const faPct = fb.reviewed_events > 0 ? `${(fb.false_alarm_rate * 100).toFixed(1)}%` : '0.0%';
     setTxt('kpi-false-rate', faPct);
-    setTxt('kpi-false-sub', `Đã đánh giá ${fb.reviewed_events || 0} sự kiện (${fb.false_alarm_count || 0} báo sai)`);
+    setTxt('kpi-false-sub', `${fb.reviewed_events || 0} đã đánh giá (${fb.false_alarm_count || 0} báo sai)`);
 
-    // Cập nhật badge số sự kiện đang mở trên Sidebar và Status Bar
     const navBadge = document.getElementById('nav-active-badge');
     const sbActive = document.getElementById('sb-active-events');
+    const openOrPending = activeEv + (stats.pending_verification_events ?? 0);
     if (navBadge) {
-      navBadge.textContent = String(stats.active_events ?? 0);
-      navBadge.classList.toggle('danger', (stats.active_events ?? 0) > 0);
+      navBadge.textContent = String(openOrPending);
+      navBadge.classList.toggle('danger', activeEv > 0);
     }
     if (sbActive) {
-      sbActive.textContent = String(stats.active_events ?? 0);
-      sbActive.style.color = (stats.active_events ?? 0) > 0 ? '#f87171' : 'var(--text-secondary)';
+      sbActive.textContent = String(activeEv);
+      sbActive.style.color = activeEv > 0 ? 'var(--status-danger)' : 'var(--text-secondary)';
     }
 
-    // Biểu đồ phân bố theo 5 loại PPE (đồng nhất 1 tông màu kỹ thuật)
-    const ppeContainer = document.getElementById('ppe-bars-container');
-    if (ppeContainer && stats.ppe_violations) {
-      const maxVal = Math.max(...Object.values(stats.ppe_violations), 1);
-      ppeContainer.innerHTML = PPE_KEYS.map((ppe) => {
-        const count = stats.ppe_violations[ppe] || 0;
-        const pct = Math.round((count / maxVal) * 100);
-        const meta = PPE_META[ppe];
+    // 1. Biểu đồ cột 24 giờ (SVG)
+    const hourlyEl = document.getElementById('stats-hourly-chart');
+    const peakEl = document.getElementById('stats-peak-hour');
+    if (hourlyEl && stats.hourly_violations) {
+      const hours = Object.keys(stats.hourly_violations).sort();
+      const vals = hours.map((h) => stats.hourly_violations[h] || 0);
+      const maxH = Math.max(...vals, 1);
+      let peakIdx = 0;
+      vals.forEach((v, i) => {
+        if (v > vals[peakIdx]) peakIdx = i;
+      });
+      if (peakEl) {
+        peakEl.textContent = vals[peakIdx] > 0 ? `Cao điểm: ${hours[peakIdx]}:00 (${vals[peakIdx]} ca)` : 'Chưa có dữ liệu';
+      }
+
+      const W = 600, H = 190, padL = 28, padR = 10, padT = 16, padB = 24;
+      const chartW = W - padL - padR;
+      const chartH = H - padT - padB;
+      const barStep = chartW / 24;
+      const barW = Math.max(8, barStep * 0.62);
+
+      const gridLines = [0, 0.5, 1].map((f) => {
+        const y = padT + chartH * (1 - f);
+        const label = Math.round(maxH * f);
         return `
-          <div class="bar-row">
-            <div class="bar-meta">
-              <span><strong class="mono">[${meta.code}]</strong> ${meta.name}</span>
-              <span class="mono" style="color: var(--text-secondary); font-weight: 600;">${count} lượt</span>
-            </div>
-            <div class="bar-track">
-              <div class="bar-fill" style="width: ${pct}%;"></div>
-            </div>
-          </div>
+          <line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="#393939" stroke-dasharray="2,3" stroke-width="1"/>
+          <text x="${padL - 5}" y="${(y + 3).toFixed(1)}" fill="#8d8d8d" font-size="9.5" text-anchor="end" font-family="IBM Plex Mono, monospace">${label}</text>
         `;
       }).join('');
+
+      const barsSvg = hours.map((h, i) => {
+        const v = vals[i];
+        const bh = v > 0 ? Math.max(3, (v / maxH) * chartH) : 1.5;
+        const x = padL + i * barStep + (barStep - barW) / 2;
+        const y = padT + chartH - bh;
+        const fill = v === vals[peakIdx] && v > 0 ? '#da1e28' : (v > 0 ? '#0f62fe' : '#393939');
+        const showLabel = i % 3 === 0 || i === 23;
+        return `
+          <g>
+            <title>${h}:00 – ${h}:59: ${v} sự kiện</title>
+            <rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" fill="${fill}" rx="1"/>
+            ${v > 0 ? `<text x="${(x + barW / 2).toFixed(1)}" y="${(y - 3).toFixed(1)}" fill="#c6c6c6" font-size="9" text-anchor="middle" font-family="IBM Plex Mono, monospace">${v}</text>` : ''}
+            ${showLabel ? `<text x="${(x + barW / 2).toFixed(1)}" y="${H - 6}" fill="#8d8d8d" font-size="9.5" text-anchor="middle" font-family="IBM Plex Mono, monospace">${h}h</text>` : ''}
+          </g>
+        `;
+      }).join('');
+
+      hourlyEl.innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:190px;display:block;">${gridLines}${barsSvg}</svg>`;
     }
 
-    // Phân bố theo nguồn phát
+    // 2. Biểu đồ Donut PPE (SVG) + Thanh chi tiết
+    const donutEl = document.getElementById('stats-ppe-donut');
+    const ppeContainer = document.getElementById('ppe-bars-container');
+    const PPE_PALETTE = {
+      helmet: '#0f62fe',
+      vest: '#3ddbd9',
+      gloves: '#f1c21b',
+      goggles: '#8a3ffc',
+      boots: '#fa4d56',
+    };
+
+    if (stats.ppe_violations) {
+      const sumPpe = Object.values(stats.ppe_violations).reduce((a, b) => a + b, 0);
+      if (donutEl) {
+        const size = 128, cx = 64, cy = 64, r = 48, circ = 2 * Math.PI * r;
+        let offset = 0;
+        const segs = sumPpe > 0
+          ? PPE_KEYS.map((k) => {
+              const cnt = stats.ppe_violations[k] || 0;
+              if (!cnt) return '';
+              const dash = (cnt / sumPpe) * circ;
+              const seg = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${PPE_PALETTE[k]}" stroke-width="14" stroke-dasharray="${dash.toFixed(2)} ${circ.toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" transform="rotate(-90 ${cx} ${cy})"><title>${PPE_META[k].name}: ${cnt} lượt</title></circle>`;
+              offset += dash;
+              return seg;
+            }).join('')
+          : `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#393939" stroke-width="14"/>`;
+
+        donutEl.innerHTML = `
+          <svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+            ${segs}
+            <text x="${cx}" y="${cy - 2}" text-anchor="middle" fill="#f4f4f4" font-size="18" font-weight="600" font-family="IBM Plex Mono, monospace">${sumPpe}</text>
+            <text x="${cx}" y="${cy + 13}" text-anchor="middle" fill="#8d8d8d" font-size="10">Lượt thiếu</text>
+          </svg>
+        `;
+      }
+
+      if (ppeContainer) {
+        const denom = Math.max(sumPpe, 1);
+        ppeContainer.innerHTML = PPE_KEYS.map((ppe) => {
+          const count = stats.ppe_violations[ppe] || 0;
+          const pct = sumPpe > 0 ? Math.round((count / denom) * 100) : 0;
+          const meta = PPE_META[ppe];
+          const col = PPE_PALETTE[ppe];
+          return `
+            <div class="bar-row">
+              <div class="bar-meta" style="font-size: 12px;">
+                <span style="display:flex;align-items:center;gap:6px;">
+                  <span style="width:8px;height:8px;background:${col};display:inline-block;border-radius:1px;"></span>
+                  <span>${meta.name}</span>
+                </span>
+                <span class="mono" style="color: var(--text-secondary);">${count} (${pct}%)</span>
+              </div>
+              <div class="bar-track" style="height: 4px;">
+                <div class="bar-fill" style="width: ${pct}%; background: ${col};"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    // 3. Phân bố theo nguồn phát
     const srcContainer = document.getElementById('stats-by-source-tbody');
     if (srcContainer) {
       const entries = Object.entries(stats.by_source || {});
       if (entries.length === 0) {
         srcContainer.innerHTML = `<tr><td colspan="3" style="text-align:center; color: var(--text-dim); padding: 18px;">Chưa có dữ liệu</td></tr>`;
       } else {
-        const total = Math.max(stats.total_events || 1, 1);
+        const total = Math.max(totalEv, 1);
         srcContainer.innerHTML = entries
           .sort((a, b) => b[1] - a[1])
           .map(([src, cnt]) => {
             const ratio = ((cnt / total) * 100).toFixed(1);
             const color = sourceColor(src);
             const name = monitorState.catalog.find((c) => c.source_id === src)?.name || src;
+            const shortName = name.length > 28 ? `${name.slice(0, 14)}…${name.slice(-12)}` : name;
             return `
               <tr>
-                <td class="mono" style="font-weight: 600;">
-                  <span class="cam-color-dot" style="background:${color}; display:inline-block; margin-right:6px;"></span>${name}
-                  <span style="color: var(--text-muted); font-size: 11px;">(${src})</span>
+                <td title="${name} (${src})">
+                  <span class="cam-color-dot" style="background:${color}; display:inline-block; margin-right:6px;"></span>
+                  <span>${shortName}</span>
                 </td>
-                <td class="mono">${cnt} sự kiện</td>
-                <td class="mono" style="color: var(--text-muted);">${ratio}%</td>
+                <td class="mono">${cnt}</td>
+                <td>
+                  <div style="display:flex;align-items:center;gap:8px;">
+                    <div class="bar-track" style="flex:1;height:5px;">
+                      <div class="bar-fill" style="width:${ratio}%;background:${color};"></div>
+                    </div>
+                    <span class="mono" style="width:42px;text-align:right;font-size:11px;color:var(--text-muted);">${ratio}%</span>
+                  </div>
+                </td>
               </tr>
             `;
           })
           .join('');
       }
+    }
+
+    // 4. Tiến độ xử lý & Độ chính xác AI
+    const resBox = document.getElementById('stats-resolution-box');
+    if (resBox) {
+      const denom = Math.max(totalEv, 1);
+      const pClosed = Math.round((closedEv / denom) * 100);
+      const pPend = Math.round((pendingTotal / denom) * 100);
+      const pAct = Math.max(0, 100 - pClosed - pPend);
+      const accRate = fb.reviewed_events > 0 ? (((fb.correct_count || 0) / fb.reviewed_events) * 100).toFixed(1) : '—';
+
+      resBox.innerHTML = `
+        <div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px;">
+            <span style="color:var(--text-secondary);">Tiến độ xử lý sự kiện</span>
+            <span class="mono" style="color:var(--text-primary);">${closedEv}/${totalEv} đã đóng</span>
+          </div>
+          <div style="height:10px;background:var(--cds-field-01);border-radius:2px;overflow:hidden;display:flex;">
+            <div style="width:${pClosed}%;background:var(--status-ok);" title="Đã đóng: ${closedEv}"></div>
+            <div style="width:${pPend}%;background:var(--status-warn);" title="Chờ xác minh / Xử lý: ${pendingTotal}"></div>
+            <div style="width:${pAct}%;background:var(--status-danger);" title="Đang vi phạm: ${activeEv}"></div>
+          </div>
+          <div style="display:flex;gap:14px;margin-top:8px;font-size:11.5px;color:var(--text-muted);">
+            <span><span class="status-dot ok" style="margin-right:4px;"></span>Đã đóng: <strong class="mono">${closedEv}</strong></span>
+            <span><span class="status-dot warn" style="margin-right:4px;"></span>Chờ xác minh: <strong class="mono">${pendingTotal}</strong></span>
+            <span><span class="status-dot alarm" style="margin-right:4px;"></span>Đang mở: <strong class="mono">${activeEv}</strong></span>
+          </div>
+        </div>
+        <div style="padding-top:12px;border-top:1px solid var(--border-subtle);display:flex;justify-content:space-between;align-items:center;font-size:12px;">
+          <span style="color:var(--text-secondary);">Độ chính xác AI (theo phản hồi giám sát)</span>
+          <span class="mono" style="font-size:15px;font-weight:600;color:var(--text-primary);">${accRate}${accRate !== '—' ? '%' : ''}</span>
+        </div>
+      `;
     }
   } catch (err) {
     console.error('Lỗi tải dữ liệu thống kê:', err);
@@ -533,7 +682,13 @@ export async function saveSystemSettings() {
     monitorState.soundEnabled = sound;
     updateSoundButtonUI();
     await loadCamerasList();
-    await loadSettingsAndSystemInfo();
+    try {
+    if (localStorage.getItem('ppe_sidebar_collapsed') === '1') {
+      document.getElementById('app-shell')?.classList.add('sidebar-collapsed');
+    }
+  } catch (_) {}
+
+  await loadSettingsAndSystemInfo();
     showToast('Đã lưu cài đặt hệ thống (Ctrl+S).', 'ok');
   } catch (err) {
     showToast(`Lỗi lưu cài đặt: ${err.message}`, 'danger');
@@ -666,7 +821,10 @@ function setupGlobalShortcuts() {
 
 // Gắn các hàm vào `window` để gọi từ thuộc tính HTML
 Object.assign(window, {
+  toggleSidebar,
   switchView,
+  deleteEventItem,
+  pruneMissingEvents,
   switchSourceMode,
   pickVideoFile,
   startLive,
@@ -735,6 +893,12 @@ window.addEventListener('DOMContentLoaded', async () => {
   setupGlobalShortcuts();
   await initMonitorModule();
   await refreshSourcesAndPolicies();
+  try {
+    if (localStorage.getItem('ppe_sidebar_collapsed') === '1') {
+      document.getElementById('app-shell')?.classList.add('sidebar-collapsed');
+    }
+  } catch (_) {}
+
   await loadSettingsAndSystemInfo();
   await fetchAllData();
   await pollLive();

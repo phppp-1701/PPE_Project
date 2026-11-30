@@ -126,6 +126,39 @@ export function changeEventsPage(delta) {
   renderEventsTable();
 }
 
+function middleTruncate(str, maxLen = 22) {
+  if (!str || str.length <= maxLen) return str || '';
+  const half = Math.floor((maxLen - 1) / 2);
+  return `${str.slice(0, half)}…${str.slice(str.length - half)}`;
+}
+
+export async function deleteEventItem(eventId, e) {
+  if (e) e.stopPropagation();
+  try {
+    await apiSend(`/api/events/${encodeURIComponent(eventId)}`, 'DELETE');
+    eventsState.allEvents = eventsState.allEvents.filter((ev) => ev.event_id !== eventId);
+    renderEventsTable();
+    renderLiveAlertFeed(eventsState.allEvents);
+    if (window.loadStatsView) window.loadStatsView();
+    showToast('Đã xóa sự kiện vi phạm.', 'ok');
+  } catch (err) {
+    showToast(`Không xóa được sự kiện: ${err.message}`, 'danger');
+  }
+}
+
+export async function pruneMissingEvents() {
+  const ok = window.confirm('Xóa vĩnh viễn toàn bộ các sự kiện đã mất tệp ảnh minh chứng trên ổ đĩa?');
+  if (!ok) return;
+  try {
+    const res = await apiSend('/api/events/prune-missing', 'POST');
+    showToast(`Đã dọn ${res.deleted_count || 0} sự kiện mất ảnh.`, 'ok');
+    await loadEventsAndSessions();
+    if (window.loadStatsView) window.loadStatsView();
+  } catch (err) {
+    showToast(`Lỗi dọn sự kiện: ${err.message}`, 'danger');
+  }
+}
+
 export function renderEventsTable() {
   const tbody = document.getElementById('events-tbody');
   if (!tbody) return;
@@ -155,9 +188,9 @@ export function renderEventsTable() {
       sessionFilter === 'live'
         ? monitorState.liveSessionId
           ? `Chưa có sự kiện vi phạm nào trong phiên ${monitorState.liveSessionId}.`
-          : 'Chưa có phiên trực tiếp đang mở. Chọn "Tất cả các phiên" để tra cứu toàn bộ lịch sử.'
+          : 'Chưa có phiên trực tiếp đang mở. Chọn "Tất cả phiên" để tra cứu lịch sử.'
         : 'Không có sự kiện vi phạm nào khớp với bộ lọc hiện tại.';
-    tbody.innerHTML = `<tr><td colspan="9" style="text-align: center; color: var(--text-muted); padding: 32px;">${emptyText}</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="8" style="text-align: center; color: var(--text-muted); padding: 32px;">${emptyText}</td></tr>`;
     return;
   }
 
@@ -166,30 +199,28 @@ export function renderEventsTable() {
 
   tbody.innerHTML = pageRows
     .map((ev) => {
-      let stateBadge = '';
+      let stateHtml = '';
       if (ev.event_state === 'active') {
-        stateBadge = `<span class="badge badge-danger">Đang vi phạm</span>`;
+        stateHtml = `<span class="status-cell"><span class="status-dot alarm"></span>Đang vi phạm</span>`;
       } else if (ev.event_state === 'pending_verification' || (ev.event_state === 'closed' && ev.close_reason === 'session_ended_unverified')) {
-        stateBadge = `<span class="badge badge-warn">Chờ xác minh</span>`;
+        stateHtml = `<span class="status-cell"><span class="status-dot warn"></span>Chờ xác minh</span>`;
       } else if (ev.event_state === 'in_progress') {
-        stateBadge = `<span class="badge badge-info">Đang xử lý</span>`;
+        stateHtml = `<span class="status-cell"><span class="status-dot" style="background:var(--accent);"></span>Đang xử lý</span>`;
       } else if (ev.event_state === 'pending_observation') {
-        stateBadge = `<span class="badge badge-warn">Chờ quan sát</span>`;
+        stateHtml = `<span class="status-cell"><span class="status-dot warn"></span>Chờ quan sát</span>`;
       } else {
-        stateBadge = `<span class="badge badge-ok">Đã đóng</span>`;
+        stateHtml = `<span class="status-cell"><span class="status-dot ok"></span>Đã đóng</span>`;
       }
 
       const fullPpeNames = (ev.missing_items || []).map((it) => PPE_META[it]?.name || it).join(', ');
-      const ppeBadges =
+      const ppeHtml =
         ev.missing_items && ev.missing_items.length
-          ? `<div style="display:flex;flex-wrap:wrap;gap:3px;" title="${fullPpeNames}">` +
-            ev.missing_items
-              .map((it) => `<span class="badge badge-neutral" title="${PPE_META[it]?.name || it}"><strong class="mono">${PPE_META[it]?.code || it}</strong> ${PPE_META[it]?.name || it}</span>`)
-              .join('') +
-            `</div>`
-          : `<span class="badge badge-warn">Chờ xác minh</span>`;
+          ? `<span class="ppe-inline-codes" title="${fullPpeNames}">${fullPpeNames}</span>`
+          : `<span style="color: var(--text-muted); font-size: 12px;">Chờ xác minh</span>`;
 
-      const closeText = CLOSE_REASON_LABELS[ev.close_reason] || ev.close_reason || '—';
+      const closeText = CLOSE_REASON_LABELS[ev.close_reason] || ev.close_reason || '';
+      const fbText = ev.feedback === 'correct' ? 'Báo đúng' : ev.feedback === 'false_alarm' ? 'Báo sai' : '';
+      const metaSub = [closeText, fbText].filter(Boolean).join(' · ') || '—';
       const duration = ((ev.end_time || ev.last_seen_time || ev.confirmed_at) - ev.start_time).toFixed(1);
 
       const thumbUrl = ev.thumbnail_url
@@ -198,34 +229,26 @@ export function renderEventsTable() {
           : `${API_BASE}${ev.thumbnail_url}`
         : '';
       const thumbHtml = thumbUrl
-        ? `<div class="ev-thumb-box" onclick="window.viewEvent('${ev.event_id}')"><img src="${thumbUrl}" alt="Minh chứng" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"><div class="ev-thumb-deleted" style="display:none;">Đã xóa</div></div>`
-        : `<div class="ev-thumb-deleted" onclick="window.viewEvent('${ev.event_id}')">Đã xóa</div>`;
-
-      let fbBadge = `<span style="color: var(--text-dim); font-size: 11px;">Chưa đánh giá</span>`;
-      if (ev.feedback === 'correct') {
-        fbBadge = `<span class="badge badge-ok">Báo đúng</span>`;
-      } else if (ev.feedback === 'false_alarm') {
-        fbBadge = `<span class="badge badge-danger">Báo sai</span>`;
-      }
+        ? `<div class="ev-thumb-box"><img src="${thumbUrl}" alt="Minh chứng" onerror="this.parentElement.innerHTML='<span style=&quot;color:var(--text-dim);font-size:11px;&quot;>—</span>'"></div>`
+        : `<span style="color: var(--text-dim); font-size: 11px;">—</span>`;
 
       return `
-        <tr>
-          <td style="width: 68px;">${thumbHtml}</td>
+        <tr data-event-id="${ev.event_id}" onclick="window.viewEvent('${ev.event_id}')">
+          <td style="width: 64px;">${thumbHtml}</td>
           <td class="mono" style="white-space: nowrap;">
-            <div style="font-weight: 600; color: #fff;">${fmtClock(ev.system_time)}</div>
+            <div style="font-weight: 500; color: var(--text-primary);">${fmtClock(ev.system_time)}</div>
             <div style="font-size: 11px; color: var(--text-muted);">${ev.confirmed_at.toFixed(1)}s · ${duration}s</div>
           </td>
-          <td style="max-width: 145px;">
-            <div style="font-weight: 500; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="${ev.source_id}">${ev.source_id}</div>
-            <div class="mono" style="font-size: 10.5px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="${ev.session_id}">${ev.session_id}</div>
+          <td style="max-width: 150px;" title="${ev.source_id} (${ev.session_id})">
+            <div style="color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${middleTruncate(ev.source_id, 22)}</div>
           </td>
-          <td class="mono" style="white-space: nowrap;"><strong style="color: var(--accent-light);">Người #${String(ev.track_id).padStart(2, '0')}</strong></td>
-          <td style="min-width: 150px; max-width: 240px;">${ppeBadges}</td>
-          <td style="white-space: nowrap;">${stateBadge}</td>
-          <td style="font-size: 11.5px; color: var(--text-muted); max-width: 135px; line-height: 1.25;">${closeText}</td>
-          <td style="white-space: nowrap;">${fbBadge}</td>
-          <td style="white-space: nowrap;">
-            <button class="btn btn-sm" onclick="window.viewEvent('${ev.event_id}')">Xem minh chứng</button>
+          <td class="mono" style="white-space: nowrap; color: var(--text-primary);">ID ${String(ev.track_id).padStart(2, '0')}</td>
+          <td style="max-width: 240px;">${ppeHtml}</td>
+          <td style="white-space: nowrap;">${stateHtml}</td>
+          <td style="font-size: 11.5px; color: var(--text-muted); max-width: 180px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="${metaSub}">${metaSub}</td>
+          <td style="white-space: nowrap; text-align: right;">
+            <button class="btn btn-sm" onclick="event.stopPropagation(); window.viewEvent('${ev.event_id}')">Chi tiết</button>
+            <button class="btn btn-sm" onclick="window.deleteEventItem('${ev.event_id}', event)" title="Xóa vĩnh viễn sự kiện này" style="color: var(--text-muted);">Xóa</button>
           </td>
         </tr>
       `;
@@ -398,12 +421,12 @@ function renderDeletedEvidencePlaceholder(data, frame = null) {
     .join(', ') || 'Chờ xác minh';
   const tStr = frame && frame.t !== undefined ? `${Number(frame.t).toFixed(2)}s` : `${Number(data.confirmed_at || 0).toFixed(2)}s`;
   return `
-    <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:28px;text-align:center;color:var(--text-secondary);">
-      <span class="badge badge-neutral" style="font-size:13px;padding:4px 12px;">Đã xóa tệp ảnh minh chứng</span>
-      <div class="mono" style="font-size:12px;color:var(--text-muted);">
-        Thời gian: ${fmtClock(data.system_time)} (Mốc ${tStr}) · Nguồn: ${data.source_id} · Đối tượng: Người #${String(data.track_id).padStart(2, '0')}
+    <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:24px;text-align:center;color:var(--text-muted);">
+      <div style="font-size:13px;font-weight:500;color:var(--text-secondary);">Không có tệp ảnh minh chứng</div>
+      <div class="mono" style="font-size:11.5px;">
+        ${fmtClock(data.system_time)} (Mốc ${tStr}) · ${data.source_id} · ID ${String(data.track_id).padStart(2, '0')}
       </div>
-      <div style="font-size:12.5px;">Trang bị thiếu ghi nhận: <strong>${missList}</strong></div>
+      <div style="font-size:12px;">Thiếu: <strong>${missList}</strong></div>
     </div>
   `;
 }
