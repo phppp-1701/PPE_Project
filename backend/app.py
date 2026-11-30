@@ -31,7 +31,7 @@ from .db import (
     rename_source,
 )
 from .discovery import get_discovered, start_discovery
-from .live import LiveCamera, load_camera_catalog, load_live_config, probe_cameras
+from .live import LiveCamera, load_camera_catalog, load_live_config, probe_cameras, standard_camera_name
 from .video_file import sanitize_video_source_id
 from desktop import APP_NAME, APP_VERSION
 from desktop.paths import (
@@ -124,7 +124,7 @@ def startup():
     ensure_default_sources()
     # đăng ký mọi camera trong danh mục (camera IP + webcam) để chọn theo dõi từ dashboard
     for cam in load_camera_catalog():
-        ensure_source(cam["source_id"], cam["name"], "camera", KNOWN_PPE)
+        ensure_source(cam["source_id"], standard_camera_name(cam["source_id"], cam["name"]), "camera", KNOWN_PPE)
     # nghe UDP quảng cáo của các laptop_cam_server trong mạng LAN ("Quét camera trong mạng")
     start_discovery(DISCOVERY_PORT)
     # nền: tự thêm camera LAN mới phát hiện vào danh mục (auto_add_discovered)
@@ -880,7 +880,7 @@ def live_start(payload: Optional[LiveStartSchema] = Body(default=None)):
             raise HTTPException(status_code=400, detail="Chưa chọn đường dẫn tệp video")
         p = Path(str(req.path)).expanduser()
         src_id = sanitize_video_source_id(p)
-        ensure_source(src_id, f"Video: {p.name}", "video", KNOWN_PPE)
+        ensure_source(src_id, standard_camera_name(src_id, p.name), "video", KNOWN_PPE)
         pol = get_policy(src_id)
         try:
             return get_live(src_id).start(
@@ -911,7 +911,7 @@ def live_start(payload: Optional[LiveStartSchema] = Body(default=None)):
             raise HTTPException(status_code=409,
                                 detail=f"Đã đạt tối đa {MAX_PARALLEL} camera chạy đồng thời "
                                        f"(configs/live.yaml: max_parallel). Hãy dừng bớt camera trước khi thêm.")
-        ensure_source(src_id, cam_entry["name"], "camera", KNOWN_PPE)
+        ensure_source(src_id, standard_camera_name(src_id, cam_entry["name"]), "camera", KNOWN_PPE)
         pol = get_policy(src_id)
         cam_idx = req.camera_index if req.camera_index is not None else cam_entry["camera_index"]
         try:
@@ -1093,7 +1093,7 @@ def _auto_add_discovered_worker():
                 if row:
                     continue
                 src_id = _next_urlcam_id()
-                ensure_source(src_id, f"{cam['name']} (LAN)", "camera", KNOWN_PPE, rtsp_url=cam["url"])
+                ensure_source(src_id, standard_camera_name(src_id, cam["name"]), "camera", KNOWN_PPE, rtsp_url=cam["url"])
                 print(f"[discovery] tự thêm camera LAN: {src_id} = '{cam['name']}' -> {cam['url']}", flush=True)
         except Exception as e:
             print(f"[discovery] auto-add lỗi: {e!r}", flush=True)
@@ -1115,7 +1115,7 @@ def add_camera_url(payload: CameraUrlSchema):
     if row:
         return {"source_id": row["source_id"], "name": row["name"], "url": url, "existed": True}
     src_id = _next_urlcam_id()
-    ensure_source(src_id, name, "camera", KNOWN_PPE, rtsp_url=url)
+    ensure_source(src_id, standard_camera_name(src_id, name), "camera", KNOWN_PPE, rtsp_url=url)
     return {"source_id": src_id, "name": name, "url": url, "existed": False}
 
 
@@ -1138,7 +1138,7 @@ def rename_source_route(source_id: str, payload: SourceNameSchema):
             raise HTTPException(status_code=404, detail=f"Không có nguồn {source_id}")
     finally:
         conn.close()
-    rename_source(source_id, name)
+    rename_source(source_id, standard_camera_name(source_id, name))
     return {"source_id": source_id, "name": name}
 
 

@@ -299,7 +299,10 @@ def test_video_file_sequential_playback_and_export_apis(tmp_path, monkeypatch):
     import backend.app as app_mod
     import backend.db as db_mod
     from backend.live import LiveCamera, load_live_config
-    from tests.test_live import FakePipe, wait_for
+    try:
+        from tests.test_live import FakePipe, wait_for
+    except ModuleNotFoundError:
+        from test_live import FakePipe, wait_for
 
     monkeypatch.setenv("PPE_DESKTOP_MODE", "1")
     monkeypatch.setenv("PPE_DATA_DIR", str(tmp_path / "app_data"))

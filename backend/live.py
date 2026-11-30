@@ -209,6 +209,25 @@ def probe_cameras(max_index: int = 3, active_indices=None, active_resolution=Non
     return found
 
 
+def standard_camera_name(source_id: str, label: str) -> str:
+    """Chuan dat ten nguon: '<MA> | <mo ta>'.
+    cam{n} -> CAM-IP{n+1:02d}, webcam{n} -> CAM-USB{n+1:02d}, urlcam{n} -> CAM-LAN{n:02d}, video* -> VIDEO."""
+    import re as _re
+    label = str(label).strip()
+    label = _re.sub(r"^(?:[A-Z]+-[A-Z]+\d+|VIDEO)\s*\|\s*", "", label)
+    label = _re.sub(r"\s*\((?:\d+x\d+|Đang sử dụng|Mặc định|LAN)\)\s*$", "", label).strip()
+    label = _re.sub(r"^Video:\s*", "", label)
+    sid = str(source_id)
+    m = _re.fullmatch(r"(cam|webcam|urlcam)(\d+)", sid)
+    if m:
+        kind, n = m.group(1), int(m.group(2))
+        code = {"cam": f"CAM-IP{n + 1:02d}", "webcam": f"CAM-USB{n + 1:02d}", "urlcam": f"CAM-LAN{n:02d}"}[kind]
+        return f"{code} | {label}"
+    if sid.startswith("video"):
+        return f"VIDEO | {label}"
+    return label
+
+
 def load_camera_catalog() -> list[dict]:
     """Danh mục camera người dùng có thể chọn theo dõi:
     - cam0: camera IP từ configs/live.yaml (Fofu qua bridge MJPEG) — source_id giữ nguyên
@@ -218,7 +237,7 @@ def load_camera_catalog() -> list[dict]:
     cfg = load_live_config()
     items = [{
         "source_id": str(cfg.get("source_id", "cam0")),
-        "name": str(cfg.get("source_name", "Camera IP")),
+        "name": standard_camera_name(str(cfg.get("source_id", "cam0")), str(cfg.get("source_name", "Camera IP"))),
         "camera_index": cfg.get("camera_index", 0),
         "source_type": "camera",
         "in_use": False,   # app.py gán lại theo trạng thái phiên
@@ -227,7 +246,7 @@ def load_camera_catalog() -> list[dict]:
         for cam in probe_cameras(max_index=3, active_indices=[]):
             items.append({
                 "source_id": f"webcam{cam['index']}",
-                "name": cam["name"],
+                "name": standard_camera_name(f"webcam{cam['index']}", f"Webcam {cam['index']}"),
                 "camera_index": int(cam["index"]),
                 "source_type": "camera",
                 "in_use": False,

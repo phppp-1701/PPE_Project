@@ -66,8 +66,11 @@ tracker:
   track_low_thresh: 0.1
   new_track_thresh: 0.5
   track_buffer: 90          # số khung giữ quỹ đạo bị mất (tăng từ 30 lên 90 để không nhảy ID khi ra vào góc hoặc che khuất)
-  match_thresh: 0.8
+  match_thresh: 0.9         # 30/11/2026: 0.8 -> 0.9, cho phép ghép khi IoU thấp hơn (chuyển động nhanh)
   fuse_score: false
+  # Lớp ổn định mã (src/ppe/tracker.py): ByteTrack cấp mã mới khi người chạy nhanh (IoU ~ 0) -> dùng lại mã vừa mất
+  # nếu tâm hộp mới gần vị trí dự đoán (hộp cuối + vận tốc), kích thước tương đương. Chỉ đổi số hiển thị.
+  stabilizer: {enabled: true, max_gap_frames: 90, dist_scale: 1.0, dist_grow: 0.02, size_ratio: 2.0, vel_alpha: 0.5}
 
 # YOLO11n-pose, tùy chọn có điều kiện của spec 5.2: nhóm đồng ý bật 05/11/2026 vì trên video2 hình học báo Thiếu găng sai
 # 294 lượt ở những tay nhãn là Chưa xác định. Thử ảnh cắt 256/320 và cả khung 960/1280, wrist_conf 0.7-0.95 trên video2:
