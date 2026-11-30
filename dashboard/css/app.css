@@ -1679,6 +1679,131 @@ input:checked + .slider:before { transform: translateX(18px); }
   .stats-charts-grid { grid-template-columns: 1fr; }
 }
 
+/* Modern Safety Analytics Bento & Heatmap (Vibe-Polish + Intenseye/Protex pattern) */
+.stats-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.stats-bento-top {
+  display: grid;
+  grid-template-columns: 340px 1.6fr 280px;
+  gap: 12px;
+}
+
+.stats-bento-bottom {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 12px;
+}
+
+@media (max-width: 1220px) {
+  .stats-bento-top { grid-template-columns: 1fr 1fr; }
+  .stats-bento-bottom { grid-template-columns: 1fr; }
+}
+
+.stats-hero-body {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.stats-hero-metrics {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 14px;
+}
+
+.stats-mini-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.stats-mini-label {
+  font-size: 12.5px;
+  color: var(--text-helper, #b8b8b8);
+}
+
+.stats-mini-val {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.heatmap-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 4px;
+  font-size: 13.5px;
+}
+
+.heatmap-table th {
+  text-align: center;
+  padding: 6px 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.heatmap-table th:first-child {
+  text-align: left;
+}
+
+.heatmap-zone {
+  padding: 8px 10px;
+  color: var(--text-primary);
+  font-weight: 500;
+  white-space: nowrap;
+  max-width: 210px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.heatmap-cell {
+  text-align: center;
+  padding: 8px 6px;
+  border-radius: 3px;
+  font-family: var(--vms-font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  transition: transform 0.12s ease;
+}
+
+.heatmap-cell:hover {
+  transform: scale(1.04);
+}
+
+.shift-row {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.shift-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13.5px;
+  color: var(--text-secondary);
+}
+
+.shift-bar-track {
+  height: 7px;
+  background: var(--cds-field-01, #161616);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.shift-bar-fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.3s ease;
+}
+
 .chart-box {
   width: 100%;
   min-height: 210px;

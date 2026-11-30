@@ -135,8 +135,10 @@ export async function refreshSourcesAndPolicies() {
     const sources = await apiGet('/api/sources');
     const polSel = document.getElementById('policy-source');
     const filSel = document.getElementById('filter-source');
+    const stSel = document.getElementById('stats-source-filter');
     const prevPol = polSel?.value;
     const prevFil = filSel?.value;
+    const prevSt = stSel?.value;
 
     if (polSel) {
       polSel.innerHTML = sources
@@ -157,6 +159,15 @@ export async function refreshSourcesAndPolicies() {
         sources.map((s) => `<option value="${s.source_id}">${s.name}</option>`).join('');
       if (prevFil && sources.some((s) => s.source_id === prevFil)) {
         filSel.value = prevFil;
+      }
+    }
+
+    if (stSel) {
+      stSel.innerHTML =
+        `<option value="">Tất cả khu vực / camera</option>` +
+        sources.map((s) => `<option value="${s.source_id}">${s.name}</option>`).join('');
+      if (prevSt && sources.some((s) => s.source_id === prevSt)) {
+        stSel.value = prevSt;
       }
     }
 
@@ -280,9 +291,23 @@ export async function savePolicyNow() {
    MODULE 4: THỐNG KÊ & BÁO CÁO (ANALYTICS)
    ========================================================================== */
 
+let statsDaysFilter = null;
+
+export function setStatsRange(days, btn) {
+  statsDaysFilter = days;
+  document.querySelectorAll('#stats-range-pills .seg-btn').forEach((b) => {
+    b.classList.toggle('active', b === btn);
+  });
+  loadStatsView();
+}
+
 export async function loadStatsView() {
   try {
-    const stats = await apiGet('/api/stats');
+    const srcFilter = document.getElementById('stats-source-filter')?.value || '';
+    const qs = new URLSearchParams();
+    if (srcFilter) qs.set('source_id', srcFilter);
+    if (statsDaysFilter !== null) qs.set('days', String(statsDaysFilter));
+    const stats = await apiGet(`/api/stats${qs.toString() ? `?${qs.toString()}` : ''}`);
 
     const setTxt = (id, val) => {
       const el = document.getElementById(id);
@@ -319,7 +344,26 @@ export async function loadStatsView() {
       sbActive.style.color = activeEv > 0 ? 'var(--status-danger)' : 'var(--text-secondary)';
     }
 
-    // 1. Biểu đồ cột 24 giờ (SVG)
+    // 1. Vòng tròn tiến độ xử lý an toàn (Safety Resolution Ring)
+    const ringEl = document.getElementById('stats-score-ring');
+    if (ringEl) {
+      const pct = totalEv > 0 ? Math.round((closedEv / totalEv) * 100) : 100;
+      const r = 42, circ = 2 * Math.PI * r;
+      const dash = (pct / 100) * circ;
+      const ringCol = pct >= 80 ? '#24a148' : pct >= 40 ? '#f1c21b' : '#da1e28';
+      ringEl.innerHTML = `
+        <svg width="108" height="108" viewBox="0 0 108 108">
+          <circle cx="54" cy="54" r="${r}" fill="none" stroke="#393939" stroke-width="10"/>
+          <circle cx="54" cy="54" r="${r}" fill="none" stroke="${ringCol}" stroke-width="10"
+            stroke-linecap="round" stroke-dasharray="${dash.toFixed(1)} ${circ.toFixed(1)}"
+            transform="rotate(-90 54 54)"/>
+          <text x="54" y="52" text-anchor="middle" fill="#f4f4f4" font-size="20" font-weight="600" font-family="IBM Plex Mono, monospace">${pct}%</text>
+          <text x="54" y="68" text-anchor="middle" fill="#b8b8b8" font-size="10.5">Đã xử lý</text>
+        </svg>
+      `;
+    }
+
+    // 2. Biểu đồ Area / Spline Xu hướng 24 giờ (SVG)
     const hourlyEl = document.getElementById('stats-hourly-chart');
     const peakEl = document.getElementById('stats-peak-hour');
     if (hourlyEl && stats.hourly_violations) {
@@ -334,42 +378,119 @@ export async function loadStatsView() {
         peakEl.textContent = vals[peakIdx] > 0 ? `Cao điểm: ${hours[peakIdx]}:00 (${vals[peakIdx]} ca)` : 'Chưa có dữ liệu';
       }
 
-      const W = 600, H = 190, padL = 28, padR = 10, padT = 16, padB = 24;
+      const W = 540, H = 185, padL = 28, padR = 14, padT = 18, padB = 26;
       const chartW = W - padL - padR;
       const chartH = H - padT - padB;
-      const barStep = chartW / 24;
-      const barW = Math.max(8, barStep * 0.62);
+      const stepX = chartW / 23;
+
+      const pts = vals.map((v, i) => ({
+        x: padL + i * stepX,
+        y: padT + chartH * (1 - v / maxH),
+        v,
+        h: hours[i],
+      }));
+
+      const linePath = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+      const areaPath = `${linePath} L${pts[pts.length - 1].x.toFixed(1)},${(padT + chartH).toFixed(1)} L${pts[0].x.toFixed(1)},${(padT + chartH).toFixed(1)} Z`;
 
       const gridLines = [0, 0.5, 1].map((f) => {
         const y = padT + chartH * (1 - f);
         const label = Math.round(maxH * f);
         return `
           <line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="#393939" stroke-dasharray="2,3" stroke-width="1"/>
-          <text x="${padL - 5}" y="${(y + 3).toFixed(1)}" fill="#8d8d8d" font-size="9.5" text-anchor="end" font-family="IBM Plex Mono, monospace">${label}</text>
+          <text x="${padL - 5}" y="${(y + 3).toFixed(1)}" fill="#b8b8b8" font-size="10" text-anchor="end" font-family="IBM Plex Mono, monospace">${label}</text>
         `;
       }).join('');
 
-      const barsSvg = hours.map((h, i) => {
-        const v = vals[i];
-        const bh = v > 0 ? Math.max(3, (v / maxH) * chartH) : 1.5;
-        const x = padL + i * barStep + (barStep - barW) / 2;
-        const y = padT + chartH - bh;
-        const fill = v === vals[peakIdx] && v > 0 ? '#da1e28' : (v > 0 ? '#0f62fe' : '#393939');
+      const dotsAndLabels = pts.map((p, i) => {
         const showLabel = i % 3 === 0 || i === 23;
-        return `
-          <g>
-            <title>${h}:00 – ${h}:59: ${v} sự kiện</title>
-            <rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" fill="${fill}" rx="1"/>
-            ${v > 0 ? `<text x="${(x + barW / 2).toFixed(1)}" y="${(y - 3).toFixed(1)}" fill="#c6c6c6" font-size="9" text-anchor="middle" font-family="IBM Plex Mono, monospace">${v}</text>` : ''}
-            ${showLabel ? `<text x="${(x + barW / 2).toFixed(1)}" y="${H - 6}" fill="#8d8d8d" font-size="9.5" text-anchor="middle" font-family="IBM Plex Mono, monospace">${h}h</text>` : ''}
-          </g>
-        `;
+        const dot = p.v > 0
+          ? `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${i === peakIdx ? 4.5 : 3}" fill="${i === peakIdx ? '#da1e28' : '#0f62fe'}" stroke="#161616" stroke-width="1.5"><title>${p.h}:00 – ${p.h}:59: ${p.v} sự kiện</title></circle>`
+          : '';
+        const xLbl = showLabel
+          ? `<text x="${p.x.toFixed(1)}" y="${H - 6}" fill="#b8b8b8" font-size="10" text-anchor="middle" font-family="IBM Plex Mono, monospace">${p.h}h</text>`
+          : '';
+        return dot + xLbl;
       }).join('');
 
-      hourlyEl.innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:190px;display:block;">${gridLines}${barsSvg}</svg>`;
+      hourlyEl.innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:185px;display:block;">
+          <defs>
+            <linearGradient id="ppeAreaGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#0f62fe" stop-opacity="0.45"/>
+              <stop offset="100%" stop-color="#0f62fe" stop-opacity="0.02"/>
+            </linearGradient>
+          </defs>
+          ${gridLines}
+          <path d="${areaPath}" fill="url(#ppeAreaGrad)"/>
+          <path d="${linePath}" fill="none" stroke="#4589ff" stroke-width="2" stroke-linejoin="round"/>
+          ${dotsAndLabels}
+        </svg>
+      `;
     }
 
-    // 2. Biểu đồ Donut PPE (SVG) + Thanh chi tiết
+    // 3. Phân bố theo Ca làm việc (Shift Breakdown)
+    const shiftEl = document.getElementById('stats-shift-box');
+    if (shiftEl && stats.shift_counts) {
+      const sc = stats.shift_counts;
+      const maxS = Math.max(sc.morning || 0, sc.afternoon || 0, sc.night || 0, 1);
+      const shifts = [
+        { label: 'Ca sáng (06:00 – 14:00)', val: sc.morning || 0, col: '#0f62fe' },
+        { label: 'Ca chiều (14:00 – 22:00)', val: sc.afternoon || 0, col: '#f1c21b' },
+        { label: 'Ca đêm (22:00 – 06:00)', val: sc.night || 0, col: '#8a3ffc' },
+      ];
+      shiftEl.innerHTML = shifts
+        .map((s) => {
+          const w = Math.round((s.val / maxS) * 100);
+          return `
+            <div class="shift-row">
+              <div class="shift-meta">
+                <span>${s.label}</span>
+                <strong class="mono">${s.val} ca</strong>
+              </div>
+              <div class="shift-bar-track">
+                <div class="shift-bar-fill" style="width:${w}%;background:${s.col};"></div>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    // 4. Bản đồ nhiệt rủi ro: Khu vực × Loại PPE (Heatmap Matrix)
+    const heatEl = document.getElementById('stats-heatmap-box');
+    if (heatEl) {
+      const matrix = stats.source_ppe_matrix || {};
+      const entries = Object.entries(matrix);
+      if (!entries.length) {
+        heatEl.innerHTML = `<div style="text-align:center;color:var(--text-helper);padding:28px;">Chưa có dữ liệu vi phạm trong khoảng thời gian đã chọn.</div>`;
+      } else {
+        const allVals = entries.flatMap(([, m]) => PPE_KEYS.map((k) => m[k] || 0));
+        const maxCell = Math.max(...allVals, 1);
+        const headerCols = PPE_KEYS.map((k) => `<th>${PPE_META[k].name}</th>`).join('');
+        const rowsHtml = entries
+          .map(([src, m]) => {
+            const name = monitorState.catalog.find((c) => c.source_id === src)?.name || src;
+            const cells = PPE_KEYS.map((k) => {
+              const v = m[k] || 0;
+              const intensity = v > 0 ? 0.18 + 0.72 * (v / maxCell) : 0;
+              const bg = v > 0 ? `rgba(218, 30, 40, ${intensity.toFixed(2)})` : '#1a1a1a';
+              const fg = v > 0 ? '#ffffff' : '#6f6f6f';
+              return `<td><div class="heatmap-cell" style="background:${bg};color:${fg};" title="${name} · ${PPE_META[k].name}: ${v} lượt">${v}</div></td>`;
+            }).join('');
+            return `<tr><td class="heatmap-zone" title="${name}">${name}</td>${cells}</tr>`;
+          })
+          .join('');
+        heatEl.innerHTML = `
+          <table class="heatmap-table">
+            <thead><tr><th>Khu vực / Nguồn</th>${headerCols}</tr></thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        `;
+      }
+    }
+
+    // 5. Biểu đồ Donut PPE (SVG) + Thanh chi tiết
     const donutEl = document.getElementById('stats-ppe-donut');
     const ppeContainer = document.getElementById('ppe-bars-container');
     const PPE_PALETTE = {
@@ -400,7 +521,7 @@ export async function loadStatsView() {
           <svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
             ${segs}
             <text x="${cx}" y="${cy - 2}" text-anchor="middle" fill="#f4f4f4" font-size="18" font-weight="600" font-family="IBM Plex Mono, monospace">${sumPpe}</text>
-            <text x="${cx}" y="${cy + 13}" text-anchor="middle" fill="#8d8d8d" font-size="10">Lượt thiếu</text>
+            <text x="${cx}" y="${cy + 14}" text-anchor="middle" fill="#b8b8b8" font-size="10.5">Lượt thiếu</text>
           </svg>
         `;
       }
@@ -414,90 +535,20 @@ export async function loadStatsView() {
           const col = PPE_PALETTE[ppe];
           return `
             <div class="bar-row">
-              <div class="bar-meta" style="font-size: 12px;">
+              <div class="bar-meta" style="font-size: 13px;">
                 <span style="display:flex;align-items:center;gap:6px;">
                   <span style="width:8px;height:8px;background:${col};display:inline-block;border-radius:1px;"></span>
                   <span>${meta.name}</span>
                 </span>
                 <span class="mono" style="color: var(--text-secondary);">${count} (${pct}%)</span>
               </div>
-              <div class="bar-track" style="height: 4px;">
+              <div class="bar-track" style="height: 5px;">
                 <div class="bar-fill" style="width: ${pct}%; background: ${col};"></div>
               </div>
             </div>
           `;
         }).join('');
       }
-    }
-
-    // 3. Phân bố theo nguồn phát
-    const srcContainer = document.getElementById('stats-by-source-tbody');
-    if (srcContainer) {
-      const entries = Object.entries(stats.by_source || {});
-      if (entries.length === 0) {
-        srcContainer.innerHTML = `<tr><td colspan="3" style="text-align:center; color: var(--text-dim); padding: 18px;">Chưa có dữ liệu</td></tr>`;
-      } else {
-        const total = Math.max(totalEv, 1);
-        srcContainer.innerHTML = entries
-          .sort((a, b) => b[1] - a[1])
-          .map(([src, cnt]) => {
-            const ratio = ((cnt / total) * 100).toFixed(1);
-            const color = sourceColor(src);
-            const name = monitorState.catalog.find((c) => c.source_id === src)?.name || src;
-            const shortName = name.length > 28 ? `${name.slice(0, 14)}…${name.slice(-12)}` : name;
-            return `
-              <tr>
-                <td title="${name} (${src})">
-                  <span class="cam-color-dot" style="background:${color}; display:inline-block; margin-right:6px;"></span>
-                  <span>${shortName}</span>
-                </td>
-                <td class="mono">${cnt}</td>
-                <td>
-                  <div style="display:flex;align-items:center;gap:8px;">
-                    <div class="bar-track" style="flex:1;height:5px;">
-                      <div class="bar-fill" style="width:${ratio}%;background:${color};"></div>
-                    </div>
-                    <span class="mono" style="width:42px;text-align:right;font-size:11px;color:var(--text-muted);">${ratio}%</span>
-                  </div>
-                </td>
-              </tr>
-            `;
-          })
-          .join('');
-      }
-    }
-
-    // 4. Tiến độ xử lý & Độ chính xác AI
-    const resBox = document.getElementById('stats-resolution-box');
-    if (resBox) {
-      const denom = Math.max(totalEv, 1);
-      const pClosed = Math.round((closedEv / denom) * 100);
-      const pPend = Math.round((pendingTotal / denom) * 100);
-      const pAct = Math.max(0, 100 - pClosed - pPend);
-      const accRate = fb.reviewed_events > 0 ? (((fb.correct_count || 0) / fb.reviewed_events) * 100).toFixed(1) : '—';
-
-      resBox.innerHTML = `
-        <div>
-          <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px;">
-            <span style="color:var(--text-secondary);">Tiến độ xử lý sự kiện</span>
-            <span class="mono" style="color:var(--text-primary);">${closedEv}/${totalEv} đã đóng</span>
-          </div>
-          <div style="height:10px;background:var(--cds-field-01);border-radius:2px;overflow:hidden;display:flex;">
-            <div style="width:${pClosed}%;background:var(--status-ok);" title="Đã đóng: ${closedEv}"></div>
-            <div style="width:${pPend}%;background:var(--status-warn);" title="Chờ xác minh / Xử lý: ${pendingTotal}"></div>
-            <div style="width:${pAct}%;background:var(--status-danger);" title="Đang vi phạm: ${activeEv}"></div>
-          </div>
-          <div style="display:flex;gap:14px;margin-top:8px;font-size:11.5px;color:var(--text-muted);">
-            <span><span class="status-dot ok" style="margin-right:4px;"></span>Đã đóng: <strong class="mono">${closedEv}</strong></span>
-            <span><span class="status-dot warn" style="margin-right:4px;"></span>Chờ xác minh: <strong class="mono">${pendingTotal}</strong></span>
-            <span><span class="status-dot alarm" style="margin-right:4px;"></span>Đang mở: <strong class="mono">${activeEv}</strong></span>
-          </div>
-        </div>
-        <div style="padding-top:12px;border-top:1px solid var(--border-subtle);display:flex;justify-content:space-between;align-items:center;font-size:12px;">
-          <span style="color:var(--text-secondary);">Độ chính xác AI (theo phản hồi giám sát)</span>
-          <span class="mono" style="font-size:15px;font-weight:600;color:var(--text-primary);">${accRate}${accRate !== '—' ? '%' : ''}</span>
-        </div>
-      `;
     }
   } catch (err) {
     console.error('Lỗi tải dữ liệu thống kê:', err);
@@ -931,6 +982,7 @@ Object.assign(window, {
   onFeedbackStateChange,
   submitFeedback,
   closeModal,
+  setStatsRange,
   loadStatsView,
   saveSystemSettings,
   runCleanupOldData,

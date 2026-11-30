@@ -722,12 +722,19 @@ def serve_evidence(session_id: str, filename: str):
 
 
 @app.get("/api/stats")
-def get_stats(source_id: Optional[str] = None, session_id: Optional[str] = None):
-    """GET /api/stats: Thống kê sự kiện, trạng thái chính xác, phân bố 5 lớp PPE, theo giờ/ngày và phản hồi giám sát."""
+def get_stats(source_id: Optional[str] = None, session_id: Optional[str] = None, days: Optional[int] = None):
+    """GET /api/stats: Thống kê sự kiện, trạng thái chính xác, ma trận Khu vực x PPE, phân bố theo ca và phản hồi."""
     conn = get_db()
     cur = conn.cursor()
 
-    where_clause, params = _build_events_query(source_id=source_id, session_id=session_id)
+    date_from = None
+    if days is not None and days > 0:
+        if days == 1:
+            date_from = datetime.now().strftime("%Y-%m-%d")
+        else:
+            date_from = (datetime.now() - timedelta(days=days - 1)).strftime("%Y-%m-%d")
+
+    where_clause, params = _build_events_query(source_id=source_id, session_id=session_id, date_from=date_from)
 
     cur.execute(f"SELECT COUNT(*) FROM violation_events {where_clause}", params)
     total_events = cur.fetchone()[0]
@@ -737,6 +744,8 @@ def get_stats(source_id: Optional[str] = None, session_id: Optional[str] = None)
     hourly_counts = {f"{h:02d}": 0 for h in range(24)}
     daily_counts: dict[str, int] = {}
     by_source: dict[str, int] = {}
+    source_ppe_matrix: dict[str, dict[str, int]] = {}
+    shift_counts = {"morning": 0, "afternoon": 0, "night": 0}
     active_events = 0
     pending_obs_events = 0
     pending_ver_events = 0
@@ -757,12 +766,17 @@ def get_stats(source_id: Optional[str] = None, session_id: Optional[str] = None)
         elif st_name == "closed":
             closed_events += 1
 
+        src = r["source_id"]
+        by_source[src] = by_source.get(src, 0) + 1
+        if src not in source_ppe_matrix:
+            source_ppe_matrix[src] = {"helmet": 0, "vest": 0, "gloves": 0, "goggles": 0, "boots": 0}
+
         items = json.loads(r["missing_items"])
         for it in items:
             if it in ppe_counts:
                 ppe_counts[it] += 1
-        src = r["source_id"]
-        by_source[src] = by_source.get(src, 0) + 1
+                source_ppe_matrix[src][it] += 1
+
         st = r["system_time"] or ""
         if "T" in st:
             date_part, time_part = st.split("T", 1)
@@ -772,6 +786,14 @@ def get_stats(source_id: Optional[str] = None, session_id: Optional[str] = None)
                 hr = time_part[:2]
                 if hr in hourly_counts:
                     hourly_counts[hr] += 1
+                if hr.isdigit():
+                    h_int = int(hr)
+                    if 6 <= h_int < 14:
+                        shift_counts["morning"] += 1
+                    elif 14 <= h_int < 22:
+                        shift_counts["afternoon"] += 1
+                    else:
+                        shift_counts["night"] += 1
 
     # Thống kê phản hồi giám sát viên (lấy phản hồi mới nhất của mỗi sự kiện)
     cur.execute("""
@@ -796,6 +818,8 @@ def get_stats(source_id: Optional[str] = None, session_id: Optional[str] = None)
         "closed_events": closed_events,
         "ppe_violations": ppe_counts,
         "by_source": by_source,
+        "source_ppe_matrix": source_ppe_matrix,
+        "shift_counts": shift_counts,
         "hourly_violations": hourly_counts,
         "daily_violations": dict(sorted(daily_counts.items())[-14:]),
         "feedback_summary": {

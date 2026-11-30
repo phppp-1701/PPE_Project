@@ -72,7 +72,11 @@
               </span>
             </button>
           </li>
-          <li class="nav-divider"></li>
+        </ul>
+      </div>
+
+      <div class="sidebar-bottom">
+        <ul class="nav-list" style="padding: 6px 10px;">
           <li>
             <button class="nav-btn" data-view="settings" onclick="window.switchView('settings')" title="Cài đặt">
               <span class="nav-btn-left">
@@ -96,11 +100,8 @@
             </button>
           </li>
         </ul>
-      </div>
-
-      <div class="sidebar-bottom" style="display: none;">
-        <span id="sidebar-version">v1.0.0</span>
-        <span id="sidebar-model">YOLO11s PPE-6</span>
+        <span id="sidebar-version" style="display:none;">v1.0.0</span>
+        <span id="sidebar-model" style="display:none;">YOLO11s PPE-6</span>
       </div>
     </aside>
 
@@ -517,85 +518,101 @@
         </div>
       </section>
 
-      <!-- ==================== VIEW 4: THỐNG KÊ & PHÂN TÍCH ==================== -->
+      <!-- ==================== VIEW 4: THỐNG KÊ AN TOÀN HIỆN ĐẠI ==================== -->
       <section class="view-pane" id="view-stats">
-        <div class="view-scroll">
-          <!-- Dải chỉ số tổng hợp chuẩn Carbon (không dùng viền màu AI) -->
-          <div class="metric-strip">
-            <div class="metric-cell">
-              <div class="metric-label">Tổng sự kiện</div>
-              <div class="metric-value mono" id="kpi-total">0</div>
+        <div class="view-scroll" style="gap: 14px;">
+          <!-- Thanh lọc ngữ cảnh thống kê (Khoảng thời gian + Khu vực) -->
+          <div class="stats-toolbar">
+            <div class="segmented-switch" id="stats-range-pills">
+              <button class="seg-btn" onclick="window.setStatsRange(1, this)">Hôm nay</button>
+              <button class="seg-btn" onclick="window.setStatsRange(7, this)">7 ngày</button>
+              <button class="seg-btn" onclick="window.setStatsRange(30, this)">30 ngày</button>
+              <button class="seg-btn active" onclick="window.setStatsRange(null, this)">Tất cả</button>
             </div>
-            <div class="metric-cell">
-              <div class="metric-label">Đang vi phạm</div>
-              <div class="metric-value mono" id="kpi-active">0</div>
-            </div>
-            <div class="metric-cell">
-              <div class="metric-label">Chờ xác minh / Xử lý</div>
-              <div class="metric-value mono" id="kpi-pending">0</div>
-            </div>
-            <div class="metric-cell">
-              <div class="metric-label">Đã xử lý</div>
-              <div class="metric-value mono" id="kpi-closed">0</div>
-            </div>
-            <div class="metric-cell">
-              <div class="metric-label">Tỷ lệ báo sai AI</div>
-              <div class="metric-value mono" id="kpi-false-rate">0.0%</div>
-              <div class="metric-sub" id="kpi-false-sub">0 đã đánh giá</div>
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <select class="select-control" id="stats-source-filter" onchange="window.loadStatsView()" style="min-width: 210px;">
+                <option value="">Tất cả khu vực / camera</option>
+              </select>
+              <button class="btn" onclick="window.loadStatsView()" title="Cập nhật số liệu">Làm mới</button>
             </div>
           </div>
 
-          <!-- Hàng 1: Biểu đồ 24h (65%) + Biểu đồ tròn PPE (35%) -->
-          <div class="stats-charts-grid">
+          <!-- Hàng 1: Bento 3 khối — Tỷ lệ xử lý + Xu hướng Area Chart + Phân bố theo Ca -->
+          <div class="stats-bento-top">
+            <!-- Khối 1: Tổng quan & Vòng tròn tiến độ xử lý -->
+            <div class="panel stats-hero-card">
+              <div class="panel-header">
+                <div class="panel-title">Tổng quan an toàn</div>
+              </div>
+              <div class="panel-body stats-hero-body">
+                <div id="stats-score-ring"></div>
+                <div class="stats-hero-metrics">
+                  <div class="stats-mini-stat">
+                    <span class="stats-mini-label">Tổng sự kiện</span>
+                    <span class="stats-mini-val mono" id="kpi-total">0</span>
+                  </div>
+                  <div class="stats-mini-stat">
+                    <span class="stats-mini-label">Đang vi phạm</span>
+                    <span class="stats-mini-val mono" id="kpi-active" style="color: var(--status-danger);">0</span>
+                  </div>
+                  <div class="stats-mini-stat">
+                    <span class="stats-mini-label">Chờ xác minh</span>
+                    <span class="stats-mini-val mono" id="kpi-pending" style="color: var(--status-warn);">0</span>
+                  </div>
+                  <div class="stats-mini-stat">
+                    <span class="stats-mini-label">Đã xử lý</span>
+                    <span class="stats-mini-val mono" id="kpi-closed" style="color: var(--status-ok);">0</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Khối 2: Biểu đồ Area / Spline Xu hướng theo giờ -->
             <div class="panel">
               <div class="panel-header">
-                <div class="panel-title">Phân bố vi phạm theo khung giờ (24h)</div>
-                <span class="mono" id="stats-peak-hour" style="font-size: 11px; color: var(--text-muted);">—</span>
+                <div class="panel-title">Xu hướng vi phạm theo giờ (24h)</div>
+                <span class="mono" id="stats-peak-hour" style="font-size: 12.5px; color: var(--text-helper);">—</span>
               </div>
               <div class="panel-body">
                 <div id="stats-hourly-chart" class="chart-box"></div>
               </div>
             </div>
 
+            <!-- Khối 3: Phân bố theo Ca làm việc -->
             <div class="panel">
               <div class="panel-header">
-                <div class="panel-title">Tỷ trọng theo trang bị thiếu</div>
+                <div class="panel-title">Theo ca làm việc</div>
               </div>
-              <div class="panel-body" style="display: flex; align-items: center; gap: 18px;">
-                <div id="stats-ppe-donut" style="flex-shrink: 0;"></div>
-                <div class="bar-list" id="ppe-bars-container" style="flex: 1; min-width: 0;"></div>
-              </div>
+              <div class="panel-body" id="stats-shift-box" style="display: flex; flex-direction: column; gap: 14px; justify-content: center;"></div>
             </div>
           </div>
 
-          <!-- Hàng 2: Nguồn phát + Tiến độ xử lý -->
-          <div class="grid-2col">
+          <!-- Hàng 2: Ma trận Heatmap Khu vực × PPE + Tỷ trọng PPE & Chất lượng AI -->
+          <div class="stats-bento-bottom">
             <div class="panel">
               <div class="panel-header">
-                <div class="panel-title">Thống kê theo nguồn phát</div>
+                <div class="panel-title">Bản đồ nhiệt rủi ro: Khu vực × Loại PPE</div>
+                <span style="font-size: 12.5px; color: var(--text-helper);">Phát hiện điểm nóng thiếu trang bị</span>
               </div>
-              <div class="panel-body" style="padding: 0;">
-                <table class="data-table">
-                  <thead>
-                    <tr>
-                      <th>Nguồn phát</th>
-                      <th style="width: 110px;">Số lượng</th>
-                      <th style="width: 160px;">Tỷ trọng</th>
-                    </tr>
-                  </thead>
-                  <tbody id="stats-by-source-tbody">
-                    <tr><td colspan="3" style="text-align: center; color: var(--text-dim); padding: 18px;">Chưa có dữ liệu</td></tr>
-                  </tbody>
-                </table>
-              </div>
+              <div class="panel-body" id="stats-heatmap-box" style="overflow-x: auto;"></div>
             </div>
 
             <div class="panel">
               <div class="panel-header">
-                <div class="panel-title">Trạng thái xử lý &amp; Độ tin cậy</div>
+                <div class="panel-title">Tỷ trọng PPE &amp; Độ tin cậy AI</div>
               </div>
-              <div class="panel-body" id="stats-resolution-box" style="display: flex; flex-direction: column; gap: 14px;">
-                <div style="color: var(--text-dim); font-size: 12px;">Đang tải…</div>
+              <div class="panel-body" style="display: flex; flex-direction: column; gap: 16px;">
+                <div style="display: flex; align-items: center; gap: 20px;">
+                  <div id="stats-ppe-donut" style="flex-shrink: 0;"></div>
+                  <div class="bar-list" id="ppe-bars-container" style="flex: 1; min-width: 0;"></div>
+                </div>
+                <div id="stats-resolution-box" style="padding-top: 12px; border-top: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center;">
+                  <div>
+                    <div style="font-size: 13px; color: var(--text-secondary);">Tỷ lệ báo sai (Feedback)</div>
+                    <div style="font-size: 12px; color: var(--text-helper);" id="kpi-false-sub">0 đã đánh giá</div>
+                  </div>
+                  <div class="mono" style="font-size: 20px; font-weight: 600; color: var(--text-primary);" id="kpi-false-rate">0.0%</div>
+                </div>
               </div>
             </div>
           </div>
