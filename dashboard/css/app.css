@@ -72,21 +72,21 @@ html, body {
   overflow: hidden;
   background: var(--bg-shell);
   color: var(--text-primary);
-  font-family: var(--vms-font-ui, "Be Vietnam Pro", "IBM Plex Sans", sans-serif);
-  font-size: 13px;
-  line-height: 1.4;
+  font-family: Inter, "Segoe UI", Roboto, sans-serif;
+  font-size: 14.5px;
+  font-weight: 400;
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   user-select: none;
 }
 
-/* Tiêu đề kỹ thuật, không viết hoa toàn bộ hay giãn chữ kiểu AI */
 .brand-name,
 .view-title h1,
 .dock-title span:first-child,
 .stage-placeholder-title,
 .cam-tile-name,
 .stat-card-label {
-  font-family: var(--vms-font-ui, "Be Vietnam Pro", "IBM Plex Sans", sans-serif);
+  font-family: Inter, "Segoe UI", Roboto, sans-serif;
   font-weight: 600;
   letter-spacing: 0;
 }
@@ -233,8 +233,14 @@ table, .selectable, input, textarea, code, pre {
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  padding: 6px;
+  gap: 6px;
+  padding: 12px 10px;
+}
+
+.nav-divider {
+  height: 1px;
+  background: var(--border-main);
+  margin: 8px 6px;
 }
 
 .nav-btn {
@@ -242,14 +248,15 @@ table, .selectable, input, textarea, code, pre {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 8px 10px;
+  padding: 13px 14px;
   border: none;
-  border-left: 2px solid transparent;
+  border-left: 3px solid transparent;
   border-radius: var(--radius-sm);
   background: transparent;
   color: var(--text-secondary);
-  font-size: var(--vms-type-body, 13px);
+  font-size: 15px;
   font-weight: 500;
+  line-height: 1.45;
   cursor: pointer;
   text-align: left;
   transition: background 0.1s, color 0.1s;
@@ -258,14 +265,14 @@ table, .selectable, input, textarea, code, pre {
 .nav-btn-left {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
 }
 
 .nav-btn svg {
-  width: 16px;
-  height: 16px;
-  stroke-width: 1.75;
-  color: var(--text-muted);
+  width: 19px;
+  height: 19px;
+  stroke-width: 1.85;
+  color: var(--text-helper, #b8b8b8);
   flex-shrink: 0;
 }
 
@@ -359,9 +366,9 @@ table, .selectable, input, textarea, code, pre {
 }
 
 .view-title {
-  font-size: 15px;
+  font-size: 18px;
   font-weight: 600;
-  color: #fff;
+  color: #f4f4f4;
 }
 
 .view-subtitle {
@@ -578,11 +585,9 @@ table, .selectable, input, textarea, code, pre {
 }
 
 .panel-title {
-  font-size: 12.5px;
+  font-size: 16px;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.4px;
-  color: var(--text-secondary);
+  color: var(--text-primary);
   display: flex;
   align-items: center;
   gap: 8px;
@@ -1078,11 +1083,9 @@ table, .selectable, input, textarea, code, pre {
 }
 
 .dock-title {
-  font-size: 12px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.4px;
-  color: var(--text-secondary);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
   display: flex;
   align-items: center;
   gap: 6px;
@@ -1399,7 +1402,9 @@ input:checked + .slider:before { transform: translateX(18px); }
   width: 100%;
   border-collapse: collapse;
   text-align: left;
-  font-size: var(--vms-type-label, 12px);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.5;
   table-layout: auto;
 }
 
@@ -1408,10 +1413,9 @@ input:checked + .slider:before { transform: translateX(18px); }
   top: 0;
   z-index: 10;
   background: var(--cds-layer-02, #393939);
-  padding: 7px 8px;
-  font-size: var(--vms-type-caption, 11px);
+  padding: 9px 10px;
+  font-size: 13px;
   font-weight: 600;
-  letter-spacing: 0.2px;
   color: var(--text-secondary);
   border-bottom: 1px solid var(--border-main);
   white-space: nowrap;
@@ -1872,11 +1876,9 @@ input:checked + .slider:before { transform: translateX(18px); }
 }
 
 .toolbar-label {
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary);
 }
 
 .status-sep {

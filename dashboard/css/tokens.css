@@ -20,9 +20,9 @@
 
   /* --- 3. TYPOGRAPHY COLORS (WCAG AA High-Legibility) --- */
   --cds-text-primary: #f4f4f4;       /* Văn bản chính, số liệu */
-  --cds-text-secondary: #d4d4d4;     /* Nhãn cột, mô tả phụ */
-  --cds-text-helper: #a8a8a8;        /* Timestamp phụ, caption, phím tắt */
-  --cds-text-disabled: #6f6f6f;      /* Phần tử vô hiệu hóa */
+  --cds-text-secondary: #e0e0e0;     /* Nhãn cột, mô tả phụ sáng rõ */
+  --cds-text-helper: #b8b8b8;        /* Timestamp phụ, caption, phím tắt */
+  --cds-text-disabled: #7a7a7a;      /* Phần tử vô hiệu hóa */
 
   /* --- 4. SEMANTIC SEVERITY (Chỉ xuất hiện khi có sự kiện vi phạm thực tế) --- */
   --vms-alarm-red: #da1e28;          /* Vi phạm an toàn đang mở (Carbon Red 60) */
@@ -42,14 +42,14 @@
   --vms-interactive-hover: #0353e9;  /* Carbon Blue 70 */
   --vms-interactive-active: #002d9c;
 
-  /* --- 5. TYPOGRAPHY SCALE (Tối đa 4 cỡ chữ trong toàn bộ app) --- */
-  --vms-font-ui: "Be Vietnam Pro", "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  /* --- 5. TYPOGRAPHY SCALE (Dễ đọc chuẩn Desktop) --- */
+  --vms-font-ui: Inter, "Segoe UI", Roboto, sans-serif;
   --vms-font-mono: "IBM Plex Mono", "JetBrains Mono", Consolas, monospace;
 
-  --vms-type-display: 17px;          /* Tiêu đề trang, Counter số lượng lớn */
-  --vms-type-body: 14px;             /* Văn bản đọc chính, nội dung bảng */
-  --vms-type-label: 13px;            /* Nhãn bảng, trạng thái, nút nhỏ */
-  --vms-type-caption: 12px;          /* Timestamp, ID kỹ thuật, badge nhỏ */
+  --vms-type-display: 18px;          /* Tiêu đề trang (16-20px) */
+  --vms-type-body: 14.5px;           /* Văn bản chính, bảng (14-16px) */
+  --vms-type-label: 14px;            /* Nhãn bảng, trạng thái, nút */
+  --vms-type-caption: 12.5px;        /* Timestamp, ID kỹ thuật */
 
   /* --- 6. SPACING SCALE (Carbon 4px/8px compact layout) --- */
   --vms-space-2: 2px;
@@ -61,11 +61,11 @@
   --vms-space-32: 32px;
 
   /* --- 7. SIZING & DENSITY --- */
-  --vms-sidebar-rail: 48px;          /* Chiều rộng sidebar khi thu gọn */
-  --vms-sidebar-expanded: 208px;     /* Chiều rộng sidebar khi mở */
-  --vms-topbar-height: 40px;         /* Thanh trạng thái đỉnh */
-  --vms-statusbar-height: 26px;      /* Thanh trạng thái chân trang */
-  --vms-table-row-height: 32px;      /* Chiều cao 1 dòng bảng dữ liệu mật độ cao */
+  --vms-sidebar-rail: 54px;          /* Chiều rộng sidebar khi thu gọn */
+  --vms-sidebar-expanded: 232px;     /* Chiều rộng sidebar khi mở */
+  --vms-topbar-height: 44px;         /* Thanh trạng thái đỉnh */
+  --vms-statusbar-height: 28px;      /* Thanh trạng thái chân trang */
+  --vms-table-row-height: 36px;      /* Chiều cao 1 dòng bảng dữ liệu */
   --vms-radius: 2px;                 /* Bán kính bo góc kỹ thuật tối thiểu */
   --vms-radius-sm: 2px;
 }
