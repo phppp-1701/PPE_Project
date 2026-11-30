@@ -88,7 +88,13 @@ export function getFilteredEvents() {
       return false;
     }
     if (srcFilter && ev.source_id !== srcFilter) return false;
-    if (stateFilter && ev.event_state !== stateFilter) return false;
+    if (stateFilter) {
+      const effectiveState =
+        ev.event_state === 'closed' && ev.close_reason === 'session_ended_unverified'
+          ? 'pending_verification'
+          : ev.event_state;
+      if (effectiveState !== stateFilter) return false;
+    }
     if (ppeFilter && !(ev.missing_items || []).includes(ppeFilter)) return false;
     if (dateFrom && (ev.system_time || '') < dateFrom) return false;
     if (dateTo && (ev.system_time || '') > `${dateTo}T23:59:59`) return false;
@@ -163,18 +169,25 @@ export function renderEventsTable() {
       let stateBadge = '';
       if (ev.event_state === 'active') {
         stateBadge = `<span class="badge badge-danger">Đang vi phạm</span>`;
+      } else if (ev.event_state === 'pending_verification' || (ev.event_state === 'closed' && ev.close_reason === 'session_ended_unverified')) {
+        stateBadge = `<span class="badge badge-warn">Chờ xác minh</span>`;
+      } else if (ev.event_state === 'in_progress') {
+        stateBadge = `<span class="badge badge-info">Đang xử lý</span>`;
       } else if (ev.event_state === 'pending_observation') {
         stateBadge = `<span class="badge badge-warn">Chờ quan sát</span>`;
       } else {
         stateBadge = `<span class="badge badge-ok">Đã đóng</span>`;
       }
 
+      const fullPpeNames = (ev.missing_items || []).map((it) => PPE_META[it]?.name || it).join(', ');
       const ppeBadges =
         ev.missing_items && ev.missing_items.length
-          ? ev.missing_items
-              .map((it) => `<span class="badge badge-neutral"><strong class="mono">${PPE_META[it]?.code || it}</strong> ${PPE_META[it]?.name || it}</span>`)
-              .join(' ')
-          : `<span class="badge badge-warn">Đã khắc phục mục thiếu, chờ xác minh mục còn lại</span>`;
+          ? `<div style="display:flex;flex-wrap:wrap;gap:3px;" title="${fullPpeNames}">` +
+            ev.missing_items
+              .map((it) => `<span class="badge badge-neutral" title="${PPE_META[it]?.name || it}"><strong class="mono">${PPE_META[it]?.code || it}</strong> ${PPE_META[it]?.name || it}</span>`)
+              .join('') +
+            `</div>`
+          : `<span class="badge badge-warn">Chờ xác minh</span>`;
 
       const closeText = CLOSE_REASON_LABELS[ev.close_reason] || ev.close_reason || '—';
       const duration = ((ev.end_time || ev.last_seen_time || ev.confirmed_at) - ev.start_time).toFixed(1);
@@ -185,10 +198,10 @@ export function renderEventsTable() {
           : `${API_BASE}${ev.thumbnail_url}`
         : '';
       const thumbHtml = thumbUrl
-        ? `<img src="${thumbUrl}" alt="Minh chứng" style="width: 72px; height: 46px; object-fit: cover; border-radius: 3px; border: 1px solid var(--border-main); cursor: pointer; display: block;" onclick="window.viewEvent('${ev.event_id}')">`
-        : `<span style="color: var(--text-dim); font-size: 11px;">Không ảnh</span>`;
+        ? `<div class="ev-thumb-box" onclick="window.viewEvent('${ev.event_id}')"><img src="${thumbUrl}" alt="Minh chứng" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"><div class="ev-thumb-deleted" style="display:none;">Đã xóa</div></div>`
+        : `<div class="ev-thumb-deleted" onclick="window.viewEvent('${ev.event_id}')">Đã xóa</div>`;
 
-      let fbBadge = `<span style="color: var(--text-dim); font-size: 11.5px;">Chưa đánh giá</span>`;
+      let fbBadge = `<span style="color: var(--text-dim); font-size: 11px;">Chưa đánh giá</span>`;
       if (ev.feedback === 'correct') {
         fbBadge = `<span class="badge badge-ok">Báo đúng</span>`;
       } else if (ev.feedback === 'false_alarm') {
@@ -197,21 +210,21 @@ export function renderEventsTable() {
 
       return `
         <tr>
-          <td style="width: 84px;">${thumbHtml}</td>
-          <td class="mono">
+          <td style="width: 68px;">${thumbHtml}</td>
+          <td class="mono" style="white-space: nowrap;">
             <div style="font-weight: 600; color: #fff;">${fmtClock(ev.system_time)}</div>
-            <div style="font-size: 11.5px; color: var(--text-muted);">Mốc ${ev.confirmed_at.toFixed(1)}s · Kéo dài ${duration}s</div>
+            <div style="font-size: 11px; color: var(--text-muted);">${ev.confirmed_at.toFixed(1)}s · ${duration}s</div>
           </td>
-          <td>
-            <div style="font-weight: 500; color: var(--text-secondary);">${ev.source_id}</div>
-            <div class="mono" style="font-size: 11px; color: var(--text-muted);">${ev.session_id}</div>
+          <td style="max-width: 145px;">
+            <div style="font-weight: 500; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="${ev.source_id}">${ev.source_id}</div>
+            <div class="mono" style="font-size: 10.5px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="${ev.session_id}">${ev.session_id}</div>
           </td>
-          <td class="mono"><strong style="color: var(--accent-light);">Người #${String(ev.track_id).padStart(2, '0')}</strong></td>
-          <td>${ppeBadges}</td>
-          <td>${stateBadge}</td>
-          <td style="font-size: 12px; color: var(--text-muted);">${closeText}</td>
-          <td>${fbBadge}</td>
-          <td>
+          <td class="mono" style="white-space: nowrap;"><strong style="color: var(--accent-light);">Người #${String(ev.track_id).padStart(2, '0')}</strong></td>
+          <td style="min-width: 150px; max-width: 240px;">${ppeBadges}</td>
+          <td style="white-space: nowrap;">${stateBadge}</td>
+          <td style="font-size: 11.5px; color: var(--text-muted); max-width: 135px; line-height: 1.25;">${closeText}</td>
+          <td style="white-space: nowrap;">${fbBadge}</td>
+          <td style="white-space: nowrap;">
             <button class="btn btn-sm" onclick="window.viewEvent('${ev.event_id}')">Xem minh chứng</button>
           </td>
         </tr>
@@ -298,12 +311,28 @@ export async function viewEvent(eventId) {
       )}s – ${(data.end_time || data.last_seen_time).toFixed(2)}s (Quy định v${data.policy_version})`;
     }
 
-    // Đặt lại biểu mẫu đánh giá
+    // Đặt lại biểu mẫu đánh giá & trạng thái xử lý
     const radCorrect = document.querySelector('input[name="fb_type"][value="correct"]');
     if (radCorrect) radCorrect.checked = true;
     toggleFalseAlarmSection();
     const notesEl = document.getElementById('fb-notes');
     if (notesEl) notesEl.value = '';
+    const stateSel = document.getElementById('fb-new-state');
+    if (stateSel) {
+      const effState =
+        data.event_state === 'closed' && data.close_reason === 'session_ended_unverified'
+          ? 'pending_verification'
+          : data.event_state === 'closed'
+          ? 'closed'
+          : data.event_state === 'in_progress'
+          ? 'in_progress'
+          : 'pending_verification';
+      stateSel.value = effState;
+    }
+    const reasonSel = document.getElementById('fb-close-reason');
+    if (reasonSel) {
+      reasonSel.value = data.close_reason && data.close_reason.startsWith('manual_') ? data.close_reason : '';
+    }
     PPE_KEYS.forEach((p) => {
       const chk = document.getElementById(`fa-${p}`);
       if (chk) chk.checked = false;
@@ -330,7 +359,7 @@ export async function viewEvent(eventId) {
       } else {
         ribbon.innerHTML = `<span style="color: var(--text-muted); font-size: 12px;">Không có khung hình minh chứng</span>`;
         const wrap = document.getElementById('modal-img-wrap');
-        if (wrap) wrap.innerHTML = `<div style="color: var(--text-muted);">Không có tệp ảnh minh chứng</div>`;
+        if (wrap) wrap.innerHTML = renderDeletedEvidencePlaceholder(data);
         const info = document.getElementById('current-frame-info');
         if (info) info.textContent = '';
       }
@@ -363,6 +392,22 @@ export async function viewEvent(eventId) {
   }
 }
 
+function renderDeletedEvidencePlaceholder(data, frame = null) {
+  const missList = ((frame && frame.missing_items) || data.missing_items || [])
+    .map((k) => PPE_META[k]?.name || k)
+    .join(', ') || 'Chờ xác minh';
+  const tStr = frame && frame.t !== undefined ? `${Number(frame.t).toFixed(2)}s` : `${Number(data.confirmed_at || 0).toFixed(2)}s`;
+  return `
+    <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:28px;text-align:center;color:var(--text-secondary);">
+      <span class="badge badge-neutral" style="font-size:13px;padding:4px 12px;">Đã xóa tệp ảnh minh chứng</span>
+      <div class="mono" style="font-size:12px;color:var(--text-muted);">
+        Thời gian: ${fmtClock(data.system_time)} (Mốc ${tStr}) · Nguồn: ${data.source_id} · Đối tượng: Người #${String(data.track_id).padStart(2, '0')}
+      </div>
+      <div style="font-size:12.5px;">Trang bị thiếu ghi nhận: <strong>${missList}</strong></div>
+    </div>
+  `;
+}
+
 export function selectFrame(idx) {
   const data = eventsState.currentEventData;
   if (!data || !data.frames || !data.frames[idx]) return;
@@ -379,9 +424,10 @@ export function selectFrame(idx) {
   if (imgWrap) {
     if (frame && frame.url) {
       const fullUrl = frame.url.startsWith('http') ? frame.url : `${API_BASE}${frame.url}`;
-      imgWrap.innerHTML = `<img src="${fullUrl}" alt="${frame.label}">`;
+      const fallbackHtml = renderDeletedEvidencePlaceholder(data, frame).replace(/"/g, '&quot;');
+      imgWrap.innerHTML = `<img src="${fullUrl}" alt="${frame.label}" onerror="this.outerHTML='${fallbackHtml.replace(/\n/g, '')}'">`;
     } else {
-      imgWrap.innerHTML = `<div style="color: var(--text-muted);">Không tìm thấy tệp ảnh cho mốc thời gian này</div>`;
+      imgWrap.innerHTML = renderDeletedEvidencePlaceholder(data, frame);
     }
   }
 
@@ -411,6 +457,19 @@ export function toggleFalseAlarmSection() {
   if (wrap) {
     wrap.style.display = isFalse ? 'block' : 'none';
   }
+  const reasonSel = document.getElementById('fb-close-reason');
+  if (isFalse && reasonSel && !reasonSel.value) {
+    reasonSel.value = 'manual_false_alarm';
+  }
+}
+
+export function onFeedbackStateChange() {
+  const stateSel = document.getElementById('fb-new-state');
+  const reasonSel = document.getElementById('fb-close-reason');
+  if (stateSel && reasonSel && stateSel.value === 'closed' && !reasonSel.value) {
+    const isFalse = document.querySelector('input[name="fb_type"]:checked')?.value === 'false_alarm';
+    reasonSel.value = isFalse ? 'manual_false_alarm' : 'manual_verified_fixed';
+  }
 }
 
 export async function submitFeedback() {
@@ -418,7 +477,24 @@ export async function submitFeedback() {
   if (!data) return;
 
   const fbType = document.querySelector('input[name="fb_type"]:checked')?.value || 'correct';
+  const newState = document.getElementById('fb-new-state')?.value || 'pending_verification';
+  const closeReason = document.getElementById('fb-close-reason')?.value || '';
+  const closedBy = (document.getElementById('fb-closed-by')?.value || 'Giám sát viên').trim();
   const notes = (document.getElementById('fb-notes')?.value || '').trim();
+
+  if (newState === 'closed') {
+    if (!closeReason) {
+      showToast('Vui lòng chọn Lý do đóng sự kiện trước khi đóng.', 'danger');
+      document.getElementById('fb-close-reason')?.focus();
+      return;
+    }
+    if (!notes) {
+      showToast('Bắt buộc nhập Ghi chú kiểm tra / Biện pháp xử lý khi đóng sự kiện.', 'danger');
+      document.getElementById('fb-notes')?.focus();
+      return;
+    }
+  }
+
   const falseAlarmItems = [];
   if (fbType === 'false_alarm') {
     PPE_KEYS.forEach((p) => {
@@ -432,10 +508,13 @@ export async function submitFeedback() {
       feedback_type: fbType,
       false_alarm_items: falseAlarmItems,
       notes,
+      new_state: newState,
+      close_reason: closeReason || null,
+      closed_by: closedBy,
     });
     showToast(res.message || 'Đã lưu đánh giá sự kiện.', 'ok');
     const refreshed = await apiGet(`/api/events/${encodeURIComponent(data.event_id)}`);
-    eventsState.currentEventData.feedbacks = refreshed.feedbacks || [];
+    eventsState.currentEventData = refreshed;
     renderFeedbackHistory(refreshed.feedbacks || []);
     const notesEl = document.getElementById('fb-notes');
     if (notesEl) notesEl.value = '';

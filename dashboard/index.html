@@ -364,9 +364,11 @@
               </select>
               <select class="select-control" id="filter-state" onchange="window.renderEventsTable()">
                 <option value="">Tất cả trạng thái</option>
-                <option value="active">Đang vi phạm (Active)</option>
-                <option value="pending_observation">Chờ quan sát (Pending)</option>
-                <option value="closed">Đã đóng (Closed)</option>
+                <option value="active">Đang vi phạm</option>
+                <option value="pending_verification">Chờ xác minh</option>
+                <option value="in_progress">Đang xử lý</option>
+                <option value="pending_observation">Chờ quan sát</option>
+                <option value="closed">Đã đóng</option>
               </select>
               <select class="select-control" id="filter-ppe" onchange="window.renderEventsTable()">
                 <option value="">Tất cả trang bị thiếu</option>
@@ -663,44 +665,89 @@
               </div>
             </div>
 
-            <!-- Cột Phải: Thông số Mô hình & Chẩn đoán kỹ thuật (Chỉ đọc) -->
+            <!-- Cột Phải: Phát hiện & Mô hình (Có thể chỉnh sửa và lưu Ctrl+S) -->
             <div class="panel">
               <div class="panel-header">
-                <div class="panel-title">Thông số mô hình &amp; Ngưỡng nhận diện (Chỉ đọc)</div>
+                <div class="panel-title">Phát hiện &amp; Mô hình</div>
               </div>
               <div class="panel-body">
-                <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 10px;">
-                  Các tham số dưới đây được cố định từ tập xác thực (configs/pipeline.yaml) để đảm bảo tính toàn vẹn của số liệu đánh giá trong báo cáo khóa luận.
-                </p>
-
                 <div class="form-row">
                   <span class="form-label">Phần cứng đang hoạt động</span>
-                  <span class="mono" id="sys-gpu-info">—</span>
+                  <span class="mono" id="sys-gpu-info">CPU</span>
                 </div>
                 <div class="form-row">
                   <span class="form-label">Tệp trọng số Detector</span>
-                  <span class="mono" id="sys-det-weights" style="word-break: break-all;">—</span>
+                  <span class="mono" id="sys-det-weights" style="word-break: break-all;">outputs/train/yolo11s_ppe6_c6_ft/weights/best.pt</span>
                 </div>
                 <div class="form-row">
                   <span class="form-label">Mã kiểm tra SHA-256</span>
-                  <span class="mono" id="sys-det-sha">—</span>
-                </div>
-                <div class="form-row">
-                  <span class="form-label">Ngưỡng phát hiện (Detector)</span>
-                  <span class="mono" id="sys-det-params">—</span>
-                </div>
-                <div class="form-row">
-                  <span class="form-label">Cửa sổ xác nhận thời gian</span>
-                  <span class="mono" id="sys-temporal-params">—</span>
-                </div>
-                <div class="form-row">
-                  <span class="form-label">Điều kiện quan sát (Compliance)</span>
-                  <span class="mono" id="sys-comp-params">—</span>
+                  <span class="mono" id="sys-det-sha">Đã xác thực</span>
                 </div>
 
-                <div style="margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center;">
-                  <div class="form-hint">Xuất gói thông tin kỹ thuật &amp; log (không chứa ảnh/video) để phục vụ kiểm tra lỗi:</div>
+                <div class="form-row">
+                  <div>
+                    <div class="form-label">Kích thước ảnh suy luận (imgsz)</div>
+                    <div class="form-hint">Độ phân giải đầu vào YOLO11 (px)</div>
+                  </div>
+                  <input type="number" class="input-control mono" id="set-det-imgsz" value="960" step="32" min="320" max="1280" style="width: 110px;">
+                </div>
+
+                <div class="form-row">
+                  <div>
+                    <div class="form-label">Ngưỡng tin cậy Người / PPE (conf_person / conf_ppe)</div>
+                    <div class="form-hint">Ngưỡng phát hiện hộp người và trang bị (0.05 – 0.95)</div>
+                  </div>
+                  <div style="display: flex; gap: 6px; align-items: center;">
+                    <input type="number" class="input-control mono" id="set-det-conf-person" value="0.40" step="0.01" min="0.05" max="0.95" style="width: 80px;" title="conf_person">
+                    <span class="mono">/</span>
+                    <input type="number" class="input-control mono" id="set-det-conf-ppe" value="0.30" step="0.01" min="0.05" max="0.95" style="width: 80px;" title="conf_ppe">
+                  </div>
+                </div>
+
+                <div class="form-row">
+                  <div>
+                    <div class="form-label">Điều kiện quan sát (tau_in / tau_occ / area_min_px)</div>
+                    <div class="form-hint">Tỉ lệ trong khung, độ che khuất tối đa và diện tích vùng tối thiểu (px²)</div>
+                  </div>
+                  <div style="display: flex; gap: 6px; align-items: center;">
+                    <input type="number" class="input-control mono" id="set-comp-tau-in" value="0.70" step="0.05" min="0.1" max="1.0" style="width: 72px;" title="tau_in">
+                    <input type="number" class="input-control mono" id="set-comp-tau-occ" value="0.40" step="0.05" min="0.0" max="1.0" style="width: 72px;" title="tau_occ">
+                    <input type="number" class="input-control mono" id="set-comp-area-min" value="900" step="50" min="0" max="5000" style="width: 82px;" title="area_min_px">
+                  </div>
+                </div>
+
+                <div class="form-row">
+                  <div>
+                    <div class="form-label">Cửa sổ xác nhận thời gian (T_on / T_off / theta_on)</div>
+                    <div class="form-hint">Thời gian mở sự kiện (s), đóng khắc phục (s) và tỉ lệ khung thiếu</div>
+                  </div>
+                  <div style="display: flex; gap: 6px; align-items: center;">
+                    <input type="number" class="input-control mono" id="set-temp-ton" value="5.0" step="0.5" min="0.5" max="30.0" style="width: 72px;" title="T_on (giây)">
+                    <input type="number" class="input-control mono" id="set-temp-toff" value="2.0" step="0.5" min="0.5" max="30.0" style="width: 72px;" title="T_off (giây)">
+                    <input type="number" class="input-control mono" id="set-temp-theta" value="0.70" step="0.05" min="0.1" max="1.0" style="width: 76px;" title="theta_on">
+                  </div>
+                </div>
+
+                <div class="form-row">
+                  <div>
+                    <div class="form-label">Chu kỳ chụp minh chứng &amp; Nối sự kiện (s)</div>
+                    <div class="form-hint">Khoảng cách giữa 2 ảnh minh chứng và thời gian giữ vết ID (relink_max_gap_s)</div>
+                  </div>
+                  <div style="display: flex; gap: 6px; align-items: center;">
+                    <input type="number" class="input-control mono" id="set-ev-interval" value="3.0" step="0.5" min="0.5" max="60.0" style="width: 80px;" title="evidence_interval_s">
+                    <input type="number" class="input-control mono" id="set-ev-relink" value="10.0" step="1.0" min="1.0" max="120.0" style="width: 80px;" title="relink_max_gap_s">
+                  </div>
+                </div>
+
+                <div class="form-row" style="display: none;">
+                  <span class="mono" id="sys-det-params"></span>
+                  <span class="mono" id="sys-temporal-params"></span>
+                  <span class="mono" id="sys-comp-params"></span>
+                </div>
+
+                <div style="margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center;">
                   <button class="btn" onclick="window.saveDiagnosticBundle()">Lưu gói chẩn đoán (.zip)</button>
+                  <button class="btn btn-primary" onclick="window.saveSystemSettings()">Lưu cài đặt (Ctrl+S)</button>
                 </div>
               </div>
             </div>
@@ -853,10 +900,10 @@
           </div>
 
           <div class="panel">
-            <div class="panel-header"><div class="panel-title">Đánh giá &amp; Phản hồi của Giám sát viên</div></div>
+            <div class="panel-header"><div class="panel-title">Đánh giá &amp; Xử lý sự kiện</div></div>
             <div class="panel-body" style="display: flex; flex-direction: column; gap: 10px;">
               <div>
-                <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 6px;">Kết luận kiểm tra thực tế:</div>
+                <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 6px;">1. Kết luận kiểm tra thực tế:</div>
                 <div style="display: flex; gap: 14px;">
                   <label style="display: inline-flex; align-items: center; gap: 6px; cursor: pointer;">
                     <input type="radio" name="fb_type" value="correct" checked onchange="window.toggleFalseAlarmSection()">
@@ -882,15 +929,41 @@
                 </div>
               </div>
 
-              <div>
-                <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 4px;">Ghi chú kiểm tra:</div>
-                <textarea id="fb-notes" class="input-control" style="width: 100%; height: 62px; padding: 8px; resize: vertical;" placeholder="Nhập ghi chú (ví dụ: Bị vật cản che khuất cổ tay tạm thời)…"></textarea>
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                <div>
+                  <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 4px;">2. Trạng thái xử lý:</div>
+                  <select class="select-control" id="fb-new-state" style="width: 100%;" onchange="window.onFeedbackStateChange()">
+                    <option value="pending_verification">Chờ xác minh</option>
+                    <option value="in_progress">Đang xử lý</option>
+                    <option value="closed">Đã đóng (Xác nhận xử lý xong)</option>
+                  </select>
+                </div>
+                <div>
+                  <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 4px;">3. Lý do đóng (bắt buộc khi đóng):</div>
+                  <select class="select-control" id="fb-close-reason" style="width: 100%;">
+                    <option value="">-- Chọn lý do đóng --</option>
+                    <option value="manual_verified_fixed">Đã khắc phục trang bị</option>
+                    <option value="manual_reminded">Đã nhắc nhở &amp; xử lý tại chỗ</option>
+                    <option value="manual_false_alarm">Báo động sai (Đã kiểm tra)</option>
+                  </select>
+                </div>
               </div>
 
-              <button class="btn btn-primary" onclick="window.submitFeedback()">Lưu đánh giá sự kiện</button>
+              <div style="display: grid; grid-template-columns: 160px 1fr; gap: 8px;">
+                <div>
+                  <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 4px;">Người xác nhận:</div>
+                  <input type="text" id="fb-closed-by" class="input-control" style="width: 100%;" value="Giám sát viên" placeholder="Tên người xử lý">
+                </div>
+                <div>
+                  <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 4px;">Ghi chú kiểm tra / Biện pháp xử lý (bắt buộc khi đóng):</div>
+                  <input type="text" id="fb-notes" class="input-control" style="width: 100%;" placeholder="Nhập ghi chú xác minh (ví dụ: Đã cấp mũ bảo hộ tại xưởng)…">
+                </div>
+              </div>
+
+              <button class="btn btn-primary" onclick="window.submitFeedback()">Lưu đánh giá &amp; Cập nhật trạng thái</button>
 
               <div style="margin-top: 6px; padding-top: 8px; border-top: 1px solid var(--border-subtle);">
-                <div style="font-size: 11.5px; color: var(--text-muted); font-weight: 600; margin-bottom: 6px;">Lịch sử đánh giá:</div>
+                <div style="font-size: 11.5px; color: var(--text-muted); font-weight: 600; margin-bottom: 6px;">Lịch sử xử lý &amp; đánh giá:</div>
                 <div id="fb-history-list" style="max-height: 120px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px;"></div>
               </div>
             </div>

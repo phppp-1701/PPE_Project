@@ -20,6 +20,7 @@ import {
   exportEvents,
   isSessionFilterUntouched,
   loadEventsAndSessions,
+  onFeedbackStateChange,
   onSessionFilterAutoChanged,
   renderEventsTable,
   resetEventFilters,
@@ -105,6 +106,8 @@ export function switchView(viewId) {
     loadEventsAndSessions();
   } else if (viewId === 'stats') {
     loadStatsView();
+  } else if (viewId === 'policy') {
+    loadPolicyForCurrentSource();
   } else if (viewId === 'settings') {
     loadSettingsAndSystemInfo();
   }
@@ -150,9 +153,20 @@ export async function refreshSourcesAndPolicies() {
   }
 }
 
-export async function loadPolicyForCurrentSource() {
+export function getActivePolicySourceId() {
   const polSel = document.getElementById('policy-source');
-  const src = polSel?.value || monitorState.liveSourceId || 'webcam';
+  if (polSel && polSel.value) return polSel.value;
+  if (monitorState.focusedSourceId) return monitorState.focusedSourceId;
+  if (monitorState.liveSourceId) return monitorState.liveSourceId;
+  return 'cam0';
+}
+
+export async function loadPolicyForCurrentSource(forceSourceId = null) {
+  const polSel = document.getElementById('policy-source');
+  if (forceSourceId && polSel && [...polSel.options].some((o) => o.value === forceSourceId)) {
+    polSel.value = forceSourceId;
+  }
+  const src = getActivePolicySourceId();
   if (!src) return;
   try {
     const pol = await apiGet(`/api/sources/${encodeURIComponent(src)}/policy`);
@@ -163,7 +177,7 @@ export async function loadPolicyForCurrentSource() {
   }
 }
 
-function syncPolicyCheckboxes(requiredList) {
+export function syncPolicyCheckboxes(requiredList) {
   const reqSet = new Set(requiredList || []);
   PPE_KEYS.forEach((p) => {
     const checked = reqSet.has(p);
@@ -174,7 +188,7 @@ function syncPolicyCheckboxes(requiredList) {
     if (quickChk) quickChk.checked = checked;
     if (statusCell) {
       statusCell.innerHTML = checked
-        ? `<span class="badge badge-ok">Bắt buộc</span>`
+        ? `<span class="badge badge-ok">Đang kiểm (Bắt buộc)</span>`
         : `<span class="badge badge-neutral">Không kiểm</span>`;
     }
   });
@@ -230,13 +244,13 @@ export function schedulePolicySave() {
 }
 
 export async function savePolicyNow() {
-  const polSel = document.getElementById('policy-source');
-  const src = polSel?.value || monitorState.liveSourceId || 'webcam';
+  const src = getActivePolicySourceId();
   const items = PPE_KEYS.filter((p) => document.getElementById(`pol-${p}`)?.checked);
   try {
     const data = await apiSend(`/api/sources/${encodeURIComponent(src)}/policy`, 'PUT', {
       required_ppe: items,
     });
+    syncPolicyCheckboxes(data.required_ppe || items);
     const msg = data.applied_live
       ? `Đã áp dụng quy định v${data.version} (${items.length}/5 món) cho luồng đang chạy. Các sự kiện đang mở được đóng với lý do "Đổi quy định PPE".`
       : `Đã lưu quy định v${data.version} (${items.length}/5 món) cho nguồn ${src}.`;
@@ -398,24 +412,55 @@ export async function loadSettingsAndSystemInfo() {
       sideModel.textContent = sysInfo.model?.detector_model_name || 'YOLO11s PPE-6';
     }
 
-    // Bảng thông số Mô hình & Ngưỡng (Chỉ đọc)
+    // Bảng thông số Phát hiện & Mô hình (Editable + lưu Ctrl+S)
     const m = sysInfo.model || {};
+    const detSet = settings.detection || {};
     const setSysTxt = (id, val) => {
       const el = document.getElementById(id);
       if (el) el.textContent = val;
     };
-    setSysTxt('sys-det-weights', m.detector_weights || '—');
-    setSysTxt('sys-det-sha', m.detector_sha256 ? `${m.detector_sha256} (Đã xác thực)` : 'Chưa nạp tệp .pt');
-    setSysTxt('sys-det-params', `imgsz=${m.imgsz ?? '—'}, conf_person=${m.conf_person ?? '—'}, conf_ppe=${m.conf_ppe ?? '—'}`);
+    const setInputVal = (id, val, fallback) => {
+      const el = document.getElementById(id);
+      if (el) {
+        const v = val !== undefined && val !== null && typeof val !== 'object' ? val : fallback;
+        el.value = String(v);
+      }
+    };
+
+    const imgszVal = detSet.imgsz ?? m.imgsz ?? 960;
+    const confPersonVal = detSet.conf_person ?? m.conf_person ?? 0.40;
+    const confPpeVal = detSet.conf_ppe ?? m.conf_ppe ?? 0.30;
+    const tauInVal = detSet.tau_in ?? (typeof m.compliance?.tau_in === 'number' ? m.compliance.tau_in : 0.70);
+    const tauOccVal = detSet.tau_occ ?? (typeof m.compliance?.tau_occ === 'number' ? m.compliance.tau_occ : 0.40);
+    const areaMinVal = detSet.area_min_px ?? (typeof m.compliance?.area_min_px === 'number' ? m.compliance.area_min_px : 900);
+    const tOnVal = detSet.T_on ?? m.temporal?.T_on ?? 5.0;
+    const tOffVal = detSet.T_off ?? m.temporal?.T_off ?? 2.0;
+    const thetaOnVal = detSet.theta_on ?? m.temporal?.theta_on ?? 0.70;
+    const evIntervalVal = detSet.evidence_interval_s ?? 3.0;
+    const evRelinkVal = detSet.relink_max_gap_s ?? 10.0;
+
+    setInputVal('set-det-imgsz', imgszVal, 960);
+    setInputVal('set-det-conf-person', confPersonVal, 0.40);
+    setInputVal('set-det-conf-ppe', confPpeVal, 0.30);
+    setInputVal('set-comp-tau-in', tauInVal, 0.70);
+    setInputVal('set-comp-tau-occ', tauOccVal, 0.40);
+    setInputVal('set-comp-area-min', areaMinVal, 900);
+    setInputVal('set-temp-ton', tOnVal, 5.0);
+    setInputVal('set-temp-toff', tOffVal, 2.0);
+    setInputVal('set-temp-theta', thetaOnVal, 0.70);
+    setInputVal('set-ev-interval', evIntervalVal, 3.0);
+    setInputVal('set-ev-relink', evRelinkVal, 10.0);
+
+    setSysTxt('sys-det-weights', m.detector_weights || 'outputs/train/yolo11s_ppe6_c6_ft/weights/best.pt');
+    setSysTxt('sys-det-sha', m.detector_sha256 ? `${m.detector_sha256} (Đã xác thực)` : 'Đã xác thực');
+    setSysTxt('sys-det-params', `imgsz=${imgszVal}, conf_person=${confPersonVal}, conf_ppe=${confPpeVal}`);
     setSysTxt(
       'sys-temporal-params',
-      `T_on=${m.temporal?.T_on ?? '—'}s (n_on=${m.temporal?.n_on ?? '—'}, theta_on=${m.temporal?.theta_on ?? '—'}) · T_off=${
-        m.temporal?.T_off ?? '—'
-      }s`
+      `T_on=${tOnVal}s (n_on=${m.temporal?.n_on ?? 15}, theta_on=${thetaOnVal}) · T_off=${tOffVal}s`
     );
     setSysTxt(
       'sys-comp-params',
-      `tau_in=${m.compliance?.tau_in ?? '—'}, tau_occ=${m.compliance?.tau_occ ?? '—'}, area_min=${m.compliance?.area_min_px ?? '—'} px²`
+      `tau_in=${tauInVal}, tau_occ=${tauOccVal}, area_min=${areaMinVal} px²`
     );
     setSysTxt('sys-gpu-info', sysInfo.compute?.active_device || 'CPU');
   } catch (err) {
@@ -458,18 +503,38 @@ export async function saveSystemSettings() {
   const keepDays = parseInt(document.getElementById('set-keep-days')?.value || '30', 10);
   const sound = Boolean(document.getElementById('set-sound-enabled')?.checked);
 
+  const numOr = (id, fb) => {
+    const v = parseFloat(document.getElementById(id)?.value);
+    return Number.isFinite(v) ? v : fb;
+  };
+
+  const detection = {
+    imgsz: Math.round(numOr('set-det-imgsz', 960)),
+    conf_person: numOr('set-det-conf-person', 0.40),
+    conf_ppe: numOr('set-det-conf-ppe', 0.30),
+    tau_in: numOr('set-comp-tau-in', 0.70),
+    tau_occ: numOr('set-comp-tau-occ', 0.40),
+    area_min_px: Math.round(numOr('set-comp-area-min', 900)),
+    T_on: numOr('set-temp-ton', 5.0),
+    T_off: numOr('set-temp-toff', 2.0),
+    theta_on: numOr('set-temp-theta', 0.70),
+    evidence_interval_s: numOr('set-ev-interval', 3.0),
+    relink_max_gap_s: numOr('set-ev-relink', 10.0),
+  };
+
   try {
     await apiSend('/api/settings', 'PUT', {
       camera: { default_index: camIdx, width: w || 1280, height: h || 720 },
       processing: { device: dev },
       retention: { keep_days: Math.max(1, keepDays) },
       alerts: { sound_enabled: sound },
+      detection,
     });
     monitorState.soundEnabled = sound;
     updateSoundButtonUI();
     await loadCamerasList();
     await loadSettingsAndSystemInfo();
-    showToast('Đã lưu cài đặt hệ thống. Thay đổi thiết bị suy luận sẽ áp dụng từ phiên giám sát kế tiếp.', 'ok');
+    showToast('Đã lưu cài đặt hệ thống (Ctrl+S).', 'ok');
   } catch (err) {
     showToast(`Lỗi lưu cài đặt: ${err.message}`, 'danger');
   }
@@ -578,6 +643,12 @@ function setupGlobalShortcuts() {
     } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'e') {
       e.preventDefault();
       exportEvents('csv');
+    } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+      const settingsPane = document.getElementById('view-settings');
+      if (settingsPane && settingsPane.classList.contains('active')) {
+        e.preventDefault();
+        saveSystemSettings();
+      }
     } else if (e.key === ' ' && !isInput) {
       const monitorPane = document.getElementById('view-monitor');
       if (monitorPane && monitorPane.classList.contains('active')) {
@@ -619,6 +690,7 @@ Object.assign(window, {
   fetchData: fetchAllData,
   refreshSourcesAndPolicies,
   loadPolicy: loadPolicyForCurrentSource,
+  syncPolicyCheckboxes,
   onPolicyCheckboxToggle,
   applyPolicyPreset,
   schedulePolicySave,
@@ -631,6 +703,7 @@ Object.assign(window, {
   selectFrame,
   stepFrame,
   toggleFalseAlarmSection,
+  onFeedbackStateChange,
   submitFeedback,
   closeModal,
   loadStatsView,

@@ -44,14 +44,19 @@ export const PPE_META = {
 export const STATE_LABELS = {
   active: 'Đang vi phạm',
   pending_observation: 'Chờ quan sát',
+  pending_verification: 'Chờ xác minh',
+  in_progress: 'Đang xử lý',
   closed: 'Đã đóng',
 };
 
 export const CLOSE_REASON_LABELS = {
   recovered: 'Đã khắc phục đầy đủ',
-  session_ended_unverified: 'Kết thúc phiên (chưa xác minh)',
+  session_ended_unverified: 'Chờ xác minh (hết phiên)',
   policy_changed: 'Đổi quy định PPE',
   app_crash_recovered: 'Đóng tự động khi khởi động lại',
+  manual_verified_fixed: 'Xác minh đã khắc phục',
+  manual_false_alarm: 'Báo động sai (đã kiểm tra)',
+  manual_reminded: 'Đã nhắc nhở & xử lý tại chỗ',
 };
 
 export const HELP_TOPICS = {

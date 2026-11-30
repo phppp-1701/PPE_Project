@@ -20,7 +20,7 @@ import yaml
 
 from . import APP_SLUG
 
-ALLOWED_USER_SECTIONS = {"camera", "processing", "paths", "retention", "alerts", "presets"}
+ALLOWED_USER_SECTIONS = {"camera", "processing", "paths", "retention", "alerts", "presets", "detection"}
 
 
 def is_frozen() -> bool:

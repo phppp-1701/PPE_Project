@@ -485,6 +485,9 @@ export function focusCamTile(sourceId) {
     monitorState.liveSourceId = focused.source_id;
     monitorState.liveSessionId = focused.session_id;
   }
+  if (window.loadPolicy) {
+    window.loadPolicy(sourceId);
+  }
   renderAllTiles(statuses);
   renderPersonsInspector(focused || null);
 }
@@ -494,6 +497,9 @@ export function toggleQuickPolicyDrawer(ev) {
   const drawer = document.getElementById('quick-policy-drawer');
   if (drawer) {
     drawer.classList.toggle('open');
+    if (drawer.classList.contains('open') && window.loadPolicy) {
+      window.loadPolicy(monitorState.focusedSourceId || null);
+    }
   }
 }
 
@@ -592,11 +598,23 @@ export async function pollLive() {
     pauseBtn.textContent = fileStatus && fileStatus.paused ? 'Tiếp tục' : 'Tạm dừng';
   }
 
-  // quy định nhanh: đếm theo nguồn đang focus
-  const quickPolLabel = document.getElementById('quick-policy-summary');
-  if (quickPolLabel) {
-    const reqCount = Array.isArray(focused?.required_ppe) ? focused.required_ppe.length : 5;
-    quickPolLabel.textContent = `Quy định PPE: ${reqCount}/5`;
+  // quy định nhanh: đồng bộ theo nguồn đang focus hoặc nguồn đang chọn ở Quy định PPE
+  if (focused && Array.isArray(focused.required_ppe)) {
+    const polSel = document.getElementById('policy-source');
+    if (polSel && [...polSel.options].some((o) => o.value === focused.source_id)) {
+      polSel.value = focused.source_id;
+    }
+    if (window.syncPolicyCheckboxes) {
+      window.syncPolicyCheckboxes(focused.required_ppe);
+    }
+  } else {
+    const quickPolLabel = document.getElementById('quick-policy-summary');
+    if (quickPolLabel) {
+      const checkedCount = ['helmet', 'vest', 'gloves', 'goggles', 'boots'].filter(
+        (k) => document.getElementById(`pol-${k}`)?.checked
+      ).length;
+      quickPolLabel.textContent = `Quy định PPE: ${checkedCount}/5`;
+    }
   }
 
   // lỗi nguồn: banner lỗi cho tile đang focus
@@ -901,8 +919,8 @@ export function renderLiveAlertFeed(allEvents) {
           : `${API_BASE}${ev.thumbnail_url}`
         : '';
       const thumbHtml = thumbUrl
-        ? `<img class="alert-thumb" src="${thumbUrl}" alt="Minh chứng" onclick="window.viewEvent('${ev.event_id}')">`
-        : `<div class="alert-thumb" style="display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--text-dim);">Không ảnh</div>`;
+        ? `<div class="ev-thumb-box" onclick="window.viewEvent('${ev.event_id}')"><img class="alert-thumb" src="${thumbUrl}" alt="Minh chứng" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"><div class="ev-thumb-deleted" style="display:none;">Đã xóa</div></div>`
+        : `<div class="ev-thumb-deleted" onclick="window.viewEvent('${ev.event_id}')">Đã xóa</div>`;
 
       const missNames = ev.missing_items.length
         ? ev.missing_items.map((k) => PPE_META[k]?.name || k).join(', ')
@@ -911,6 +929,10 @@ export function renderLiveAlertFeed(allEvents) {
       const stBadge =
         ev.event_state === 'active'
           ? `<span class="badge badge-danger">Đang mở</span>`
+          : ev.event_state === 'pending_verification' || (ev.event_state === 'closed' && ev.close_reason === 'session_ended_unverified')
+          ? `<span class="badge badge-warn">Chờ xác minh</span>`
+          : ev.event_state === 'in_progress'
+          ? `<span class="badge badge-info">Đang xử lý</span>`
           : ev.event_state === 'pending_observation'
           ? `<span class="badge badge-warn">Tạm khuất</span>`
           : `<span class="badge badge-ok">Đã đóng</span>`;

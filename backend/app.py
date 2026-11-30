@@ -172,6 +172,9 @@ class FeedbackSchema(BaseModel):
     feedback_type: str = "correct"  # 'correct', 'false_alarm', 'missed', 'custom'
     false_alarm_items: Optional[List[str]] = []
     notes: Optional[str] = ""
+    new_state: Optional[str] = None      # 'pending_verification', 'in_progress', 'closed'
+    close_reason: Optional[str] = None   # 'manual_verified_fixed', 'manual_false_alarm', 'manual_reminded'
+    closed_by: Optional[str] = "Giám sát viên"
 
 
 class LiveStartSchema(BaseModel):
@@ -599,21 +602,50 @@ def get_event_detail(event_id: str):
 
 @app.post("/api/events/{event_id}/feedback")
 def submit_feedback(event_id: str, fb: FeedbackSchema):
-    """POST /events/{event_id}/feedback: Tiếp nhận góp ý / đánh giá chỉnh sửa từ giám sát viên."""
+    """POST /events/{event_id}/feedback: Tiếp nhận góp ý / đánh giá chỉnh sửa và cập nhật trạng thái xử lý từ giám sát viên."""
     conn = get_db()
     cur = conn.cursor()
-    cur.execute("SELECT event_id FROM violation_events WHERE event_id = ?", (event_id,))
-    if not cur.fetchone():
+    cur.execute("SELECT * FROM violation_events WHERE event_id = ?", (event_id,))
+    row = cur.fetchone()
+    if not row:
         conn.close()
         raise HTTPException(status_code=404, detail="Event not found")
+
+    if fb.new_state == "closed":
+        if not fb.close_reason or not str(fb.close_reason).strip():
+            conn.close()
+            raise HTTPException(status_code=400, detail="Vui lòng chọn lý do đóng sự kiện")
+        if not fb.notes or not str(fb.notes).strip():
+            conn.close()
+            raise HTTPException(status_code=400, detail="Bắt buộc nhập ghi chú xác minh khi đóng sự kiện")
+
     now = datetime.now().isoformat()
+    notes_full = fb.notes or ""
+    if fb.new_state == "closed":
+        actor = (fb.closed_by or "Giám sát viên").strip()
+        notes_full = f"[{actor} đóng: {fb.close_reason}] {notes_full}"
+
     cur.execute("""
     INSERT INTO event_feedback (event_id, feedback_type, false_alarm_items, notes, system_time)
     VALUES (?, ?, ?, ?, ?)
-    """, (event_id, fb.feedback_type, json.dumps(fb.false_alarm_items or []), fb.notes or "", now))
+    """, (event_id, fb.feedback_type, json.dumps(fb.false_alarm_items or []), notes_full, now))
+
+    if fb.new_state:
+        t_val = float(row["end_time"] or row["last_seen_time"] or row["confirmed_at"] or 0.0)
+        reason_val = fb.close_reason if fb.new_state == "closed" else row["close_reason"]
+        cur.execute("""
+        UPDATE violation_events
+        SET event_state = ?, close_reason = ?, end_time = COALESCE(end_time, ?)
+        WHERE event_id = ?
+        """, (fb.new_state, reason_val, t_val, event_id))
+        cur.execute("""
+        INSERT INTO event_history (event_id, t, change_type, missing_items, system_time)
+        VALUES (?, ?, ?, ?, ?)
+        """, (event_id, t_val, fb.new_state, row["missing_items"], now))
+
     conn.commit()
     conn.close()
-    return {"status": "ok", "message": "Đã lưu góp ý thành công", "system_time": now}
+    return {"status": "ok", "message": "Đã lưu đánh giá và cập nhật trạng thái sự kiện", "system_time": now}
 
 
 @app.get("/api/evidence/{session_id}/{filename}")
@@ -776,11 +808,20 @@ def _live_event(kind, ev):
     if kind == "created":
         create_event(EventCreateSchema(**ev))
     else:
+        ev_state = ev.get("event_state")
+        close_reason = ev.get("close_reason")
+        end_time = ev.get("end_time")
+        change_type = kind
+        # P0-3: Khi kết thúc phiên mà sự kiện chưa được xác minh khắc phục (session_ended_unverified),
+        # giữ trạng thái 'pending_verification' (Chờ xác minh) thay vì tự động đóng.
+        if kind == "closed" and close_reason == "session_ended_unverified":
+            ev_state = "pending_verification"
+            change_type = "pending_verification"
         update_event(eid, EventPatchSchema(
             last_seen_time=ev.get("last_seen_time"), missing_items=ev.get("missing_items"),
-            event_state=ev.get("event_state"), end_time=ev.get("end_time"), close_reason=ev.get("close_reason"),
+            event_state=ev_state, end_time=end_time, close_reason=close_reason,
             last_change_time=ev.get("last_change_time"), evidence_refs=refs[_sent_refs.get(eid, 0):] or None,
-            change_type=kind))
+            change_type=change_type))
     _sent_refs[eid] = len(refs)
     if kind == "closed":
         _sent_refs.pop(eid, None)
@@ -1150,8 +1191,41 @@ def evidence_path():
 
 @app.get("/api/settings")
 def get_settings():
-    """Đọc cấu hình hiệu lực của ứng dụng desktop (kèm danh sách mẫu quy định PPE `presets`)."""
+    """Đọc cấu hình hiệu lực của ứng dụng desktop (kèm danh sách mẫu quy định PPE `presets` và thông số `detection`)."""
     cfg = load_desktop_config()
+    pipe_path = resolve_resource("configs/pipeline.yaml")
+    pipe_cfg = yaml.safe_load(pipe_path.read_text(encoding="utf-8")) if pipe_path.exists() else {}
+    det_cfg = pipe_cfg.get("detector") or {}
+    conf_map = det_cfg.get("conf") or {}
+    comp_cfg = pipe_cfg.get("compliance") or {}
+    temp_cfg = pipe_cfg.get("temporal") or {}
+    ev_cfg = pipe_cfg.get("events") or {}
+
+    def _scalar_val(v, default_val):
+        if isinstance(v, dict):
+            vals = [float(x) for x in v.values() if isinstance(x, (int, float))]
+            return round(vals[0], 2) if vals else default_val
+        if isinstance(v, (int, float)):
+            return v
+        return default_val
+
+    default_detection = {
+        "imgsz": int(det_cfg.get("imgsz") or 960),
+        "conf_person": float(conf_map.get("person", 0.40)),
+        "conf_ppe": float(conf_map.get("helmet", 0.30)),
+        "tau_in": float(_scalar_val(comp_cfg.get("tau_in"), 0.70)),
+        "tau_occ": float(_scalar_val(comp_cfg.get("tau_occ"), 0.40)),
+        "area_min_px": int(_scalar_val(comp_cfg.get("area_min_px"), 900)),
+        "T_on": float(temp_cfg.get("T_on", 5.0)),
+        "T_off": float(temp_cfg.get("T_off", 2.0)),
+        "n_on": int(temp_cfg.get("n_on", 15)),
+        "theta_on": float(temp_cfg.get("theta_on", 0.70)),
+        "evidence_interval_s": float(ev_cfg.get("evidence_interval_s", 3.0)),
+        "relink_max_gap_s": float((ev_cfg.get("relink") or {}).get("max_gap_s", 10.0)),
+    }
+    user_det = cfg.get("detection") or {}
+    merged_det = {**default_detection, **{k: v for k, v in user_det.items() if v is not None}}
+
     return {
         "camera": cfg.get("camera") or {},
         "processing": cfg.get("processing") or {},
@@ -1159,6 +1233,7 @@ def get_settings():
         "retention": cfg.get("retention") or {},
         "alerts": cfg.get("alerts") or {},
         "presets": cfg.get("presets") or [],
+        "detection": merged_det,
     }
 
 
@@ -1176,6 +1251,7 @@ def update_settings(patch: dict[str, Any] = Body(...)):
             "retention": merged.get("retention") or {},
             "alerts": merged.get("alerts") or {},
             "presets": merged.get("presets") or [],
+            "detection": merged.get("detection") or {},
         },
     }
 
@@ -1294,17 +1370,18 @@ def get_system_info():
             "detector_model_name": det_file.parent.parent.name if len(det_file.parents) >= 2 else det_file.name,
             "detector_exists": det_exists,
             "detector_sha256": _short_sha256(det_file) if det_exists else None,
-            "imgsz": det_cfg.get("imgsz"),
-            "conf_person": det_cfg.get("conf_person"),
-            "conf_ppe": det_cfg.get("conf_ppe"),
+            "imgsz": det_cfg.get("imgsz") or 960,
+            "conf_person": (det_cfg.get("conf") or {}).get("person", det_cfg.get("conf_person", 0.40)),
+            "conf_ppe": (det_cfg.get("conf") or {}).get("helmet", det_cfg.get("conf_ppe", 0.30)),
+            "conf_by_class": det_cfg.get("conf") or {},
             "pose_enabled": bool(pose_cfg.get("enabled")),
             "pose_weights": pose_cfg.get("weights"),
             "part_cls_enabled": bool(part_cfg.get("enabled")),
             "temporal": pipe_cfg.get("temporal") or {},
             "compliance": {
-                "tau_in": (pipe_cfg.get("compliance") or {}).get("tau_in"),
-                "tau_occ": (pipe_cfg.get("compliance") or {}).get("tau_occ"),
-                "area_min_px": (pipe_cfg.get("compliance") or {}).get("area_min_px"),
+                "tau_in": 0.70 if isinstance((pipe_cfg.get("compliance") or {}).get("tau_in"), dict) else ((pipe_cfg.get("compliance") or {}).get("tau_in") or 0.70),
+                "tau_occ": 0.40 if isinstance((pipe_cfg.get("compliance") or {}).get("tau_occ"), dict) else ((pipe_cfg.get("compliance") or {}).get("tau_occ") or 0.40),
+                "area_min_px": 900 if isinstance((pipe_cfg.get("compliance") or {}).get("area_min_px"), dict) else ((pipe_cfg.get("compliance") or {}).get("area_min_px") or 900),
             },
         },
     }
