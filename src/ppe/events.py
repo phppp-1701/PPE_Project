@@ -12,6 +12,52 @@ from pathlib import Path
 ACTIVE, PENDING, CLOSED = "active", "pending_observation", "closed"
 
 
+_RV_MODULE = None
+
+
+def _draw_annotated_evidence(frame, box, ev, out=None, cfg=None):
+    import cv2
+    img = frame.copy()
+    drawn = False
+    if out is not None and cfg is not None:
+        global _RV_MODULE
+        try:
+            if _RV_MODULE is None:
+                p = Path(__file__).resolve().parents[2] / "scripts" / "05_run_video.py"
+                if p.exists():
+                    import importlib.util
+                    spec = importlib.util.spec_from_file_location("run_video_draw", p)
+                    m = importlib.util.module_from_spec(spec)
+                    spec.loader.exec_module(m)
+                    _RV_MODULE = m
+            if _RV_MODULE is not None:
+                filtered_out = out
+                if "assoc" in out and out.get("ppe") and hasattr(_RV_MODULE, "box_status"):
+                    st = _RV_MODULE.box_status(out, cfg)
+                    filtered_out = dict(out, ppe=[d for d in out["ppe"] if st[id(d)][0] != "bac_bo"])
+                img = _RV_MODULE.draw(img, filtered_out, cfg, False)
+                drawn = True
+        except Exception:
+            pass
+
+    x1, y1, x2, y2 = [int(v) for v in box]
+    h, w = img.shape[:2]
+    tag_map = {"helmet": "Mu", "vest": "Ao", "gloves": "Gang", "goggles": "Kinh", "boots": "Ung"}
+    missing_vi = [tag_map.get(m, m).upper() for m in ev.get("missing_items", [])]
+    label = f"VI PHAM ID {ev['track_id']}: THIEU {', '.join(missing_vi) if missing_vi else 'PPE'}"
+    s = max(0.5, h / 1080 * 0.75)
+    (tw, th), base = cv2.getTextSize(label, cv2.FONT_HERSHEY_SIMPLEX, s, 2)
+    bx1 = max(0, x1)
+    by1 = max(0, y1 - th - 12)
+    cv2.rectangle(img, (bx1, by1), (min(w - 1, bx1 + tw + 12), by1 + th + 10), (0, 0, 200), -1)
+    cv2.putText(img, label, (bx1 + 6, by1 + th + 4), cv2.FONT_HERSHEY_SIMPLEX, s, (255, 255, 255), 2, cv2.LINE_AA)
+
+    if not drawn:
+        cv2.rectangle(img, (x1, y1), (x2, y2), (0, 0, 255), 4)
+
+    return img
+
+
 class EventManager:
     def __init__(self, source_id, session_id, required_ppe, evidence_dir=None, policy_version=1, on_change=None,
                  evidence_interval_s=0.0, evidence_max=0, relink=None):
@@ -40,7 +86,7 @@ class EventManager:
         if self.on_change:
             self.on_change(kind, copy.deepcopy(ev))
 
-    def _evidence(self, ev, frame, box, t):
+    def _evidence(self, ev, frame, box, t, out=None, cfg=None):
         """Lưu tệp trước, rồi mới ghi đường dẫn vào sự kiện (spec mục 6).
 
         Chu kỳ theo cấu hình (mục events trong configs/pipeline.yaml): ảnh đầu tiên chụp
@@ -55,11 +101,7 @@ class EventManager:
             return
         import cv2
 
-        img = frame.copy()
-        x1, y1, x2, y2 = [int(v) for v in box]
-        cv2.rectangle(img, (x1, y1), (x2, y2), (0, 0, 255), 4)
-        cv2.putText(img, f"ID {ev['track_id']} thieu: {','.join(ev['missing_items'])}", (x1, max(20, y1 - 8)),
-                    cv2.FONT_HERSHEY_SIMPLEX, 0.7, (0, 0, 255), 2)
+        img = _draw_annotated_evidence(frame, box, ev, out=out, cfg=cfg)
         self.evidence_dir.mkdir(parents=True, exist_ok=True)
         day_dir = self.evidence_dir / time.strftime("%Y-%m-%d")
         target_dir = day_dir / self.session_id
@@ -69,7 +111,7 @@ class EventManager:
             ev["evidence_refs"].append({"t": t, "path": str(path)})
             ev["_last_evidence_t"] = t
 
-    def update(self, t, track_id, checks, frame=None, box=None):
+    def update(self, t, track_id, checks, frame=None, box=None, out=None, cfg=None):
         """checks: {ppe: temporal.Check} của người này ở thời điểm t (chỉ gọi khi người có mặt ở khung)."""
         confirmed = [p for p in self.required if checks[p].missing_confirmed]
         self._gone.pop(track_id, None)
@@ -87,7 +129,7 @@ class EventManager:
                 self.open[track_id] = ev
                 if box is not None:
                     ev["last_box"] = [float(v) for v in box]
-                self._evidence(ev, frame, box, t)
+                self._evidence(ev, frame, box, t, out=out, cfg=cfg)
                 self._emit("created", ev)
             return ev
 
@@ -108,7 +150,7 @@ class EventManager:
             ev["missing_items"] = sorted((set(ev["missing_items"]) | set(added)) - set(removed))
             changed.append("missing_items")
             if added:
-                self._evidence(ev, frame, box, t)
+                self._evidence(ev, frame, box, t, out=out, cfg=cfg)
         if all(checks[p].recovered for p in self.required):
             self._close(ev, t, "recovered")
             return ev

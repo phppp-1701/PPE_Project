@@ -94,7 +94,7 @@ class Pipeline:
                     st = out["states"][tr.track_id]
                     checks = {p: self.temporal.update(t, tr.track_id, p, st[p]["state"]) for p in self.required}
                     checks_all[tr.track_id] = checks
-                    self.events.update(t, tr.track_id, checks, frame, tr.xyxy)
+                    self.events.update(t, tr.track_id, checks, frame, tr.xyxy, out=out, cfg=self.cfg)
                 self.events.absent(t, {tr.track_id for tr in out["tracks"]})
                 return checks_all
             out["checks"] = timed("temporal_events", temporal_and_events)
