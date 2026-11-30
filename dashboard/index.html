@@ -6,7 +6,8 @@
   <title>PPE Monitor — Hệ thống Giám sát Trang bị Bảo hộ Lao động</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
@@ -158,8 +159,7 @@
 
               <div class="quick-policy-drawer" id="mon-camera-picker">
                 <div style="display: flex; justify-content: space-between; align-items: center;">
-                  <strong style="font-size: 12.5px; color: #fff; text-transform: uppercase;">Chọn camera theo dõi</strong>
-                  <button class="btn-icon-help" onclick="window.openHelpModal('policy')" title="Giải thích danh sách camera">!</button>
+                  <strong style="font-size: 12px; color: var(--text-primary); font-weight: 600;">Chọn camera theo dõi</strong>
                 </div>
                 <div id="mon-camera-list">
                   <div class="dock-empty">Đang dò danh sách camera…</div>
@@ -230,8 +230,7 @@
 
               <div class="quick-policy-drawer" id="quick-policy-drawer">
                 <div style="display: flex; justify-content: space-between; align-items: center;">
-                  <strong style="font-size: 12.5px; color: #fff; text-transform: uppercase;">Thiết lập nhanh PPE bắt buộc</strong>
-                  <button class="btn-icon-help" onclick="window.openHelpModal('policy')" title="Giải thích quy định PPE">!</button>
+                  <strong style="font-size: 12px; color: var(--text-primary); font-weight: 600;">Thiết lập nhanh PPE bắt buộc</strong>
                 </div>
                 <div class="preset-pills" id="quick-preset-buttons"></div>
                 <div>
@@ -314,7 +313,6 @@
                 <span class="legend-item"><span class="legend-code mono">G</span> Găng</span>
                 <span class="legend-item"><span class="legend-code mono">K</span> Kính</span>
                 <span class="legend-item"><span class="legend-code mono">U</span> Ủng</span>
-                <button class="btn-icon-help" onclick="window.openHelpModal('legend')" title="Xem giải thích chi tiết quy ước hiển thị">!</button>
               </div>
             </div>
           </div>
@@ -328,7 +326,6 @@
                   <span>Đối tượng trong khung hình</span>
                   <span class="badge badge-info mono" id="inspector-persons-count">00</span>
                 </div>
-                <button class="btn-icon-help" onclick="window.openHelpModal('inspector')" title="Giải thích bảng Đối tượng trong khung hình">!</button>
               </div>
               <div class="dock-body" id="inspector-persons-list">
                 <div class="dock-empty">Nguồn phát đang dừng. Bấm "Bắt đầu" để theo dõi trạng thái PPE của từng người trong khung hình.</div>
@@ -398,7 +395,6 @@
                 <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"></path></svg>
                 <span>Xuất CSV + Ảnh (ZIP)</span>
               </button>
-              <button class="btn-icon-help" onclick="window.openHelpModal('export')" title="Giải thích chức năng xuất dữ liệu">!</button>
             </div>
           </div>
 
@@ -443,7 +439,6 @@
               <div class="panel-title">
                 <span>Cấu hình quy định PPE bắt buộc theo nguồn phát</span>
               </div>
-              <button class="btn-icon-help" onclick="window.openHelpModal('policy')">!</button>
             </div>
             <div class="panel-body" style="display: flex; flex-direction: column; gap: 14px;">
               <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
@@ -595,7 +590,6 @@
             <div class="panel">
               <div class="panel-header">
                 <div class="panel-title">Cấu hình vận hành ứng dụng</div>
-                <button class="btn-icon-help" onclick="window.openHelpModal('device')">!</button>
               </div>
               <div class="panel-body">
                 <div class="form-row">

@@ -1,0 +1,71 @@
+/* ==========================================================================
+   PPE MONITOR — INDUSTRIAL VMS DESIGN TOKENS (IBM CARBON g100 THEME)
+   Tokens: Colors, Typography, Spacing, Surface Layers, Density, Radii.
+   Tuân thủ nghiêm ngặt chuẩn WCAG AA và không dùng giá trị bịa đặt.
+   ========================================================================== */
+
+:root {
+  /* --- 1. IBM CARBON g100 SURFACE LAYERS (Phân vùng theo sắc độ lớp) --- */
+  --cds-background: #161616;         /* Nền tổng app */
+  --cds-layer-01: #262626;           /* Sidebar, panel phụ, thanh công cụ */
+  --cds-layer-02: #393939;           /* Container camera tile, row hover, modal */
+  --cds-layer-03: #525252;           /* Input active, thẻ nổi, popover */
+  --cds-field-01: #161616;           /* Nền input / ô tìm kiếm / dropdown */
+
+  /* --- 2. TECHNICAL BORDERS (1px solid phân tách kỹ thuật, không dùng viền bo dày) --- */
+  --cds-border-subtle: #262626;      /* Phân tách dòng bảng, thanh công cụ */
+  --cds-border-main: #393939;        /* Viền panel, khung camera mặc định */
+  --cds-border-strong: #6f6f6f;      /* Đường viền focus, input active */
+  --cds-border-interactive: #0f62fe; /* Focus outline chuẩn Carbon */
+
+  /* --- 3. TYPOGRAPHY COLORS --- */
+  --cds-text-primary: #f4f4f4;       /* Văn bản chính, số liệu */
+  --cds-text-secondary: #c6c6c6;     /* Nhãn cột, mô tả phụ */
+  --cds-text-helper: #8d8d8d;        /* Timestamp phụ, caption, phím tắt */
+  --cds-text-disabled: #525252;      /* Phần tử vô hiệu hóa */
+
+  /* --- 4. SEMANTIC SEVERITY (Chỉ xuất hiện khi có sự kiện vi phạm thực tế) --- */
+  --vms-alarm-red: #da1e28;          /* Vi phạm an toàn đang mở (Carbon Red 60) */
+  --vms-alarm-red-hover: #b81922;
+  --vms-alarm-red-bg: rgba(218, 30, 40, 0.16);
+  --vms-alarm-red-border: rgba(218, 30, 40, 0.6);
+
+  --vms-alarm-amber: #f1c21b;        /* Cảnh báo / Đang kiểm tra (Yellow 30) */
+  --vms-alarm-amber-bg: rgba(241, 194, 27, 0.16);
+  --vms-alarm-amber-border: rgba(241, 194, 27, 0.5);
+
+  --vms-status-live: #24a148;        /* Camera đang trực tiếp (Green 50) */
+  --vms-status-live-bg: rgba(36, 161, 72, 0.16);
+  --vms-status-stopped: #6f6f6f;     /* Camera đã dừng (Gray 50) */
+
+  --vms-interactive-cyan: #0f62fe;   /* Nút thao tác chính (Carbon Blue 60) */
+  --vms-interactive-hover: #0353e9;  /* Carbon Blue 70 */
+  --vms-interactive-active: #002d9c;
+
+  /* --- 5. TYPOGRAPHY SCALE (Tối đa 4 cỡ chữ trong toàn bộ app) --- */
+  --vms-font-ui: "Be Vietnam Pro", "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --vms-font-mono: "IBM Plex Mono", "JetBrains Mono", Consolas, monospace;
+
+  --vms-type-display: 16px;          /* Tiêu đề trang, Counter số lượng lớn */
+  --vms-type-body: 13px;             /* Văn bản đọc chính, nội dung bảng */
+  --vms-type-label: 12px;            /* Nhãn bảng, trạng thái, nút nhỏ */
+  --vms-type-caption: 11px;          /* Timestamp, ID kỹ thuật, badge nhỏ */
+
+  /* --- 6. SPACING SCALE (Carbon 4px/8px compact layout) --- */
+  --vms-space-2: 2px;
+  --vms-space-4: 4px;
+  --vms-space-8: 8px;
+  --vms-space-12: 12px;
+  --vms-space-16: 16px;
+  --vms-space-24: 24px;
+  --vms-space-32: 32px;
+
+  /* --- 7. SIZING & DENSITY --- */
+  --vms-sidebar-rail: 48px;          /* Chiều rộng sidebar khi thu gọn */
+  --vms-sidebar-expanded: 208px;     /* Chiều rộng sidebar khi mở */
+  --vms-topbar-height: 40px;         /* Thanh trạng thái đỉnh */
+  --vms-statusbar-height: 26px;      /* Thanh trạng thái chân trang */
+  --vms-table-row-height: 32px;      /* Chiều cao 1 dòng bảng dữ liệu mật độ cao */
+  --vms-radius: 2px;                 /* Bán kính bo góc kỹ thuật tối thiểu */
+  --vms-radius-sm: 2px;
+}
