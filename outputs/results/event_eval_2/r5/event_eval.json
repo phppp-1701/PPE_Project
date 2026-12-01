@@ -1,6 +1,6 @@
 {
  "config": "outputs/results/round5/final/pipeline_r5.yaml",
- "label_note": "nhãn máy hai lượt (Claude), người dùng kiểm định 12/12 thẻ (11 Đúng, 1 Không chắc)",
+ "label_note": "nhãn máy hai lượt (Claude), Đình Huy kiểm định 18 thẻ (18 Đúng); tập event_eval_2",
  "baseline_note": "theo khung = cùng trạng thái của hệ thống, mỗi khung-người có Thiếu là một cảnh báo (không phải A của 06)",
  "per_video": {
   "f1": {

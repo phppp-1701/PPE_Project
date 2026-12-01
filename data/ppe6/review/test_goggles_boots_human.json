@@ -1,0 +1,7164 @@
+{
+ "note": "nhãn của người, vẽ trên trang 09_label_goggles_boots_test.py; cls 4 kính, 5 ủng; unclear = vùng bỏ qua",
+ "images": {
+  "chv__ppe_0004.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:02:11",
+   "boxes": [],
+   "skip": false
+  },
+  "chv__ppe_0005.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:02:15",
+   "boxes": [],
+   "skip": false
+  },
+  "chv__ppe_0006.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:02:18",
+   "boxes": [],
+   "skip": false
+  },
+  "chv__ppe_0007.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:02:20",
+   "boxes": [],
+   "skip": false
+  },
+  "chv__ppe_0014.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:02:22",
+   "boxes": [],
+   "skip": false
+  },
+  "chv__ppe_0017.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:02:24",
+   "boxes": [],
+   "skip": false
+  },
+  "chv__ppe_0019.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:02:26",
+   "boxes": [],
+   "skip": false
+  },
+  "chv__ppe_0022.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:02:28",
+   "boxes": [],
+   "skip": false
+  },
+  "chv__ppe_0023.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:02:30",
+   "boxes": [],
+   "skip": false
+  },
+  "chv__ppe_0027.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:02:31",
+   "boxes": [],
+   "skip": false
+  },
+  "chv__ppe_0035.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:02:35",
+   "boxes": [],
+   "skip": false
+  },
+  "chv__ppe_0038.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:02:37",
+   "boxes": [],
+   "skip": false
+  },
+  "chv__ppe_0039.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:02:39",
+   "boxes": [],
+   "skip": false
+  },
+  "chv__ppe_0043.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:02:41",
+   "boxes": [],
+   "skip": false
+  },
+  "chv__ppe_0045.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:03:16",
+   "boxes": [
+    {
+     "cls": 4,
+     "unclear": false,
+     "cx": 0.820518,
+     "cy": 0.344074,
+     "w": 0.233497,
+     "h": 0.1542
+    },
+    {
+     "cls": 4,
+     "unclear": false,
+     "cx": 0.17786,
+     "cy": 0.163406,
+     "w": 0.292953,
+     "h": 0.140391
+    }
+   ],
+   "skip": false
+  },
+  "chv__ppe_0047.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:03:17",
+   "boxes": [],
+   "skip": false
+  },
+  "chv__ppe_0049.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:03:57",
+   "boxes": [
+    {
+     "cls": 4,
+     "unclear": false,
+     "cx": 0.397046,
+     "cy": 0.170943,
+     "w": 0.058228,
+     "h": 0.050722
+    },
+    {
+     "cls": 4,
+     "unclear": false,
+     "cx": 0.562869,
+     "cy": 0.139242,
+     "w": 0.062447,
+     "h": 0.040577
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.355274,
+     "cy": 0.85315,
+     "w": 0.038819,
+     "h": 0.053258
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.404219,
+     "cy": 0.817644,
+     "w": 0.040506,
+     "h": 0.076083
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.551477,
+     "cy": 0.839201,
+     "w": 0.044726,
+     "h": 0.05833
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.623207,
+     "cy": 0.823351,
+     "w": 0.044726,
+     "h": 0.072278
+    }
+   ],
+   "skip": false
+  },
+  "chv__ppe_0056.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:04:06",
+   "boxes": [
+    {
+     "cls": 4,
+     "unclear": false,
+     "cx": 0.383774,
+     "cy": 0.471231,
+     "w": 0.293441,
+     "h": 0.139241
+    }
+   ],
+   "skip": false
+  },
+  "chv__ppe_0057.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:04:13",
+   "boxes": [
+    {
+     "cls": 4,
+     "unclear": false,
+     "cx": 0.279747,
+     "cy": 0.262551,
+     "w": 0.139241,
+     "h": 0.076645
+    },
+    {
+     "cls": 4,
+     "unclear": false,
+     "cx": 0.496624,
+     "cy": 0.260296,
+     "w": 0.078481,
+     "h": 0.04208
+    },
+    {
+     "cls": 4,
+     "unclear": false,
+     "cx": 0.7173,
+     "cy": 0.33093,
+     "w": 0.109705,
+     "h": 0.057108
+    }
+   ],
+   "skip": false
+  },
+  "chv__ppe_0058.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:04:22",
+   "boxes": [
+    {
+     "cls": 4,
+     "unclear": false,
+     "cx": 0.73599,
+     "cy": 0.422325,
+     "w": 0.195476,
+     "h": 0.142693
+    }
+   ],
+   "skip": false
+  },
+  "chv__ppe_0063.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:04:36",
+   "boxes": [
+    {
+     "cls": 4,
+     "unclear": false,
+     "cx": 0.550633,
+     "cy": 0.324879,
+     "w": 0.083544,
+     "h": 0.087561
+    },
+    {
+     "cls": 4,
+     "unclear": false,
+     "cx": 0.329536,
+     "cy": 0.218283,
+     "w": 0.090295,
+     "h": 0.095175
+    },
+    {
+     "cls": 4,
+     "unclear": false,
+     "cx": 0.227004,
+     "cy": 0.194172,
+     "w": 0.064135,
+     "h": 0.107865
+    }
+   ],
+   "skip": false
+  },
+  "chv__ppe_0064.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:04:39",
+   "boxes": [
+    {
+     "cls": 4,
+     "unclear": false,
+     "cx": 0.585266,
+     "cy": 0.262371,
+     "w": 0.23045,
+     "h": 0.043728
+    }
+   ],
+   "skip": false
+  },
+  "chv__ppe_0067.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:04:40",
+   "boxes": [],
+   "skip": false
+  },
+  "chv__ppe_0068.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:04:52",
+   "boxes": [
+    {
+     "cls": 4,
+     "unclear": false,
+     "cx": 0.418441,
+     "cy": 0.493096,
+     "w": 0.063867,
+     "h": 0.03107
+    }
+   ],
+   "skip": false
+  },
+  "chv__ppe_0071.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:04:54",
+   "boxes": [],
+   "skip": false
+  },
+  "chv__ppe_0075.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:04:54",
+   "boxes": [],
+   "skip": false
+  },
+  "chv__ppe_0077.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:04:55",
+   "boxes": [],
+   "skip": false
+  },
+  "chv__ppe_0080.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:04:57",
+   "boxes": [],
+   "skip": false
+  },
+  "chv__ppe_0081.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:05:01",
+   "boxes": [
+    {
+     "cls": 4,
+     "unclear": false,
+     "cx": 0.294093,
+     "cy": 0.122792,
+     "w": 0.048101,
+     "h": 0.043109
+    }
+   ],
+   "skip": false
+  },
+  "chv__ppe_0082.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:05:02",
+   "boxes": [],
+   "skip": false
+  },
+  "chv__ppe_0083.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:05:03",
+   "boxes": [],
+   "skip": false
+  },
+  "chv__ppe_0085.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:05:04",
+   "boxes": [],
+   "skip": false
+  },
+  "chv__ppe_0086.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:05:05",
+   "boxes": [],
+   "skip": false
+  },
+  "chv__ppe_0090.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:05:06",
+   "boxes": [],
+   "skip": false
+  },
+  "chv__ppe_0091.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:05:07",
+   "boxes": [],
+   "skip": false
+  },
+  "chv__ppe_0092.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:05:07",
+   "boxes": [],
+   "skip": false
+  },
+  "chv__ppe_0093.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:05:08",
+   "boxes": [],
+   "skip": false
+  },
+  "chv__ppe_0094.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:05:15",
+   "boxes": [
+    {
+     "cls": 4,
+     "unclear": false,
+     "cx": 0.58692,
+     "cy": 0.368996,
+     "w": 0.176371,
+     "h": 0.108465
+    }
+   ],
+   "skip": false
+  },
+  "chv__ppe_0104.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:06:22",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.407568,
+     "cy": 0.863061,
+     "w": 0.082736,
+     "h": 0.055236
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.632507,
+     "cy": 0.856732,
+     "w": 0.10342,
+     "h": 0.051784
+    }
+   ],
+   "skip": false
+  },
+  "chv__ppe_0105.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:06:25",
+   "boxes": [],
+   "skip": false
+  },
+  "chv__ppe_0117.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:06:29",
+   "boxes": [],
+   "skip": false
+  },
+  "chv__ppe_0118.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:06:36",
+   "boxes": [
+    {
+     "cls": 4,
+     "unclear": true,
+     "cx": 0.514768,
+     "cy": 0.32316,
+     "w": 0.075949,
+     "h": 0.060228
+    }
+   ],
+   "skip": false
+  },
+  "chv__ppe_0152.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:06:43",
+   "boxes": [
+    {
+     "cls": 4,
+     "unclear": false,
+     "cx": 0.599252,
+     "cy": 0.228423,
+     "w": 0.050921,
+     "h": 0.063291
+    }
+   ],
+   "skip": false
+  },
+  "chv__ppe_0157.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:06:45",
+   "boxes": [],
+   "skip": false
+  },
+  "chv__ppe_0158.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:07:02",
+   "boxes": [
+    {
+     "cls": 4,
+     "unclear": false,
+     "cx": 0.544551,
+     "cy": 0.195052,
+     "w": 0.184456,
+     "h": 0.056387
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.746984,
+     "cy": 0.907365,
+     "w": 0.14225,
+     "h": 0.132336
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.152972,
+     "cy": 0.594361,
+     "w": 0.076596,
+     "h": 0.06099
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.271774,
+     "cy": 0.578251,
+     "w": 0.064091,
+     "h": 0.054085
+    }
+   ],
+   "skip": false
+  },
+  "chv__ppe_0160.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:07:04",
+   "boxes": [],
+   "skip": false
+  },
+  "chv__ppe_0161.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:07:07",
+   "boxes": [],
+   "skip": false
+  },
+  "chv__ppe_0215.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:13:22",
+   "boxes": [
+    {
+     "cls": 4,
+     "unclear": false,
+     "cx": 0.81097,
+     "cy": 0.274149,
+     "w": 0.214346,
+     "h": 0.091121
+    }
+   ],
+   "skip": false
+  },
+  "chv__ppe_0234.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:13:27",
+   "boxes": [
+    {
+     "cls": 4,
+     "unclear": false,
+     "cx": 0.696203,
+     "cy": 0.25,
+     "w": 0.151899,
+     "h": 0.073418
+    }
+   ],
+   "skip": false
+  },
+  "chv__ppe_0242.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:13:28",
+   "boxes": [],
+   "skip": false
+  },
+  "chv__ppe_0243.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:13:38",
+   "boxes": [],
+   "skip": false
+  },
+  "chv__ppe_0247.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:13:38",
+   "boxes": [],
+   "skip": false
+  },
+  "chv__ppe_0280.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:13:47",
+   "boxes": [
+    {
+     "cls": 4,
+     "unclear": false,
+     "cx": 0.734753,
+     "cy": 0.223245,
+     "w": 0.208285,
+     "h": 0.09206
+    },
+    {
+     "cls": 4,
+     "unclear": false,
+     "cx": 0.827963,
+     "cy": 0.685846,
+     "w": 0.100115,
+     "h": 0.043728
+    },
+    {
+     "cls": 4,
+     "unclear": false,
+     "cx": 0.261795,
+     "cy": 0.689873,
+     "w": 0.141542,
+     "h": 0.132336
+    },
+    {
+     "cls": 4,
+     "unclear": false,
+     "cx": 0.272727,
+     "cy": 0.124856,
+     "w": 0.09206,
+     "h": 0.063291
+    }
+   ],
+   "skip": false
+  },
+  "chv__ppe_0309.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:13:52",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.629459,
+     "cy": 0.569045,
+     "w": 0.135788,
+     "h": 0.125432
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.294591,
+     "cy": 0.464902,
+     "w": 0.073648,
+     "h": 0.101266
+    }
+   ],
+   "skip": false
+  },
+  "chv__ppe_0311.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:13:55",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.457117,
+     "cy": 0.924051,
+     "w": 0.151847,
+     "h": 0.069045
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.724958,
+     "cy": 0.932106,
+     "w": 0.161689,
+     "h": 0.087457
+    }
+   ],
+   "skip": false
+  },
+  "chv__ppe_0312.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:13:56",
+   "boxes": [],
+   "skip": false
+  },
+  "chv__ppe_0318.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:13:59",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.609705,
+     "cy": 0.960734,
+     "w": 0.088608,
+     "h": 0.068923
+    }
+   ],
+   "skip": false
+  },
+  "chv__ppe_0330.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:14:01",
+   "boxes": [],
+   "skip": false
+  },
+  "chv__ppe_0344.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:14:13",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.107307,
+     "cy": 0.61565,
+     "w": 0.090621,
+     "h": 0.101266
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.68901,
+     "cy": 0.880898,
+     "w": 0.092348,
+     "h": 0.113924
+    }
+   ],
+   "skip": false
+  },
+  "chv__ppe_0357.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:14:19",
+   "boxes": [],
+   "skip": false
+  },
+  "chv__ppe_0387.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:14:42",
+   "boxes": [
+    {
+     "cls": 4,
+     "unclear": false,
+     "cx": 0.587793,
+     "cy": 0.196778,
+     "w": 0.063927,
+     "h": 0.036824
+    },
+    {
+     "cls": 4,
+     "unclear": false,
+     "cx": 0.205082,
+     "cy": 0.175489,
+     "w": 0.048585,
+     "h": 0.026467
+    },
+    {
+     "cls": 4,
+     "unclear": false,
+     "cx": 0.800032,
+     "cy": 0.133487,
+     "w": 0.065632,
+     "h": 0.027618
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.76338,
+     "cy": 0.938435,
+     "w": 0.104841,
+     "h": 0.067894
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.856714,
+     "cy": 0.964327,
+     "w": 0.052847,
+     "h": 0.055236
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.642771,
+     "cy": 0.967204,
+     "w": 0.110807,
+     "h": 0.063291
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.524719,
+     "cy": 0.96893,
+     "w": 0.084384,
+     "h": 0.059839
+    }
+   ],
+   "skip": false
+  },
+  "chv__ppe_0392.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:14:46",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.84557,
+     "cy": 0.609546,
+     "w": 0.062447,
+     "h": 0.068387
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.765401,
+     "cy": 0.570287,
+     "w": 0.0827,
+     "h": 0.063322
+    }
+   ],
+   "skip": false
+  },
+  "chv__ppe_0395.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:14:53",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.552321,
+     "cy": 0.930817,
+     "w": 0.135865,
+     "h": 0.131088
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.370464,
+     "cy": 0.896679,
+     "w": 0.079325,
+     "h": 0.133819
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.205485,
+     "cy": 0.853666,
+     "w": 0.091983,
+     "h": 0.099682
+    }
+   ],
+   "skip": false
+  },
+  "chv__ppe_0403.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:14:56",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.57686,
+     "cy": 0.945339,
+     "w": 0.245263,
+     "h": 0.079402
+    }
+   ],
+   "skip": false
+  },
+  "chv__ppe_0407.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:21:43",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.681013,
+     "cy": 0.956177,
+     "w": 0.054008,
+     "h": 0.063696
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.730802,
+     "cy": 0.942127,
+     "w": 0.035443,
+     "h": 0.069316
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.859072,
+     "cy": 0.873747,
+     "w": 0.04557,
+     "h": 0.037468
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.825738,
+     "cy": 0.826911,
+     "w": 0.044726,
+     "h": 0.052456
+    }
+   ],
+   "skip": false
+  },
+  "chv__ppe_0432.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:21:49",
+   "boxes": [],
+   "skip": false
+  },
+  "chv__ppe_0437.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:21:53",
+   "boxes": [],
+   "skip": false
+  },
+  "chv__ppe_0456.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:21:54",
+   "boxes": [],
+   "skip": false
+  },
+  "chv__ppe_0469.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:21:57",
+   "boxes": [
+    {
+     "cls": 4,
+     "unclear": false,
+     "cx": 0.494822,
+     "cy": 0.305524,
+     "w": 0.253165,
+     "h": 0.088608
+    }
+   ],
+   "skip": false
+  },
+  "chv__ppe_0482.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:22:05",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.459494,
+     "cy": 0.815782,
+     "w": 0.046414,
+     "h": 0.088877
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.508861,
+     "cy": 0.808376,
+     "w": 0.064135,
+     "h": 0.084837
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.58903,
+     "cy": 0.79289,
+     "w": 0.035443,
+     "h": 0.045785
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.637131,
+     "cy": 0.78885,
+     "w": 0.04557,
+     "h": 0.043092
+    }
+   ],
+   "skip": false
+  },
+  "chv__ppe_0493.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:22:52",
+   "boxes": [
+    {
+     "cls": 4,
+     "unclear": false,
+     "cx": 0.56214,
+     "cy": 0.403337,
+     "w": 0.088608,
+     "h": 0.037975
+    },
+    {
+     "cls": 4,
+     "unclear": false,
+     "cx": 0.765823,
+     "cy": 0.402762,
+     "w": 0.070196,
+     "h": 0.032221
+    }
+   ],
+   "skip": false
+  },
+  "chv__ppe_0496.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:23:58",
+   "boxes": [],
+   "skip": false
+  },
+  "chv__ppe_0504.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:24:06",
+   "boxes": [],
+   "skip": false
+  },
+  "chv__ppe_0516.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:24:14",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.138079,
+     "cy": 0.767549,
+     "w": 0.109951,
+     "h": 0.052934
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.271852,
+     "cy": 0.708285,
+     "w": 0.120946,
+     "h": 0.049482
+    }
+   ],
+   "skip": false
+  },
+  "chv__ppe_0517.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:24:15",
+   "boxes": [],
+   "skip": false
+  },
+  "chv__ppe_0520.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:24:29",
+   "boxes": [
+    {
+     "cls": 4,
+     "unclear": false,
+     "cx": 0.438819,
+     "cy": 0.529729,
+     "w": 0.054008,
+     "h": 0.050603
+    },
+    {
+     "cls": 4,
+     "unclear": false,
+     "cx": 0.657806,
+     "cy": 0.512651,
+     "w": 0.053165,
+     "h": 0.049338
+    }
+   ],
+   "skip": false
+  },
+  "chv__ppe_0541.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:24:30",
+   "boxes": [],
+   "skip": false
+  },
+  "chv__ppe_0556.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:24:31",
+   "boxes": [],
+   "skip": false
+  },
+  "chv__ppe_0557.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:24:33",
+   "boxes": [],
+   "skip": false
+  },
+  "chv__ppe_0564.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:24:34",
+   "boxes": [],
+   "skip": false
+  },
+  "chv__ppe_0573.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:24:39",
+   "boxes": [],
+   "skip": false
+  },
+  "chv__ppe_0577.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:24:50",
+   "boxes": [],
+   "skip": false
+  },
+  "chv__ppe_0584.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:24:52",
+   "boxes": [],
+   "skip": false
+  },
+  "chv__ppe_0590.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:25:00",
+   "boxes": [
+    {
+     "cls": 4,
+     "unclear": true,
+     "cx": 0.888186,
+     "cy": 0.454734,
+     "w": 0.063291,
+     "h": 0.035947
+    }
+   ],
+   "skip": false
+  },
+  "chv__ppe_0599.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:25:03",
+   "boxes": [],
+   "skip": false
+  },
+  "chv__ppe_0603.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:25:04",
+   "boxes": [],
+   "skip": false
+  },
+  "chv__ppe_0604.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:25:10",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.155274,
+     "cy": 0.911232,
+     "w": 0.048945,
+     "h": 0.114802
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.209283,
+     "cy": 0.882103,
+     "w": 0.060759,
+     "h": 0.107948
+    }
+   ],
+   "skip": false
+  },
+  "chv__ppe_0616.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:25:12",
+   "boxes": [],
+   "skip": false
+  },
+  "chv__ppe_0619.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:25:14",
+   "boxes": [],
+   "skip": false
+  },
+  "chv__ppe_0627.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:25:18",
+   "boxes": [],
+   "skip": false
+  },
+  "chv__ppe_0630.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:25:19",
+   "boxes": [],
+   "skip": false
+  },
+  "chv__ppe_0635.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:25:22",
+   "boxes": [],
+   "skip": false
+  },
+  "chv__ppe_0651.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:25:24",
+   "boxes": [],
+   "skip": false
+  },
+  "chv__ppe_0654.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:25:25",
+   "boxes": [],
+   "skip": false
+  },
+  "chv__ppe_0655.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:25:27",
+   "boxes": [],
+   "skip": false
+  },
+  "chv__ppe_0668.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:25:28",
+   "boxes": [],
+   "skip": false
+  },
+  "chv__ppe_0676.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:25:39",
+   "boxes": [
+    {
+     "cls": 4,
+     "unclear": false,
+     "cx": 0.792448,
+     "cy": 0.174914,
+     "w": 0.116784,
+     "h": 0.039125
+    }
+   ],
+   "skip": false
+  },
+  "chv__ppe_0687.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:25:47",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.162579,
+     "cy": 0.866513,
+     "w": 0.105827,
+     "h": 0.052934
+    }
+   ],
+   "skip": false
+  },
+  "chv__ppe_0693.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:25:49",
+   "boxes": [],
+   "skip": false
+  },
+  "chv__ppe_0709.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:25:56",
+   "boxes": [
+    {
+     "cls": 4,
+     "unclear": false,
+     "cx": 0.681243,
+     "cy": 0.1916,
+     "w": 0.153433,
+     "h": 0.040276
+    }
+   ],
+   "skip": false
+  },
+  "chv__ppe_0720.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:26:06",
+   "boxes": [
+    {
+     "cls": 4,
+     "unclear": false,
+     "cx": 0.283122,
+     "cy": 0.33093,
+     "w": 0.037975,
+     "h": 0.046517
+    },
+    {
+     "cls": 4,
+     "unclear": false,
+     "cx": 0.354852,
+     "cy": 0.256682,
+     "w": 0.043038,
+     "h": 0.033993
+    },
+    {
+     "cls": 4,
+     "unclear": false,
+     "cx": 0.864135,
+     "cy": 0.258472,
+     "w": 0.052321,
+     "h": 0.048306
+    }
+   ],
+   "skip": false
+  },
+  "chv__ppe_0721.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:26:08",
+   "boxes": [],
+   "skip": false
+  },
+  "chv__ppe_0728.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:26:10",
+   "boxes": [],
+   "skip": false
+  },
+  "chv__ppe_0744.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:26:17",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.768412,
+     "cy": 0.77618,
+     "w": 0.144994,
+     "h": 0.058688
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.6916,
+     "cy": 0.672037,
+     "w": 0.098389,
+     "h": 0.043728
+    }
+   ],
+   "skip": false
+  },
+  "chv__ppe_0758.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:26:18",
+   "boxes": [],
+   "skip": false
+  },
+  "chv__ppe_0763.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:26:20",
+   "boxes": [],
+   "skip": false
+  },
+  "chv__ppe_0769.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:26:25",
+   "boxes": [
+    {
+     "cls": 4,
+     "unclear": false,
+     "cx": 0.575949,
+     "cy": 0.419088,
+     "w": 0.068354,
+     "h": 0.04172
+    },
+    {
+     "cls": 4,
+     "unclear": false,
+     "cx": 0.761603,
+     "cy": 0.463969,
+     "w": 0.066667,
+     "h": 0.037927
+    }
+   ],
+   "skip": false
+  },
+  "chv__ppe_0770.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:26:30",
+   "boxes": [],
+   "skip": false
+  },
+  "chv__ppe_0779.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:26:32",
+   "boxes": [],
+   "skip": false
+  },
+  "chv__ppe_0795.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:26:33",
+   "boxes": [],
+   "skip": false
+  },
+  "chv__ppe_0805.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:26:38",
+   "boxes": [],
+   "skip": false
+  },
+  "chv__ppe_0810.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:28:07",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.424473,
+     "cy": 0.787342,
+     "w": 0.035443,
+     "h": 0.059494
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.478481,
+     "cy": 0.796835,
+     "w": 0.052321,
+     "h": 0.050633
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.537553,
+     "cy": 0.786076,
+     "w": 0.037131,
+     "h": 0.062025
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.626582,
+     "cy": 0.807595,
+     "w": 0.049789,
+     "h": 0.039241
+    }
+   ],
+   "skip": false
+  },
+  "chv__ppe_0811.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:28:10",
+   "boxes": [],
+   "skip": false
+  },
+  "chv__ppe_0822.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:28:12",
+   "boxes": [],
+   "skip": false
+  },
+  "chv__ppe_0828.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:28:13",
+   "boxes": [],
+   "skip": false
+  },
+  "chv__ppe_0833.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:28:14",
+   "boxes": [],
+   "skip": false
+  },
+  "chv__ppe_0842.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:28:16",
+   "boxes": [],
+   "skip": false
+  },
+  "chv__ppe_0855.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:28:18",
+   "boxes": [],
+   "skip": false
+  },
+  "chv__ppe_0861.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:28:23",
+   "boxes": [],
+   "skip": false
+  },
+  "chv__ppe_0885.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:28:26",
+   "boxes": [],
+   "skip": false
+  },
+  "chv__ppe_0894.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:28:29",
+   "boxes": [],
+   "skip": false
+  },
+  "chv__ppe_0914.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:28:38",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.129928,
+     "cy": 0.789988,
+     "w": 0.144923,
+     "h": 0.134638
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.33006,
+     "cy": 0.780783,
+     "w": 0.169077,
+     "h": 0.127733
+    }
+   ],
+   "skip": false
+  },
+  "chv__ppe_0922.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:28:42",
+   "boxes": [],
+   "skip": false
+  },
+  "chv__ppe_0931.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:28:54",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.060414,
+     "cy": 0.933257,
+     "w": 0.076717,
+     "h": 0.041427
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.697161,
+     "cy": 0.943613,
+     "w": 0.061373,
+     "h": 0.034522
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.783851,
+     "cy": 0.94649,
+     "w": 0.053702,
+     "h": 0.035673
+    }
+   ],
+   "skip": false
+  },
+  "chv__ppe_0946.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:30:48",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.332068,
+     "cy": 0.486065,
+     "w": 0.036287,
+     "h": 0.079808
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.282278,
+     "cy": 0.470864,
+     "w": 0.024473,
+     "h": 0.057006
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.803797,
+     "cy": 0.543071,
+     "w": 0.054852,
+     "h": 0.092476
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.854008,
+     "cy": 0.513935,
+     "w": 0.032068,
+     "h": 0.069674
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.635443,
+     "cy": 0.873705,
+     "w": 0.054008,
+     "h": 0.041804
+    }
+   ],
+   "skip": false
+  },
+  "chv__ppe_0956.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:30:58",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.623207,
+     "cy": 0.901384,
+     "w": 0.021097,
+     "h": 0.025047
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.646835,
+     "cy": 0.891992,
+     "w": 0.01097,
+     "h": 0.031309
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.704641,
+     "cy": 0.927684,
+     "w": 0.016878,
+     "h": 0.020038
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.721097,
+     "cy": 0.927684,
+     "w": 0.016034,
+     "h": 0.025047
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.769198,
+     "cy": 0.947096,
+     "w": 0.031224,
+     "h": 0.031309
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.800422,
+     "cy": 0.948348,
+     "w": 0.022785,
+     "h": 0.023795
+    }
+   ],
+   "skip": false
+  },
+  "chv__ppe_0963.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:32:20",
+   "boxes": [],
+   "skip": false
+  },
+  "chv__ppe_0997.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:32:23",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.737553,
+     "cy": 0.524004,
+     "w": 0.032068,
+     "h": 0.037506
+    }
+   ],
+   "skip": false
+  },
+  "chv__ppe_0999.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:32:24",
+   "boxes": [],
+   "skip": false
+  },
+  "chv__ppe_1056.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:32:27",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.684695,
+     "cy": 0.885501,
+     "w": 0.090621,
+     "h": 0.118527
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.110759,
+     "cy": 0.620253,
+     "w": 0.102704,
+     "h": 0.110472
+    }
+   ],
+   "skip": false
+  },
+  "chv__ppe_1075.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:32:55",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.594093,
+     "cy": 0.77629,
+     "w": 0.048945,
+     "h": 0.051437
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.537131,
+     "cy": 0.762329,
+     "w": 0.048101,
+     "h": 0.061724
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.422785,
+     "cy": 0.788047,
+     "w": 0.047257,
+     "h": 0.048498
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.349789,
+     "cy": 0.802009,
+     "w": 0.048101,
+     "h": 0.052907
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.279747,
+     "cy": 0.804213,
+     "w": 0.048101,
+     "h": 0.066133
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.08903,
+     "cy": 0.722649,
+     "w": 0.066667,
+     "h": 0.061724
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.909283,
+     "cy": 0.75645,
+     "w": 0.044726,
+     "h": 0.052907
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.932068,
+     "cy": 0.796865,
+     "w": 0.049789,
+     "h": 0.048498
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.732068,
+     "cy": 0.743224,
+     "w": 0.037975,
+     "h": 0.058785
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.697468,
+     "cy": 0.73661,
+     "w": 0.031224,
+     "h": 0.060255
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.779325,
+     "cy": 0.705013,
+     "w": 0.021097,
+     "h": 0.044089
+    }
+   ],
+   "skip": false
+  },
+  "chv__ppe_1109.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:32:56",
+   "boxes": [],
+   "skip": false
+  },
+  "chv__ppe_1121.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:32:57",
+   "boxes": [],
+   "skip": false
+  },
+  "chv__ppe_1129.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:32:58",
+   "boxes": [],
+   "skip": false
+  },
+  "chv__ppe_1173.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:33:10",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.5173,
+     "cy": 0.503153,
+     "w": 0.043882,
+     "h": 0.05801
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.635021,
+     "cy": 0.426857,
+     "w": 0.044726,
+     "h": 0.084493
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.471308,
+     "cy": 0.434423,
+     "w": 0.031224,
+     "h": 0.06936
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.384388,
+     "cy": 0.423704,
+     "w": 0.029536,
+     "h": 0.05801
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.293249,
+     "cy": 0.444512,
+     "w": 0.053165,
+     "h": 0.071882
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.699156,
+     "cy": 0.496847,
+     "w": 0.037975,
+     "h": 0.093321
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.711814,
+     "cy": 0.40794,
+     "w": 0.032911,
+     "h": 0.059271
+    }
+   ],
+   "skip": false
+  },
+  "chv__ppe_1191.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:33:11",
+   "boxes": [],
+   "skip": false
+  },
+  "chv__ppe_1217.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:33:17",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.513924,
+     "cy": 0.918312,
+     "w": 0.043882,
+     "h": 0.115353
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.439662,
+     "cy": 0.883452,
+     "w": 0.040506,
+     "h": 0.096338
+    }
+   ],
+   "skip": false
+  },
+  "chv__ppe_1224.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:33:18",
+   "boxes": [],
+   "skip": false
+  },
+  "chv__ppe_1229.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:33:38",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.181435,
+     "cy": 0.485565,
+     "w": 0.074262,
+     "h": 0.062358
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.768354,
+     "cy": 0.644926,
+     "w": 0.075105,
+     "h": 0.076216
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.740084,
+     "cy": 0.511548,
+     "w": 0.048945,
+     "h": 0.068132
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.521941,
+     "cy": 0.333711,
+     "w": 0.049789,
+     "h": 0.07968
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.608017,
+     "cy": 0.389718,
+     "w": 0.029536,
+     "h": 0.076216
+    }
+   ],
+   "skip": false
+  },
+  "chv__ppe_1231.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:33:41",
+   "boxes": [],
+   "skip": false
+  },
+  "chv__ppe_1262.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:33:49",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.623629,
+     "cy": 0.727286,
+     "w": 0.062447,
+     "h": 0.060009
+    }
+   ],
+   "skip": false
+  },
+  "chv__ppe_1315.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:33:50",
+   "boxes": [],
+   "skip": false
+  },
+  "chv__ppe_1327.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:34:10",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.217022,
+     "cy": 0.847526,
+     "w": 0.073931,
+     "h": 0.130035
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.150739,
+     "cy": 0.842348,
+     "w": 0.062034,
+     "h": 0.119678
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.887926,
+     "cy": 0.426352,
+     "w": 0.027193,
+     "h": 0.06099
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.857759,
+     "cy": 0.4229,
+     "w": 0.026343,
+     "h": 0.072497
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.796149,
+     "cy": 0.311277,
+     "w": 0.015296,
+     "h": 0.035673
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.815694,
+     "cy": 0.314154,
+     "w": 0.015296,
+     "h": 0.039125
+    }
+   ],
+   "skip": false
+  },
+  "construction_ppe__image1.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:34:11",
+   "boxes": [],
+   "skip": false
+  },
+  "construction_ppe__image10.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:34:13",
+   "boxes": [],
+   "skip": false
+  },
+  "construction_ppe__image100.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:34:14",
+   "boxes": [],
+   "skip": false
+  },
+  "construction_ppe__image1000.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:34:15",
+   "boxes": [],
+   "skip": false
+  },
+  "construction_ppe__image101.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:34:27",
+   "boxes": [],
+   "skip": false
+  },
+  "construction_ppe__image1063.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:34:32",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.491945,
+     "cy": 0.76985,
+     "w": 0.113924,
+     "h": 0.181818
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.659954,
+     "cy": 0.760644,
+     "w": 0.153049,
+     "h": 0.170311
+    }
+   ],
+   "skip": false
+  },
+  "construction_ppe__image1100.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:34:36",
+   "boxes": [],
+   "skip": false
+  },
+  "construction_ppe__image1101.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:34:46",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.573648,
+     "cy": 0.790564,
+     "w": 0.134638,
+     "h": 0.131185
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.464327,
+     "cy": 0.731876,
+     "w": 0.155351,
+     "h": 0.147296
+    }
+   ],
+   "skip": false
+  },
+  "construction_ppe__image122.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:34:46",
+   "boxes": [],
+   "skip": false
+  },
+  "construction_ppe__image1302.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:34:49",
+   "boxes": [],
+   "skip": false
+  },
+  "construction_ppe__image133.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:34:50",
+   "boxes": [],
+   "skip": false
+  },
+  "construction_ppe__image1343.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:34:51",
+   "boxes": [],
+   "skip": false
+  },
+  "construction_ppe__image151.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:34:53",
+   "boxes": [],
+   "skip": false
+  },
+  "construction_ppe__image158.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:34:55",
+   "boxes": [],
+   "skip": false
+  },
+  "construction_ppe__image192.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:34:59",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.482163,
+     "cy": 0.695052,
+     "w": 0.110472,
+     "h": 0.197929
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.310127,
+     "cy": 0.620253,
+     "w": 0.134638,
+     "h": 0.174914
+    }
+   ],
+   "skip": false
+  },
+  "construction_ppe__image194.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:35:03",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.450518,
+     "cy": 0.750863,
+     "w": 0.10702,
+     "h": 0.180667
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.264097,
+     "cy": 0.718642,
+     "w": 0.134638,
+     "h": 0.182969
+    }
+   ],
+   "skip": false
+  },
+  "construction_ppe__image211.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:35:04",
+   "boxes": [],
+   "skip": false
+  },
+  "construction_ppe__image241.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:35:10",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.370541,
+     "cy": 0.821634,
+     "w": 0.188723,
+     "h": 0.170311
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.487342,
+     "cy": 0.754891,
+     "w": 0.16916,
+     "h": 0.144994
+    }
+   ],
+   "skip": false
+  },
+  "construction_ppe__image246.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:35:13",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.614499,
+     "cy": 0.617952,
+     "w": 0.06214,
+     "h": 0.142693
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.496548,
+     "cy": 0.564442,
+     "w": 0.088608,
+     "h": 0.150748
+    }
+   ],
+   "skip": false
+  },
+  "construction_ppe__image250.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:35:17",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.459148,
+     "cy": 0.518412,
+     "w": 0.066743,
+     "h": 0.084005
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.527618,
+     "cy": 0.485616,
+     "w": 0.072497,
+     "h": 0.080552
+    }
+   ],
+   "skip": false
+  },
+  "construction_ppe__image259.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:35:22",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.41542,
+     "cy": 0.822785,
+     "w": 0.170311,
+     "h": 0.13809
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.504603,
+     "cy": 0.932106,
+     "w": 0.279632,
+     "h": 0.117376
+    }
+   ],
+   "skip": false
+  },
+  "construction_ppe__image265.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:35:26",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.311853,
+     "cy": 0.74626,
+     "w": 0.131185,
+     "h": 0.201381
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.485616,
+     "cy": 0.807825,
+     "w": 0.103567,
+     "h": 0.204833
+    }
+   ],
+   "skip": false
+  },
+  "construction_ppe__image270.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:35:29",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.373993,
+     "cy": 0.774453,
+     "w": 0.126582,
+     "h": 0.227848
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.54603,
+     "cy": 0.79977,
+     "w": 0.143843,
+     "h": 0.23015
+    }
+   ],
+   "skip": false
+  },
+  "construction_ppe__image271.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:35:33",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.537399,
+     "cy": 0.841772,
+     "w": 0.193326,
+     "h": 0.18527
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.705984,
+     "cy": 0.766974,
+     "w": 0.249712,
+     "h": 0.141542
+    }
+   ],
+   "skip": false
+  },
+  "construction_ppe__image273.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:35:41",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.382048,
+     "cy": 0.802647,
+     "w": 0.174914,
+     "h": 0.226697
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.534522,
+     "cy": 0.776755,
+     "w": 0.178366,
+     "h": 0.18412
+    }
+   ],
+   "skip": false
+  },
+  "construction_ppe__image275.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:35:46",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.264097,
+     "cy": 0.73878,
+     "w": 0.252014,
+     "h": 0.18412
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.383774,
+     "cy": 0.880322,
+     "w": 0.268124,
+     "h": 0.144994
+    }
+   ],
+   "skip": false
+  },
+  "construction_ppe__image286.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:35:59",
+   "boxes": [],
+   "skip": false
+  },
+  "construction_ppe__image299.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:36:02",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.555236,
+     "cy": 0.643843,
+     "w": 0.148446,
+     "h": 0.141542
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.410242,
+     "cy": 0.708861,
+     "w": 0.125432,
+     "h": 0.174914
+    }
+   ],
+   "skip": false
+  },
+  "construction_ppe__image30.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:36:07",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.728423,
+     "cy": 0.504603,
+     "w": 0.089758,
+     "h": 0.164557
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.755466,
+     "cy": 0.401611,
+     "w": 0.081703,
+     "h": 0.133487
+    }
+   ],
+   "skip": false
+  },
+  "construction_ppe__image323.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:36:11",
+   "boxes": [
+    {
+     "cls": 4,
+     "unclear": false,
+     "cx": 0.46893,
+     "cy": 0.39183,
+     "w": 0.084005,
+     "h": 0.044879
+    }
+   ],
+   "skip": false
+  },
+  "construction_ppe__image330.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:36:14",
+   "boxes": [],
+   "skip": false
+  },
+  "construction_ppe__image338.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:36:15",
+   "boxes": [],
+   "skip": false
+  },
+  "construction_ppe__image353.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:36:20",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.380322,
+     "cy": 0.653625,
+     "w": 0.118527,
+     "h": 0.144994
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.524166,
+     "cy": 0.60702,
+     "w": 0.157652,
+     "h": 0.116226
+    }
+   ],
+   "skip": false
+  },
+  "construction_ppe__image357.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:36:23",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.537975,
+     "cy": 0.670311,
+     "w": 0.166858,
+     "h": 0.127733
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.666283,
+     "cy": 0.611623,
+     "w": 0.191024,
+     "h": 0.102417
+    }
+   ],
+   "skip": false
+  },
+  "construction_ppe__image358.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:36:26",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.471807,
+     "cy": 0.758343,
+     "w": 0.172612,
+     "h": 0.140391
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.56962,
+     "cy": 0.701956,
+     "w": 0.149597,
+     "h": 0.126582
+    }
+   ],
+   "skip": false
+  },
+  "construction_ppe__image360.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:36:33",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.763521,
+     "cy": 0.732451,
+     "w": 0.222094,
+     "h": 0.210587
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.658228,
+     "cy": 0.711738,
+     "w": 0.158803,
+     "h": 0.153049
+    }
+   ],
+   "skip": false
+  },
+  "construction_ppe__image361.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:36:38",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.448792,
+     "cy": 0.873418,
+     "w": 0.264672,
+     "h": 0.1542
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.52244,
+     "cy": 0.766398,
+     "w": 0.147296,
+     "h": 0.161105
+    }
+   ],
+   "skip": false
+  },
+  "construction_ppe__image368.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:36:41",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.35443,
+     "cy": 0.695627,
+     "w": 0.121979,
+     "h": 0.176064
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.197353,
+     "cy": 0.668009,
+     "w": 0.102417,
+     "h": 0.166858
+    }
+   ],
+   "skip": false
+  },
+  "construction_ppe__image369.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:36:43",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.394131,
+     "cy": 0.709436,
+     "w": 0.143843,
+     "h": 0.157652
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.552934,
+     "cy": 0.664557,
+     "w": 0.139241,
+     "h": 0.120829
+    }
+   ],
+   "skip": false
+  },
+  "construction_ppe__image38.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:36:44",
+   "boxes": [],
+   "skip": false
+  },
+  "construction_ppe__image384.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:36:47",
+   "boxes": [],
+   "skip": false
+  },
+  "construction_ppe__image386.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:36:51",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.48389,
+     "cy": 0.535098,
+     "w": 0.084005,
+     "h": 0.128884
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.383774,
+     "cy": 0.494246,
+     "w": 0.074799,
+     "h": 0.111623
+    }
+   ],
+   "skip": false
+  },
+  "construction_ppe__image388.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:36:53",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.465478,
+     "cy": 0.625432,
+     "w": 0.097814,
+     "h": 0.141542
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.56214,
+     "cy": 0.597814,
+     "w": 0.111623,
+     "h": 0.150748
+    }
+   ],
+   "skip": false
+  },
+  "construction_ppe__image39.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:36:54",
+   "boxes": [],
+   "skip": false
+  },
+  "construction_ppe__image390.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:36:55",
+   "boxes": [],
+   "skip": false
+  },
+  "construction_ppe__image396.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:36:58",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.489643,
+     "cy": 0.555811,
+     "w": 0.088608,
+     "h": 0.119678
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.385501,
+     "cy": 0.529344,
+     "w": 0.057537,
+     "h": 0.103567
+    }
+   ],
+   "skip": false
+  },
+  "construction_ppe__image398.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:37:01",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.528193,
+     "cy": 0.631185,
+     "w": 0.073648,
+     "h": 0.130035
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.419448,
+     "cy": 0.595512,
+     "w": 0.074799,
+     "h": 0.136939
+    }
+   ],
+   "skip": false
+  },
+  "construction_ppe__image399.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:37:03",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.53855,
+     "cy": 0.652474,
+     "w": 0.096663,
+     "h": 0.112773
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.438435,
+     "cy": 0.683544,
+     "w": 0.080552,
+     "h": 0.128884
+    }
+   ],
+   "skip": false
+  },
+  "construction_ppe__image4.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:37:04",
+   "boxes": [],
+   "skip": false
+  },
+  "construction_ppe__image41.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:37:05",
+   "boxes": [],
+   "skip": false
+  },
+  "construction_ppe__image415.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:37:11",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.471231,
+     "cy": 0.77733,
+     "w": 0.130035,
+     "h": 0.196778
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.271577,
+     "cy": 0.725547,
+     "w": 0.239356,
+     "h": 0.171461
+    }
+   ],
+   "skip": false
+  },
+  "construction_ppe__image43.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:37:12",
+   "boxes": [],
+   "skip": false
+  },
+  "construction_ppe__image433.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:37:14",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.610472,
+     "cy": 0.726697,
+     "w": 0.224396,
+     "h": 0.143843
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.792865,
+     "cy": 0.696203,
+     "w": 0.147296,
+     "h": 0.156502
+    }
+   ],
+   "skip": false
+  },
+  "construction_ppe__image456.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:37:16",
+   "boxes": [],
+   "skip": false
+  },
+  "construction_ppe__image46.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:37:19",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.273303,
+     "cy": 0.669735,
+     "w": 0.063291,
+     "h": 0.052934
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.428654,
+     "cy": 0.597238,
+     "w": 0.054085,
+     "h": 0.055236
+    }
+   ],
+   "skip": false
+  },
+  "construction_ppe__image470.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:37:19",
+   "boxes": [],
+   "skip": false
+  },
+  "construction_ppe__image486.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:37:20",
+   "boxes": [],
+   "skip": false
+  },
+  "construction_ppe__image496.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:37:25",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.542002,
+     "cy": 0.720368,
+     "w": 0.112773,
+     "h": 0.172612
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.380322,
+     "cy": 0.63061,
+     "w": 0.171461,
+     "h": 0.172612
+    }
+   ],
+   "skip": false
+  },
+  "construction_ppe__image5.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:37:25",
+   "boxes": [],
+   "skip": false
+  },
+  "construction_ppe__image51.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:37:26",
+   "boxes": [],
+   "skip": false
+  },
+  "construction_ppe__image510.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:37:30",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.578251,
+     "cy": 0.750863,
+     "w": 0.217491,
+     "h": 0.171461
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.387227,
+     "cy": 0.786536,
+     "w": 0.176064,
+     "h": 0.194476
+    }
+   ],
+   "skip": false
+  },
+  "construction_ppe__image520.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:37:33",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.508055,
+     "cy": 0.713464,
+     "w": 0.192175,
+     "h": 0.188723
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.698504,
+     "cy": 0.733026,
+     "w": 0.128884,
+     "h": 0.214039
+    }
+   ],
+   "skip": false
+  },
+  "construction_ppe__image528.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:37:35",
+   "boxes": [],
+   "skip": false
+  },
+  "construction_ppe__image58.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:37:38",
+   "boxes": [],
+   "skip": false
+  },
+  "construction_ppe__image60.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:37:38",
+   "boxes": [],
+   "skip": false
+  },
+  "construction_ppe__image607.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:37:39",
+   "boxes": [],
+   "skip": false
+  },
+  "construction_ppe__image619.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:37:45",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.589758,
+     "cy": 0.69275,
+     "w": 0.058688,
+     "h": 0.073648
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.655926,
+     "cy": 0.696778,
+     "w": 0.055236,
+     "h": 0.067894
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.212313,
+     "cy": 0.651323,
+     "w": 0.056387,
+     "h": 0.050633
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.137514,
+     "cy": 0.649597,
+     "w": 0.044879,
+     "h": 0.054085
+    }
+   ],
+   "skip": false
+  },
+  "construction_ppe__image642.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:37:47",
+   "boxes": [],
+   "skip": false
+  },
+  "construction_ppe__image666.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:37:48",
+   "boxes": [],
+   "skip": false
+  },
+  "construction_ppe__image673.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:37:49",
+   "boxes": [],
+   "skip": false
+  },
+  "construction_ppe__image674.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:37:55",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.361335,
+     "cy": 0.875719,
+     "w": 0.133487,
+     "h": 0.082854
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.475834,
+     "cy": 0.847526,
+     "w": 0.084005,
+     "h": 0.070196
+    }
+   ],
+   "skip": false
+  },
+  "construction_ppe__image675.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:37:55",
+   "boxes": [],
+   "skip": false
+  },
+  "construction_ppe__image676.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:37:56",
+   "boxes": [],
+   "skip": false
+  },
+  "construction_ppe__image681.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:38:02",
+   "boxes": [
+    {
+     "cls": 4,
+     "unclear": false,
+     "cx": 0.457998,
+     "cy": 0.272727,
+     "w": 0.089758,
+     "h": 0.04603
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.414269,
+     "cy": 0.908516,
+     "w": 0.085155,
+     "h": 0.079402
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.502877,
+     "cy": 0.911968,
+     "w": 0.069045,
+     "h": 0.070196
+    }
+   ],
+   "skip": false
+  },
+  "construction_ppe__image684.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:38:07",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.369965,
+     "cy": 0.872267,
+     "w": 0.051784,
+     "h": 0.052934
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.423475,
+     "cy": 0.875144,
+     "w": 0.050633,
+     "h": 0.06099
+    }
+   ],
+   "skip": false
+  },
+  "construction_ppe__image685.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:38:08",
+   "boxes": [],
+   "skip": false
+  },
+  "construction_ppe__image686.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:38:08",
+   "boxes": [],
+   "skip": false
+  },
+  "construction_ppe__image690.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:38:13",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.418872,
+     "cy": 0.905063,
+     "w": 0.071346,
+     "h": 0.070196
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.495972,
+     "cy": 0.90794,
+     "w": 0.06214,
+     "h": 0.071346
+    },
+    {
+     "cls": 4,
+     "unclear": false,
+     "cx": 0.447641,
+     "cy": 0.279632,
+     "w": 0.089758,
+     "h": 0.034522
+    }
+   ],
+   "skip": false
+  },
+  "construction_ppe__image692.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:38:14",
+   "boxes": [],
+   "skip": false
+  },
+  "construction_ppe__image693.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:38:19",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.386651,
+     "cy": 0.911968,
+     "w": 0.071346,
+     "h": 0.058688
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.452819,
+     "cy": 0.907365,
+     "w": 0.044879,
+     "h": 0.054085
+    }
+   ],
+   "skip": false
+  },
+  "construction_ppe__image699.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:38:26",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.420023,
+     "cy": 0.868815,
+     "w": 0.041427,
+     "h": 0.04603
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.368239,
+     "cy": 0.87687,
+     "w": 0.04603,
+     "h": 0.055236
+    },
+    {
+     "cls": 4,
+     "unclear": false,
+     "cx": 0.367664,
+     "cy": 0.236479,
+     "w": 0.072497,
+     "h": 0.028769
+    }
+   ],
+   "skip": false
+  },
+  "construction_ppe__image702.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:38:31",
+   "boxes": [
+    {
+     "cls": 4,
+     "unclear": false,
+     "cx": 0.352129,
+     "cy": 0.223245,
+     "w": 0.071346,
+     "h": 0.043728
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.357307,
+     "cy": 0.909091,
+     "w": 0.072497,
+     "h": 0.073648
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.429229,
+     "cy": 0.918297,
+     "w": 0.055236,
+     "h": 0.073648
+    }
+   ],
+   "skip": false
+  },
+  "construction_ppe__image705.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:38:33",
+   "boxes": [],
+   "skip": false
+  },
+  "construction_ppe__image708.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:38:37",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.415995,
+     "cy": 0.905639,
+     "w": 0.079402,
+     "h": 0.078251
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.499425,
+     "cy": 0.909666,
+     "w": 0.050633,
+     "h": 0.088608
+    }
+   ],
+   "skip": false
+  },
+  "construction_ppe__image712.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:38:43",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.360759,
+     "cy": 0.90046,
+     "w": 0.067894,
+     "h": 0.086306
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.426352,
+     "cy": 0.911392,
+     "w": 0.054085,
+     "h": 0.082854
+    },
+    {
+     "cls": 4,
+     "unclear": false,
+     "cx": 0.348677,
+     "cy": 0.233026,
+     "w": 0.078251,
+     "h": 0.033372
+    }
+   ],
+   "skip": false
+  },
+  "construction_ppe__image713.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:38:47",
+   "boxes": [
+    {
+     "cls": 4,
+     "unclear": false,
+     "cx": 0.443613,
+     "cy": 0.283084,
+     "w": 0.081703,
+     "h": 0.036824
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.409091,
+     "cy": 0.902186,
+     "w": 0.088608,
+     "h": 0.089758
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.490794,
+     "cy": 0.906214,
+     "w": 0.070196,
+     "h": 0.072497
+    }
+   ],
+   "skip": false
+  },
+  "construction_ppe__image717.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:38:48",
+   "boxes": [],
+   "skip": false
+  },
+  "construction_ppe__image718.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:38:49",
+   "boxes": [],
+   "skip": false
+  },
+  "construction_ppe__image724.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:38:52",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.396433,
+     "cy": 0.887227,
+     "w": 0.063291,
+     "h": 0.055236
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.324511,
+     "cy": 0.89298,
+     "w": 0.04603,
+     "h": 0.059839
+    }
+   ],
+   "skip": false
+  },
+  "construction_ppe__image725.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:38:55",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.318757,
+     "cy": 0.882624,
+     "w": 0.087457,
+     "h": 0.073648
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.414269,
+     "cy": 0.886076,
+     "w": 0.078251,
+     "h": 0.057537
+    }
+   ],
+   "skip": false
+  },
+  "construction_ppe__image727.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:38:59",
+   "boxes": [],
+   "skip": false
+  },
+  "construction_ppe__image730.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:39:05",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.379747,
+     "cy": 0.897583,
+     "w": 0.059839,
+     "h": 0.069045
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.427503,
+     "cy": 0.848677,
+     "w": 0.056387,
+     "h": 0.065593
+    }
+   ],
+   "skip": false
+  },
+  "construction_ppe__image732.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:39:06",
+   "boxes": [],
+   "skip": false
+  },
+  "construction_ppe__image737.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:39:06",
+   "boxes": [],
+   "skip": false
+  },
+  "construction_ppe__image74.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:39:07",
+   "boxes": [],
+   "skip": false
+  },
+  "construction_ppe__image757.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:39:08",
+   "boxes": [],
+   "skip": false
+  },
+  "construction_ppe__image772.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:39:09",
+   "boxes": [],
+   "skip": false
+  },
+  "construction_ppe__image777.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:39:10",
+   "boxes": [],
+   "skip": false
+  },
+  "construction_ppe__image795.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:39:12",
+   "boxes": [],
+   "skip": false
+  },
+  "construction_ppe__image798.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:39:15",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.448216,
+     "cy": 0.932106,
+     "w": 0.143843,
+     "h": 0.087457
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.716916,
+     "cy": 0.936133,
+     "w": 0.144994,
+     "h": 0.088608
+    }
+   ],
+   "skip": false
+  },
+  "construction_ppe__image869.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:39:18",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.474108,
+     "cy": 0.714039,
+     "w": 0.149597,
+     "h": 0.148446
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.56099,
+     "cy": 0.660529,
+     "w": 0.157652,
+     "h": 0.13809
+    }
+   ],
+   "skip": false
+  },
+  "construction_ppe__image884.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:39:21",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.528769,
+     "cy": 0.699655,
+     "w": 0.134638,
+     "h": 0.144994
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.6542,
+     "cy": 0.747986,
+     "w": 0.141542,
+     "h": 0.140391
+    }
+   ],
+   "skip": false
+  },
+  "construction_ppe__image885.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:39:24",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.669735,
+     "cy": 0.741082,
+     "w": 0.149597,
+     "h": 0.124281
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.540852,
+     "cy": 0.706559,
+     "w": 0.115075,
+     "h": 0.144994
+    }
+   ],
+   "skip": false
+  },
+  "construction_ppe__image886.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:39:25",
+   "boxes": [],
+   "skip": false
+  },
+  "construction_ppe__image888.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:39:28",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.53855,
+     "cy": 0.680092,
+     "w": 0.181818,
+     "h": 0.151899
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.679517,
+     "cy": 0.740506,
+     "w": 0.189873,
+     "h": 0.150748
+    }
+   ],
+   "skip": false
+  },
+  "construction_ppe__image889.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:39:30",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.680092,
+     "cy": 0.711162,
+     "w": 0.158803,
+     "h": 0.144994
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.53107,
+     "cy": 0.684695,
+     "w": 0.176064,
+     "h": 0.142693
+    }
+   ],
+   "skip": false
+  },
+  "construction_ppe__image890.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:39:34",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.524166,
+     "cy": 0.66916,
+     "w": 0.157652,
+     "h": 0.132336
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.660529,
+     "cy": 0.715765,
+     "w": 0.172612,
+     "h": 0.131185
+    }
+   ],
+   "skip": false
+  },
+  "construction_ppe__image893.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:39:37",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.493096,
+     "cy": 0.666283,
+     "w": 0.141542,
+     "h": 0.131185
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.650173,
+     "cy": 0.703107,
+     "w": 0.121979,
+     "h": 0.117376
+    }
+   ],
+   "skip": false
+  },
+  "construction_ppe__image919.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:39:39",
+   "boxes": [],
+   "skip": false
+  },
+  "construction_ppe__image923.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:39:41",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.510357,
+     "cy": 0.470656,
+     "w": 0.054085,
+     "h": 0.06214
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.575949,
+     "cy": 0.47756,
+     "w": 0.051784,
+     "h": 0.069045
+    }
+   ],
+   "skip": false
+  },
+  "construction_ppe__image925.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:39:44",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.484465,
+     "cy": 0.493671,
+     "w": 0.050633,
+     "h": 0.078251
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.542002,
+     "cy": 0.485616,
+     "w": 0.055236,
+     "h": 0.069045
+    }
+   ],
+   "skip": false
+  },
+  "construction_ppe__image926.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:39:46",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.541427,
+     "cy": 0.490219,
+     "w": 0.065593,
+     "h": 0.069045
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.47641,
+     "cy": 0.494822,
+     "w": 0.059839,
+     "h": 0.057537
+    }
+   ],
+   "skip": false
+  },
+  "construction_ppe__image927.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:39:48",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.478711,
+     "cy": 0.493096,
+     "w": 0.057537,
+     "h": 0.065593
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.548907,
+     "cy": 0.504603,
+     "w": 0.069045,
+     "h": 0.070196
+    }
+   ],
+   "skip": false
+  },
+  "construction_ppe__image928.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:39:50",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.472957,
+     "cy": 0.503452,
+     "w": 0.048331,
+     "h": 0.070196
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.548331,
+     "cy": 0.514384,
+     "w": 0.051784,
+     "h": 0.075949
+    }
+   ],
+   "skip": false
+  },
+  "construction_ppe__image929.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:39:52",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.482739,
+     "cy": 0.533372,
+     "w": 0.058688,
+     "h": 0.070196
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.541427,
+     "cy": 0.52244,
+     "w": 0.049482,
+     "h": 0.073648
+    }
+   ],
+   "skip": false
+  },
+  "construction_ppe__image930.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:39:55",
+   "boxes": [],
+   "skip": false
+  },
+  "construction_ppe__image947.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:39:57",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.406214,
+     "cy": 0.721519,
+     "w": 0.193326,
+     "h": 0.151899
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.665132,
+     "cy": 0.760069,
+     "w": 0.174914,
+     "h": 0.116226
+    }
+   ],
+   "skip": false
+  },
+  "construction_ppe__image964.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:40:01",
+   "boxes": [],
+   "skip": false
+  },
+  "construction_ppe__image967.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:40:04",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.48389,
+     "cy": 0.451669,
+     "w": 0.051784,
+     "h": 0.090909
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.547756,
+     "cy": 0.462601,
+     "w": 0.050633,
+     "h": 0.078251
+    }
+   ],
+   "skip": false
+  },
+  "construction_ppe__image968.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:40:07",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.556962,
+     "cy": 0.455696,
+     "w": 0.069045,
+     "h": 0.098964
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.480437,
+     "cy": 0.445915,
+     "w": 0.067894,
+     "h": 0.090909
+    }
+   ],
+   "skip": false
+  },
+  "construction_ppe__image969.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:40:09",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.533372,
+     "cy": 0.445915,
+     "w": 0.063291,
+     "h": 0.079402
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.459148,
+     "cy": 0.441312,
+     "w": 0.064442,
+     "h": 0.065593
+    }
+   ],
+   "skip": false
+  },
+  "construction_ppe__image972.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:40:10",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.468354,
+     "cy": 0.468354,
+     "w": 0.073648,
+     "h": 0.09206
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.542578,
+     "cy": 0.456272,
+     "w": 0.063291,
+     "h": 0.067894
+    }
+   ],
+   "skip": false
+  },
+  "construction_ppe__image973.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:40:12",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.5,
+     "cy": 0.470081,
+     "w": 0.0771,
+     "h": 0.0771
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.595512,
+     "cy": 0.497699,
+     "w": 0.070196,
+     "h": 0.086306
+    }
+   ],
+   "skip": false
+  },
+  "construction_ppe__image974.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:40:14",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.514384,
+     "cy": 0.497123,
+     "w": 0.069045,
+     "h": 0.080552
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.598389,
+     "cy": 0.5,
+     "w": 0.075949,
+     "h": 0.100115
+    }
+   ],
+   "skip": false
+  },
+  "construction_ppe__image975.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:40:16",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.483314,
+     "cy": 0.510357,
+     "w": 0.085155,
+     "h": 0.088608
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.578826,
+     "cy": 0.505754,
+     "w": 0.069045,
+     "h": 0.072497
+    }
+   ],
+   "skip": false
+  },
+  "construction_ppe__image976.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:40:21",
+   "boxes": [
+    {
+     "cls": 4,
+     "unclear": false,
+     "cx": 0.594937,
+     "cy": 0.334868,
+     "w": 0.089758,
+     "h": 0.059839
+    }
+   ],
+   "skip": false
+  },
+  "construction_ppe__image977.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:40:24",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.475834,
+     "cy": 0.518412,
+     "w": 0.090909,
+     "h": 0.102417
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.581703,
+     "cy": 0.524741,
+     "w": 0.070196,
+     "h": 0.09206
+    }
+   ],
+   "skip": false
+  },
+  "construction_ppe__image978.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:40:26",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.604718,
+     "cy": 0.543153,
+     "w": 0.086306,
+     "h": 0.105869
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.481013,
+     "cy": 0.52244,
+     "w": 0.089758,
+     "h": 0.094361
+    }
+   ],
+   "skip": false
+  },
+  "construction_ppe__image979.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:40:28",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.504603,
+     "cy": 0.598964,
+     "w": 0.127733,
+     "h": 0.127733
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.591484,
+     "cy": 0.572497,
+     "w": 0.09206,
+     "h": 0.118527
+    }
+   ],
+   "skip": false
+  },
+  "construction_ppe__image980.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:40:30",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.565593,
+     "cy": 0.68527,
+     "w": 0.095512,
+     "h": 0.109321
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.450518,
+     "cy": 0.672612,
+     "w": 0.056387,
+     "h": 0.093211
+    }
+   ],
+   "skip": false
+  },
+  "construction_ppe__image981.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:40:36",
+   "boxes": [
+    {
+     "cls": 4,
+     "unclear": false,
+     "cx": 0.31588,
+     "cy": 0.374568,
+     "w": 0.102417,
+     "h": 0.065593
+    },
+    {
+     "cls": 4,
+     "unclear": false,
+     "cx": 0.517261,
+     "cy": 0.341772,
+     "w": 0.109321,
+     "h": 0.036824
+    }
+   ],
+   "skip": false
+  },
+  "construction_ppe__image983.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:40:43",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.449942,
+     "cy": 0.740506,
+     "w": 0.082854,
+     "h": 0.134638
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.534522,
+     "cy": 0.718642,
+     "w": 0.081703,
+     "h": 0.116226
+    }
+   ],
+   "skip": false
+  },
+  "construction_ppe__image984.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:40:45",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.526467,
+     "cy": 0.707135,
+     "w": 0.093211,
+     "h": 0.104718
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.463751,
+     "cy": 0.756617,
+     "w": 0.078251,
+     "h": 0.143843
+    }
+   ],
+   "skip": false
+  },
+  "construction_ppe__image985.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:40:46",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.440736,
+     "cy": 0.754315,
+     "w": 0.098964,
+     "h": 0.125432
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.541427,
+     "cy": 0.744534,
+     "w": 0.0771,
+     "h": 0.112773
+    }
+   ],
+   "skip": false
+  },
+  "construction_ppe__image986.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:40:48",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.570196,
+     "cy": 0.782509,
+     "w": 0.093211,
+     "h": 0.135788
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.423475,
+     "cy": 0.731876,
+     "w": 0.126582,
+     "h": 0.119678
+    }
+   ],
+   "skip": false
+  },
+  "construction_ppe__image987.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:40:50",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.413694,
+     "cy": 0.746835,
+     "w": 0.086306,
+     "h": 0.10817
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.552359,
+     "cy": 0.804373,
+     "w": 0.101266,
+     "h": 0.161105
+    }
+   ],
+   "skip": false
+  },
+  "construction_ppe__image990.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:40:51",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.414845,
+     "cy": 0.791139,
+     "w": 0.097814,
+     "h": 0.132336
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.565017,
+     "cy": 0.806099,
+     "w": 0.096663,
+     "h": 0.148446
+    }
+   ],
+   "skip": false
+  },
+  "construction_ppe__image991.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:40:53",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.428654,
+     "cy": 0.840046,
+     "w": 0.095512,
+     "h": 0.172612
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.559839,
+     "cy": 0.815305,
+     "w": 0.116226,
+     "h": 0.157652
+    }
+   ],
+   "skip": false
+  },
+  "construction_ppe__image994.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:40:54",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.398159,
+     "cy": 0.846375,
+     "w": 0.121979,
+     "h": 0.162255
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.58458,
+     "cy": 0.895857,
+     "w": 0.133487,
+     "h": 0.16916
+    }
+   ],
+   "skip": false
+  },
+  "sh17__pexels-photo-11765538.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:40:55",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-12902868.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:40:57",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-12902909.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:40:58",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-12903128.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:40:59",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-12903180.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:41:00",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-13105426.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:41:02",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-13801626.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:41:03",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-14012616.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:41:05",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-14012678.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:41:08",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-14054493.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:41:11",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-14118227.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:41:12",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-14189337.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:41:13",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-14189341.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:41:14",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-14189343.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:41:15",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-1467588.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:41:15",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-15483316.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:41:17",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-16144870.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:41:25",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.64346,
+     "cy": 0.794377,
+     "w": 0.046414,
+     "h": 0.083565
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.598312,
+     "cy": 0.765256,
+     "w": 0.043882,
+     "h": 0.101291
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.81308,
+     "cy": 0.883007,
+     "w": 0.058228,
+     "h": 0.124082
+    }
+   ],
+   "skip": false
+  },
+  "sh17__pexels-photo-1638882.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:41:26",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-3184182.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:41:27",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-3194524.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:41:30",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-3747152.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:41:32",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-3760778.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:41:33",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-3770099.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:41:34",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-3791116.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:41:35",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-3791123.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:41:36",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-3791126.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:41:37",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-3817791.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:41:37",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-3817793.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:41:38",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-3818938.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:41:39",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-3823218.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:41:40",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-3823225.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:41:41",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-3831159.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:41:42",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-3844533.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:41:43",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-3846033.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:41:43",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-3846042.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:41:44",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-3846129.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:41:45",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-3846249.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:41:46",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-3846251.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:41:46",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-3846508.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:41:47",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-3855341.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:41:48",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-3855482.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:41:49",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-3856087.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:41:49",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-3863787.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:41:50",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-3863788.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:41:51",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-3884133.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:41:51",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-3884140.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:41:52",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-3931391.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:41:52",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-3957989.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:41:53",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-3957993.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:41:53",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-3966269.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:41:54",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-3975647.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:41:54",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-4021800.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:41:55",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-4050220.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:41:55",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-4173263.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:41:56",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-4173290.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:41:56",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-4219103.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:41:57",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-4219651.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:41:58",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-4254168.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:41:59",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-4254170.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:41:59",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-4307817.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:42:00",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-4348205.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:42:00",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-4353597.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:42:01",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-4473489.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:42:02",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-4473496.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:42:02",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-4476634.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:42:03",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-4480795.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:42:14",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.284181,
+     "cy": 0.824511,
+     "w": 0.09496,
+     "h": 0.070196
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.362739,
+     "cy": 0.76985,
+     "w": 0.072515,
+     "h": 0.055236
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.492231,
+     "cy": 0.793441,
+     "w": 0.065609,
+     "h": 0.058688
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.639851,
+     "cy": 0.834292,
+     "w": 0.067336,
+     "h": 0.059839
+    }
+   ],
+   "skip": false
+  },
+  "sh17__pexels-photo-4480799.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:42:04",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-4480982.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:42:21",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.620859,
+     "cy": 0.892405,
+     "w": 0.115679,
+     "h": 0.049482
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.137424,
+     "cy": 0.89183,
+     "w": 0.126038,
+     "h": 0.055236
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.231521,
+     "cy": 0.803222,
+     "w": 0.110499,
+     "h": 0.048331
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.336841,
+     "cy": 0.746835,
+     "w": 0.079421,
+     "h": 0.059839
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.457699,
+     "cy": 0.751438,
+     "w": 0.062156,
+     "h": 0.050633
+    }
+   ],
+   "skip": false
+  },
+  "sh17__pexels-photo-4480986.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:42:25",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.409356,
+     "cy": 0.827388,
+     "w": 0.086328,
+     "h": 0.075949
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.209076,
+     "cy": 0.873993,
+     "w": 0.107046,
+     "h": 0.067894
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.08649,
+     "cy": 0.967204,
+     "w": 0.110499,
+     "h": 0.063291
+    }
+   ],
+   "skip": false
+  },
+  "sh17__pexels-photo-4480988.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:42:33",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.446835,
+     "cy": 0.839958,
+     "w": 0.08692,
+     "h": 0.091162
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.352743,
+     "cy": 0.635477,
+     "w": 0.04557,
+     "h": 0.089896
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.268776,
+     "cy": 0.631045,
+     "w": 0.049789,
+     "h": 0.098759
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.138397,
+     "cy": 0.832995,
+     "w": 0.067511,
+     "h": 0.09496
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.200422,
+     "cy": 0.715244,
+     "w": 0.088608,
+     "h": 0.079767
+    }
+   ],
+   "skip": false
+  },
+  "sh17__pexels-photo-4481260.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:42:40",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.388186,
+     "cy": 0.7412,
+     "w": 0.028692,
+     "h": 0.053178
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.421097,
+     "cy": 0.834261,
+     "w": 0.037131,
+     "h": 0.056976
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.493671,
+     "cy": 0.744998,
+     "w": 0.03038,
+     "h": 0.065839
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.536709,
+     "cy": 0.783615,
+     "w": 0.032068,
+     "h": 0.064573
+    }
+   ],
+   "skip": false
+  },
+  "sh17__pexels-photo-4481530.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:42:44",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.367089,
+     "cy": 0.781716,
+     "w": 0.037131,
+     "h": 0.050646
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.37173,
+     "cy": 0.701316,
+     "w": 0.036287,
+     "h": 0.044315
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.460338,
+     "cy": 0.862749,
+     "w": 0.054852,
+     "h": 0.05571
+    }
+   ],
+   "skip": false
+  },
+  "sh17__pexels-photo-4483614.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:42:50",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.155553,
+     "cy": 0.842348,
+     "w": 0.075968,
+     "h": 0.06214
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.29195,
+     "cy": 0.826237,
+     "w": 0.079421,
+     "h": 0.057537
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.60791,
+     "cy": 0.863636,
+     "w": 0.058703,
+     "h": 0.056387
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.676108,
+     "cy": 0.868239,
+     "w": 0.046617,
+     "h": 0.06099
+    }
+   ],
+   "skip": false
+  },
+  "sh17__pexels-photo-4484149.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:42:50",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-4487421.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:42:51",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-4491459.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:42:53",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-4491493.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:42:53",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-4491881.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:42:54",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-4492069.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:42:55",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-4492121.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:42:56",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-4559616.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:42:57",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-4559617.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:42:57",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-4559620.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:42:58",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-4559737.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:42:59",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-4559746.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:42:59",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-4559752.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:43:00",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-4559766.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:43:00",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-4560161.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:43:01",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-4560164.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:43:02",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-4570754.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:43:03",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-4570781.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:43:03",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-4620632.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:43:04",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-4623367.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:43:05",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-4687173.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:43:06",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-4737988.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:43:07",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-4888892.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:43:08",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-4981795.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:43:09",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-4981800.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:43:09",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-5025638.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:43:10",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-5025643.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:43:11",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-5061280.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:43:13",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-5089174.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:43:13",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-5089184.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:43:14",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-5230960.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:43:15",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-5231055.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:43:15",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-5301744.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:43:16",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-5301745.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:43:17",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-5301751.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:43:17",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-5325109.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:43:18",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-5409663.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:43:19",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-5409679.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:43:20",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-5409686.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:43:21",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-5409695.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:43:22",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-5409718.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:43:23",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-5409762.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:43:23",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-5409766.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:43:24",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-5410089.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:43:24",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-5410118.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:43:25",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-5413726.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:43:26",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-5413994.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:43:27",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-5452197.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:43:27",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-5466226.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:43:28",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-5493667.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:43:29",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-5493668.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:43:30",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-5493674.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:43:30",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-5647566.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:43:31",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-5648455.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:43:32",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-5668764.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:43:33",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-5673519.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:43:34",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-5684450.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:43:35",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-5691557.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:43:35",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-5691610.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:43:36",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-5710788.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:43:37",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-5710847.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:43:38",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-5710870.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:43:38",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-5711086.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:43:39",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-5720980.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:43:40",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-5720995.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:43:40",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-5726709.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:45:25",
+   "boxes": [
+    {
+     "cls": 4,
+     "unclear": false,
+     "cx": 0.473989,
+     "cy": 0.329114,
+     "w": 0.786587,
+     "h": 0.163406
+    }
+   ],
+   "skip": false
+  },
+  "sh17__pexels-photo-5726785.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:45:28",
+   "boxes": [
+    {
+     "cls": 4,
+     "unclear": false,
+     "cx": 0.481435,
+     "cy": 0.376981,
+     "w": 0.346835,
+     "h": 0.214534
+    }
+   ],
+   "skip": false
+  },
+  "sh17__pexels-photo-5726838.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:45:30",
+   "boxes": [
+    {
+     "cls": 4,
+     "unclear": false,
+     "cx": 0.707173,
+     "cy": 0.349226,
+     "w": 0.27173,
+     "h": 0.297046
+    }
+   ],
+   "skip": false
+  },
+  "sh17__pexels-photo-5760875.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:45:31",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-5831257.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:45:33",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-5845965.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:45:35",
+   "boxes": [
+    {
+     "cls": 4,
+     "unclear": false,
+     "cx": 0.466332,
+     "cy": 0.272727,
+     "w": 0.131218,
+     "h": 0.034522
+    }
+   ],
+   "skip": false
+  },
+  "sh17__pexels-photo-5845970.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:45:38",
+   "boxes": [
+    {
+     "cls": 4,
+     "unclear": false,
+     "cx": 0.52616,
+     "cy": 0.403773,
+     "w": 0.068354,
+     "h": 0.069638
+    }
+   ],
+   "skip": false
+  },
+  "sh17__pexels-photo-5905902.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:45:39",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-5920628.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:45:40",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-5953687.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:45:41",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-5973998.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:45:41",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-5974292.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:45:42",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-5998449.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:45:43",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-5998494.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:45:44",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-6001558.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:45:45",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-6098070.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:45:46",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-6128986.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:45:47",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-6129119.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:45:48",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-6129246.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:45:49",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-6129436.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:45:49",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-6129446.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:45:50",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-6129585.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:45:51",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-6129645.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:45:52",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-6169589.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:45:52",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-6195121.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:45:54",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-6195288.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:45:54",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-6195292.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:45:55",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-6196687.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:45:56",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-6197117.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:45:57",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-6197120.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:45:58",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-6197124.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:45:58",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-6205479.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:45:59",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-6205492.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:46:00",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-6205510.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:46:01",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-6205720.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:46:01",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-6205741.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:46:02",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-6205769.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:46:02",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-6231846.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:46:03",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-6232006.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:46:03",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-6232024.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:46:04",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-6303556.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:46:04",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-6340799.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:46:05",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-6347936.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:46:06",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-6347975.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:46:06",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-6393023.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:46:07",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-6449043.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:46:08",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-6474460.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:46:12",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-6474496.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:46:14",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-6565751.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:46:15",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-6598172.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:46:16",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-6611180.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:47:02",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.121133,
+     "cy": 0.908516,
+     "w": 0.242267,
+     "h": 0.109321
+    }
+   ],
+   "skip": false
+  },
+  "sh17__pexels-photo-6611205.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:47:03",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-6611300.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:47:05",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-6711640.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:47:07",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-6711655.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:47:08",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-6790032.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:47:13",
+   "boxes": [
+    {
+     "cls": 4,
+     "unclear": false,
+     "cx": 0.479281,
+     "cy": 0.395282,
+     "w": 0.274522,
+     "h": 0.065593
+    }
+   ],
+   "skip": false
+  },
+  "sh17__pexels-photo-6790037.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:47:14",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-6790053.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:47:16",
+   "boxes": [
+    {
+     "cls": 4,
+     "unclear": false,
+     "cx": 0.717546,
+     "cy": 0.289413,
+     "w": 0.177835,
+     "h": 0.125432
+    }
+   ],
+   "skip": false
+  },
+  "sh17__pexels-photo-6790108.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:47:18",
+   "boxes": [
+    {
+     "cls": 4,
+     "unclear": false,
+     "cx": 0.51308,
+     "cy": 0.267838,
+     "w": 0.104641,
+     "h": 0.086033
+    }
+   ],
+   "skip": false
+  },
+  "sh17__pexels-photo-6835303.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:47:19",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-6837637.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:47:20",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-6912833.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:47:21",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-6912876.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:47:22",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-6913732.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:47:23",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-6914340.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:47:23",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-6937430.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:47:24",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-6961110.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:47:29",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.491139,
+     "cy": 0.686756,
+     "w": 0.021941,
+     "h": 0.030387
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.524895,
+     "cy": 0.684223,
+     "w": 0.032068,
+     "h": 0.025323
+    }
+   ],
+   "skip": false
+  },
+  "sh17__pexels-photo-6961120.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:47:31",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-6961122.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:47:31",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-7014463.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:47:32",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-7014467.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:47:33",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-7015286.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:47:34",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-7018655.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:47:34",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-7035853.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:47:35",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-7065266.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:47:35",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-7065269.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:47:36",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-7065278.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:47:36",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-7088538.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:47:37",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-7089337.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:47:37",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-7148004.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:47:38",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-7181115.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:47:38",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-7181189.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:47:39",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-7190629.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:47:39",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-7190632.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:47:40",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-7221090.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:47:41",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-7222328.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:47:41",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-7256874.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:47:41",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-7282661.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:47:42",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-7388927.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:47:42",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-7388933.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:47:43",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-7388971.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:47:43",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-7388976.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:47:44",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-7388982.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:47:44",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-7389092.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:47:45",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-7389093.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:47:45",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-7437088.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:47:45",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-7437495.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:47:46",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-7438091.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:47:46",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-7438103.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:47:47",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-7441081.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:47:47",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-7464688.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:47:48",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-7484163.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:47:48",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-7492582.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:47:48",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-7492878.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:47:49",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-7550312.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:47:50",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-7579108.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:47:50",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-7579189.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:47:51",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-7640484.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:47:51",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-7643786.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:47:53",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-7643798.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:47:54",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-7643856.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:47:54",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-7643872.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:47:55",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-7651575.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:47:55",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-7651657.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:47:56",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-7651928.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:47:57",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-7652058.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:47:57",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-7652389.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:47:58",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-7674606.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:47:59",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-7690082.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:48:00",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-7690161.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:48:00",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-7691741.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:48:01",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-7698907.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:48:02",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-7793641.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:48:02",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-7845067.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:48:03",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-7888725.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:48:04",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-7925793.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:48:04",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-7925808.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:48:05",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-7971165.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:48:06",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-8067821.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:48:07",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-8067889.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:48:07",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-8068070.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:48:08",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-8101507.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:48:09",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-8134104.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:48:09",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-8192007.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:48:10",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-8353786.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:48:10",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-8424516.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:48:11",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-8424574.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:48:12",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-8488028.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:48:12",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-8538703.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:48:13",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-8546024.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:48:14",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-8547773.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:48:14",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-8682777.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:48:15",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-8820177.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:48:23",
+   "boxes": [
+    {
+     "cls": 4,
+     "unclear": false,
+     "cx": 0.479281,
+     "cy": 0.226697,
+     "w": 0.219272,
+     "h": 0.064442
+    }
+   ],
+   "skip": false
+  },
+  "sh17__pexels-photo-8820184.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:48:24",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-8821022.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:48:25",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-8821536.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:48:27",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-8821541.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:48:30",
+   "boxes": [
+    {
+     "cls": 4,
+     "unclear": false,
+     "cx": 0.518129,
+     "cy": 0.39183,
+     "w": 0.110499,
+     "h": 0.035673
+    }
+   ],
+   "skip": false
+  },
+  "sh17__pexels-photo-8829875.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:48:31",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-8830274.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:48:33",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-8837740.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:48:35",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-8853474.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:48:36",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-8867272.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:48:37",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-8938645.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:48:38",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-8961109.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:48:38",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-8961700.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:48:46",
+   "boxes": [
+    {
+     "cls": 4,
+     "unclear": false,
+     "cx": 0.651937,
+     "cy": 0.328539,
+     "w": 0.153663,
+     "h": 0.063291
+    }
+   ],
+   "skip": false
+  },
+  "sh17__pexels-photo-8985462.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:48:48",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-9062781.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:48:49",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-9063381.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:48:51",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-9063394.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:48:52",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-9063395.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:48:53",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-9068370.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:48:54",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-9242206.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:49:02",
+   "boxes": [
+    {
+     "cls": 4,
+     "unclear": false,
+     "cx": 0.335443,
+     "cy": 0.281122,
+     "w": 0.15443,
+     "h": 0.087298
+    }
+   ],
+   "skip": false
+  },
+  "sh17__pexels-photo-9242852.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:49:06",
+   "boxes": [
+    {
+     "cls": 4,
+     "unclear": false,
+     "cx": 0.281857,
+     "cy": 0.278592,
+     "w": 0.183966,
+     "h": 0.132845
+    },
+    {
+     "cls": 4,
+     "unclear": false,
+     "cx": 0.77384,
+     "cy": 0.291244,
+     "w": 0.131646,
+     "h": 0.140436
+    }
+   ],
+   "skip": false
+  },
+  "sh17__pexels-photo-9301743.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:49:07",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-9301754.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:49:08",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-9304554.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:49:09",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-9363112.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:49:09",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-9363119.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:49:10",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-9363127.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:49:11",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-9870141.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:49:11",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-9870154.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:49:12",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-9870157.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:49:12",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-9870160.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:49:13",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-9870234.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:49:13",
+   "boxes": [],
+   "skip": false
+  },
+  "chv__ppe_0060.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:49:18",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.680583,
+     "cy": 0.888377,
+     "w": 0.222809,
+     "h": 0.069045
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.376017,
+     "cy": 0.89931,
+     "w": 0.149138,
+     "h": 0.081703
+    }
+   ],
+   "skip": false
+  },
+  "chv__ppe_0061.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:49:19",
+   "boxes": [],
+   "skip": false
+  },
+  "chv__ppe_0097.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:49:20",
+   "boxes": [],
+   "skip": false
+  },
+  "chv__ppe_0098.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:49:25",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.697468,
+     "cy": 0.940506,
+     "w": 0.012658,
+     "h": 0.044557
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.655696,
+     "cy": 0.946582,
+     "w": 0.021941,
+     "h": 0.040506
+    }
+   ],
+   "skip": false
+  },
+  "chv__ppe_0099.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:49:28",
+   "boxes": [
+    {
+     "cls": 4,
+     "unclear": false,
+     "cx": 0.620675,
+     "cy": 0.33206,
+     "w": 0.272574,
+     "h": 0.11953
+    }
+   ],
+   "skip": false
+  },
+  "chv__ppe_0181.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:49:28",
+   "boxes": [],
+   "skip": false
+  },
+  "chv__ppe_0182.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:49:29",
+   "boxes": [],
+   "skip": false
+  },
+  "chv__ppe_0222.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:49:34",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.364135,
+     "cy": 0.861435,
+     "w": 0.075105,
+     "h": 0.068444
+    }
+   ],
+   "skip": false
+  },
+  "chv__ppe_0814.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:49:46",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.096203,
+     "cy": 0.798196,
+     "w": 0.062447,
+     "h": 0.074866
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.037975,
+     "cy": 0.767742,
+     "w": 0.065823,
+     "h": 0.074866
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.268354,
+     "cy": 0.738557,
+     "w": 0.043882,
+     "h": 0.064715
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.339662,
+     "cy": 0.705565,
+     "w": 0.049789,
+     "h": 0.041874
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.904219,
+     "cy": 0.792486,
+     "w": 0.080169,
+     "h": 0.060908
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.859072,
+     "cy": 0.751246,
+     "w": 0.055696,
+     "h": 0.059639
+    }
+   ],
+   "skip": false
+  },
+  "chv__ppe_0825.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:49:51",
+   "boxes": [
+    {
+     "cls": 4,
+     "unclear": false,
+     "cx": 0.362765,
+     "cy": 0.271001,
+     "w": 0.143165,
+     "h": 0.113924
+    }
+   ],
+   "skip": false
+  },
+  "chv__ppe_0831.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:49:56",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.825738,
+     "cy": 0.805193,
+     "w": 0.043038,
+     "h": 0.05076
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.736709,
+     "cy": 0.785524,
+     "w": 0.055696,
+     "h": 0.054567
+    }
+   ],
+   "skip": false
+  },
+  "chv__ppe_0837.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:50:13",
+   "boxes": [
+    {
+     "cls": 4,
+     "unclear": false,
+     "cx": 0.609705,
+     "cy": 0.668987,
+     "w": 0.04135,
+     "h": 0.020253
+    },
+    {
+     "cls": 4,
+     "unclear": false,
+     "cx": 0.456962,
+     "cy": 0.626582,
+     "w": 0.02616,
+     "h": 0.024051
+    },
+    {
+     "cls": 4,
+     "unclear": false,
+     "cx": 0.280169,
+     "cy": 0.347468,
+     "w": 0.028692,
+     "h": 0.022785
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.294515,
+     "cy": 0.615823,
+     "w": 0.028692,
+     "h": 0.048101
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.267089,
+     "cy": 0.641772,
+     "w": 0.02616,
+     "h": 0.039241
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.230802,
+     "cy": 0.553165,
+     "w": 0.037975,
+     "h": 0.044304
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.18692,
+     "cy": 0.55,
+     "w": 0.024473,
+     "h": 0.035443
+    }
+   ],
+   "skip": false
+  },
+  "chv__ppe_0850.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:50:14",
+   "boxes": [],
+   "skip": false
+  },
+  "chv__ppe_0857.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:50:16",
+   "boxes": [],
+   "skip": false
+  },
+  "chv__ppe_0862.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:50:26",
+   "boxes": [
+    {
+     "cls": 4,
+     "unclear": false,
+     "cx": 0.435443,
+     "cy": 0.5,
+     "w": 0.040506,
+     "h": 0.043605
+    },
+    {
+     "cls": 4,
+     "unclear": false,
+     "cx": 0.524051,
+     "cy": 0.508032,
+     "w": 0.042194,
+     "h": 0.059669
+    },
+    {
+     "cls": 4,
+     "unclear": false,
+     "cx": 0.221941,
+     "cy": 0.511475,
+     "w": 0.032068,
+     "h": 0.043605
+    },
+    {
+     "cls": 4,
+     "unclear": false,
+     "cx": 0.179747,
+     "cy": 0.397874,
+     "w": 0.042194,
+     "h": 0.050489
+    }
+   ],
+   "skip": false
+  },
+  "chv__ppe_0887.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:50:27",
+   "boxes": [],
+   "skip": false
+  },
+  "chv__ppe_0904.jpg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:50:39",
+   "boxes": [
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.350211,
+     "cy": 0.859711,
+     "w": 0.054008,
+     "h": 0.111827
+    },
+    {
+     "cls": 5,
+     "unclear": false,
+     "cx": 0.551055,
+     "cy": 0.870273,
+     "w": 0.047257,
+     "h": 0.095674
+    }
+   ],
+   "skip": false
+  },
+  "sh17__pexels-photo-6611207.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:50:50",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-6611375.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:50:51",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-6711648.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:50:55",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-6764943.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:50:56",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-7652050.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:50:57",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-7652144.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:50:58",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-7658429.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:51:00",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-7682463.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:51:05",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-7690094.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:51:06",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-7690163.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:51:06",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-7698798.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:51:07",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-7728016.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:51:08",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-7793695.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:51:09",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-7845240.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:51:09",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-7888763.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:51:10",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-7925802.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:51:11",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-7925815.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:51:11",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-7971168.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:51:12",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-8067886.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:51:12",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-8067931.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:51:13",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-8101496.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:51:13",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-8113775.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:51:14",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-8165280.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:51:14",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-8192247.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:51:15",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-8353821.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:51:15",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-8424570.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:51:16",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-8424584.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:51:19",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-8518878.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:51:19",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-8545887.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:51:20",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-8547227.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:51:20",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-8554386.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:51:21",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-8691838.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:51:21",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-9077352.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:51:22",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-9077370.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:51:22",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-9077988.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:51:23",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-9077996.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:51:23",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-9078000.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:51:23",
+   "boxes": [],
+   "skip": false
+  },
+  "sh17__pexels-photo-9078001.jpeg": {
+   "reviewer": "Đình Huy",
+   "time": "2026-11-30T18:51:29",
+   "boxes": [],
+   "skip": false
+  }
+ }
+}

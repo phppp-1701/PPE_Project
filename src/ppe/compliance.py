@@ -231,7 +231,12 @@ class Compliance:
             # Quay lưng: pose có thể đoán "mắt" ở sau gáy, nhưng vai COCO bị ngược (vai trái ở bên trái ảnh).
             # Nhìn về camera thì vai trái (5) ở bên phải ảnh so với vai phải (6).
             back = kps[5][2] >= c and kps[6][2] >= c and kps[5][0] < kps[6][0]
-            return kps[1][2] >= c and kps[2][2] >= c and not back
+            eyes = kps[1][2] >= c and kps[2][2] >= c
+            if g.get("profile"):
+                # K1 (SSRC 30/11/2026): mặt nghiêng, thấy một mắt và mũi, như điều kiện cắt ảnh của bộ phân loại
+                # (parts.eye_profile_box). Vắng khóa = chỉ nhận hai mắt (r5).
+                eyes = eyes or (kps[0][2] >= c and (kps[1][2] >= c or kps[2][2] >= c))
+            return eyes and not back
         if name == "helmet":
             if not any(kps[i][2] >= c for i in range(5)):
                 return False

@@ -7,7 +7,7 @@ Ghi thời gian từng bước (ms) cho mỗi khung.
 
 import time
 
-from . import ROOT, load_config
+from . import MISSING, ROOT, UNKNOWN, load_config
 from .association import Associator
 from .compliance import Compliance
 from .detector import Detector
@@ -40,6 +40,9 @@ class Pipeline:
         self.parts_new_track = bool((self.cfg.get("part_cls") or {}).get("run_on_new_track"))   # khóa P3, vắng = như cuối 4
         self.associator = Associator(self.cfg) if self.stage >= 2 else None
         self.compliance = Compliance(self.cfg) if self.stage >= 3 else None
+        # Chỉ cho phân tích hậu kiểm (ablation SSRC, 30/11/2026): hai trạng thái, mọi Chưa xác định coi là Thiếu sau bước
+        # trạng thái. Vắng khóa / false = hành vi r5.
+        self.unknown_as_missing = bool((self.cfg.get("compliance") or {}).get("unknown_as_missing"))
         hold = (self.cfg.get("display") or {}).get("hold_s")          # A2: chỉ để vẽ
         self.display = DisplaySmoother(hold) if self.stage >= 3 and hold is not None else None
         if self.stage >= 4:
@@ -83,6 +86,11 @@ class Pipeline:
         if self.stage >= 3:
             self.compliance.weak = getattr(self.detector, "weak", [])   # F2: hộp PPE điểm thấp của khung này
             out["states"] = timed("compliance", self.compliance, out["tracks"], out["assoc"], frame.shape, self.required, t)
+            if self.unknown_as_missing:
+                for st in out["states"].values():
+                    for v in st.values():
+                        if v.get("state") == UNKNOWN:
+                            v["state"] = MISSING
             if self.display is not None:
                 out["display"] = self.display(t, out["states"])     # A2: trạng thái để vẽ, không dùng cho sự kiện
         if self.stage >= 4:

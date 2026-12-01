@@ -1,0 +1,252 @@
+{
+ "note": "Tập test 1.630 ảnh sau duyệt mù (Hoàng Phương, 1.405 hộp găng/kính/ủng; không xem dự đoán)",
+ "ap": {
+  "person": {
+   "gt": 3178,
+   "c6_ft": {
+    "map50": 0.9212,
+    "map50_95": 0.6666,
+    "ci50": [
+     0.9049,
+     0.9379
+    ]
+   },
+   "c6_ft_zoom": {
+    "map50": 0.9212,
+    "map50_95": 0.6666,
+    "ci50": [
+     0.9049,
+     0.9379
+    ]
+   }
+  },
+  "helmet": {
+   "gt": 913,
+   "c6_ft": {
+    "map50": 0.8572,
+    "map50_95": 0.466,
+    "ci50": [
+     0.7737,
+     0.9157
+    ]
+   },
+   "c6_ft_zoom": {
+    "map50": 0.8572,
+    "map50_95": 0.4661,
+    "ci50": [
+     0.7737,
+     0.9157
+    ]
+   }
+  },
+  "vest": {
+   "gt": 613,
+   "c6_ft": {
+    "map50": 0.8235,
+    "map50_95": 0.4673,
+    "ci50": [
+     0.7612,
+     0.8831
+    ]
+   },
+   "c6_ft_zoom": {
+    "map50": 0.8235,
+    "map50_95": 0.4673,
+    "ci50": [
+     0.7612,
+     0.8831
+    ]
+   }
+  },
+  "gloves": {
+   "gt": 704,
+   "c6_ft": {
+    "map50": 0.7138,
+    "map50_95": 0.3847,
+    "ci50": [
+     0.6259,
+     0.781
+    ]
+   },
+   "c6_ft_zoom": {
+    "map50": 0.7517,
+    "map50_95": 0.405,
+    "ci50": [
+     0.6751,
+     0.8091
+    ]
+   }
+  },
+  "goggles": {
+   "gt": 112,
+   "c6_ft": {
+    "map50": 0.564,
+    "map50_95": 0.2509,
+    "ci50": [
+     0.4498,
+     0.6849
+    ]
+   },
+   "c6_ft_zoom": {
+    "map50": 0.5534,
+    "map50_95": 0.2432,
+    "ci50": [
+     0.438,
+     0.6691
+    ]
+   }
+  },
+  "boots": {
+   "gt": 396,
+   "c6_ft": {
+    "map50": 0.6576,
+    "map50_95": 0.2529,
+    "ci50": [
+     0.3287,
+     0.8393
+    ]
+   },
+   "c6_ft_zoom": {
+    "map50": 0.6817,
+    "map50_95": 0.2607,
+    "ci50": [
+     0.356,
+     0.8566
+    ]
+   }
+  }
+ },
+ "groups": {
+  "gloves|ro": {
+   "n": 704,
+   "side960_median": 62.7,
+   "small_lt16": 0.105,
+   "sharp_median": 805.5,
+   "blurry_lt100": 0.161,
+   "dE_median": 26.0,
+   "low_contrast_dE_lt15": 0.251,
+   "edge": 0.021,
+   "overlap_gt30": 0.173,
+   "detected": 0.741
+  },
+  "gloves|qua_kho": {
+   "n": 119,
+   "side960_median": 38.2,
+   "small_lt16": 0.218,
+   "sharp_median": 149.6,
+   "blurry_lt100": 0.445,
+   "dE_median": 19.6,
+   "low_contrast_dE_lt15": 0.294,
+   "edge": 0.042,
+   "overlap_gt30": 0.185,
+   "detected": 0.37
+  },
+  "gloves|khong_phai": {
+   "n": 64,
+   "side960_median": 50.0,
+   "small_lt16": 0.141,
+   "sharp_median": 964.0,
+   "blurry_lt100": 0.25,
+   "dE_median": 26.2,
+   "low_contrast_dE_lt15": 0.25,
+   "edge": 0.047,
+   "overlap_gt30": 0.312,
+   "detected": 0.359
+  },
+  "goggles|ro": {
+   "n": 112,
+   "side960_median": 68.5,
+   "small_lt16": 0.0,
+   "sharp_median": 1084.1,
+   "blurry_lt100": 0.045,
+   "dE_median": 25.0,
+   "low_contrast_dE_lt15": 0.214,
+   "edge": 0.0,
+   "overlap_gt30": 0.366,
+   "detected": 0.643
+  },
+  "goggles|qua_kho": {
+   "n": 1,
+   "side960_median": 47.2,
+   "small_lt16": 0.0,
+   "sharp_median": 86.7,
+   "blurry_lt100": 1.0,
+   "dE_median": 25.1,
+   "low_contrast_dE_lt15": 0.0,
+   "edge": 0.0,
+   "overlap_gt30": 1.0,
+   "detected": 0.0
+  },
+  "boots|ro": {
+   "n": 396,
+   "side960_median": 62.8,
+   "small_lt16": 0.02,
+   "sharp_median": 474.6,
+   "blurry_lt100": 0.131,
+   "dE_median": 30.9,
+   "low_contrast_dE_lt15": 0.194,
+   "edge": 0.013,
+   "overlap_gt30": 0.025,
+   "detected": 0.747
+  },
+  "boots|qua_kho": {
+   "n": 7,
+   "side960_median": 36.4,
+   "small_lt16": 0.143,
+   "sharp_median": 390.1,
+   "blurry_lt100": 0.0,
+   "dE_median": 41.9,
+   "low_contrast_dE_lt15": 0.0,
+   "edge": 0.0,
+   "overlap_gt30": 0.143,
+   "detected": 0.286
+  },
+  "boots|khong_phai": {
+   "n": 2,
+   "side960_median": 23.3,
+   "small_lt16": 0.0,
+   "sharp_median": 1184.2,
+   "blurry_lt100": 0.0,
+   "dE_median": 13.5,
+   "low_contrast_dE_lt15": 0.5,
+   "edge": 0.0,
+   "overlap_gt30": 0.0,
+   "detected": 0.0
+  }
+ },
+ "errors": {
+  "gloves": {
+   "conf": 0.3,
+   "gt": 704,
+   "tp_gt": 522,
+   "miss_no_box": 152,
+   "miss_loc": 30,
+   "preds": 676,
+   "false_preds": 162,
+   "recall": 0.741,
+   "precision": 0.76
+  },
+  "goggles": {
+   "conf": 0.15,
+   "gt": 112,
+   "tp_gt": 72,
+   "miss_no_box": 32,
+   "miss_loc": 8,
+   "preds": 149,
+   "false_preds": 77,
+   "recall": 0.643,
+   "precision": 0.483
+  },
+  "boots": {
+   "conf": 0.15,
+   "gt": 396,
+   "tp_gt": 296,
+   "miss_no_box": 77,
+   "miss_loc": 23,
+   "preds": 645,
+   "false_preds": 350,
+   "recall": 0.747,
+   "precision": 0.457
+  }
+ }
+}

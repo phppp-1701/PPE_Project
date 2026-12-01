@@ -158,3 +158,17 @@ outputs/results/close_eval/final/holdout_viewer/
 !outputs/train/yolo11s_ppe6_c8_ft/results.csv
 !outputs/train/yolo11s_ppe6_c8_ft/run_info.json
 !outputs/train/yolo11s_ppe6_c8_ft/smoke_check.json
+
+# Sửa bài SSRC (30/11-01/12/2026): nhãn kính/ủng test của người (gán tay, duyệt mù, gán lại theo từng người) và kết quả nhỏ
+!data/ppe6/review/test_goggles_boots_human.json
+!data/ppe6/review/test_blind_review.json
+!data/ppe6/review/test_fp_review.json
+!data/ppe6/review/test_per_person_human.json
+!data/ppe6/review/test_per_person_human_truoc_kinh_ram.json
+!data/ppe6/review/per_person_items.json
+!data/ppe6/review/per_person_proposals.json
+!data/ppe6/review/per_person_proposals_v1.json
+!outputs/results/ssrc_revision/*.json
+!outputs/results/ssrc_revision/cxd_fix/*.json
+!outputs/results/ssrc_revision/cxd_fix/*.yaml
+!outputs/results/ssrc_revision/cxd_fix/*/event_eval.json

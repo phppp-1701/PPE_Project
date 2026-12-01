@@ -1,0 +1,115 @@
+{
+ "video": "video4.mp4",
+ "frames": 349,
+ "fps": 30.0,
+ "resolution": [
+  1280,
+  720
+ ],
+ "pipeline_fps": 9.19,
+ "config": "outputs/results/close_eval/stepF2/pipeline_base.yaml",
+ "weights": "outputs/train/yolo11s_ppe6_c6_ft/weights/best.pt",
+ "zoom": true,
+ "low_conf": 0.02,
+ "short_gap_s": 1.0,
+ "tracking": {
+  "so_id": 3,
+  "id_sinh_sau_giay_dau": 0,
+  "tuoi_id_khung": {
+   "1": 349,
+   "2": 349,
+   "3": 349
+  },
+  "nguoi_detector_khong_co_track": 0,
+  "ty_le_cao_track_tren_detector": {
+   "p10": 0.999,
+   "p50": 1.0,
+   "p90": 1.001
+  },
+  "ty_le_hop_detector_nam_trong_track": {
+   "p10": 0.947,
+   "p50": 0.998
+  }
+ },
+ "ppe": {
+  "helmet": {
+   "khung_bo_phan": 1047,
+   "co": 0.842,
+   "thieu": 0.0,
+   "cxd": 0.158,
+   "doi_trang_thai_moi_phut": 8.6,
+   "mat_ngan": 2,
+   "hop_mau_tat": 3,
+   "hop_mau_tat_moi_phut": 5.2,
+   "ly_do": {
+    "khong_quan_sat": 132,
+    "diem_duoi_nguong": 23,
+    "khong_co_hop": 9,
+    "hop_bi_loai_outside": 1
+   }
+  },
+  "vest": {
+   "khung_bo_phan": 1047,
+   "co": 0.634,
+   "thieu": 0.333,
+   "cxd": 0.032,
+   "doi_trang_thai_moi_phut": 20.6,
+   "mat_ngan": 6,
+   "hop_mau_tat": 6,
+   "hop_mau_tat_moi_phut": 10.3,
+   "ly_do": {
+    "khong_co_hop": 325,
+    "hop_bi_loai_outside": 34,
+    "diem_duoi_nguong": 24
+   }
+  },
+  "gloves": {
+   "khung_bo_phan": 2094,
+   "co": 0.538,
+   "thieu": 0.0,
+   "cxd": 0.461,
+   "doi_trang_thai_moi_phut": 79.1,
+   "mat_ngan": 41,
+   "hop_mau_tat": 45,
+   "hop_mau_tat_moi_phut": 38.7,
+   "ly_do": {
+    "khong_quan_sat": 650,
+    "diem_duoi_nguong": 195,
+    "hop_bi_loai_outside": 109,
+    "khong_co_hop": 13
+   }
+  },
+  "goggles": {
+   "khung_bo_phan": 1047,
+   "co": 0.0,
+   "thieu": 0.404,
+   "cxd": 0.596,
+   "doi_trang_thai_moi_phut": 41.3,
+   "mat_ngan": 0,
+   "hop_mau_tat": 0,
+   "hop_mau_tat_moi_phut": 0.0,
+   "ly_do": {
+    "khong_quan_sat": 624,
+    "khong_co_hop": 413,
+    "diem_duoi_nguong": 10
+   }
+  },
+  "boots": {
+   "khung_bo_phan": 1047,
+   "co": 0.3,
+   "thieu": 0.0,
+   "cxd": 0.7,
+   "doi_trang_thai_moi_phut": 87.7,
+   "mat_ngan": 23,
+   "hop_mau_tat": 26,
+   "hop_mau_tat_moi_phut": 44.7,
+   "ly_do": {
+    "khong_quan_sat": 404,
+    "diem_duoi_nguong": 307,
+    "hop_bi_loai_outside": 19,
+    "hop_bi_bac_bo": 3
+   }
+  }
+ },
+ "note": "khong co nhan; chi de tim diem yeu, khong chon tham so"
+}

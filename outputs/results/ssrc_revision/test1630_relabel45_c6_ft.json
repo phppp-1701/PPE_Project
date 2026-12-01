@@ -1,0 +1,122 @@
+{
+ "note": "Chấm lại AP kính (4), ủng (5) trên tập test 1.630 ảnh với nhãn gán lại theo từng người (12_label_per_person.py).",
+ "label_stats": {
+  "gop_trung": 79,
+  "ro_5": 320,
+  "kho_5": 352,
+  "kho_4": 126,
+  "ro_4": 71,
+  "ro_kho_trung_5": 18,
+  "ro_kho_trung_4": 6
+ },
+ "ap": {
+  "goggles": {
+   "c6_ft|moi": {
+    "gt": 71,
+    "map50": 0.7484,
+    "map50_95": 0.3755,
+    "ci50": [
+     0.6299,
+     0.8478
+    ]
+   },
+   "c6_ft|cu": {
+    "gt": 112,
+    "map50": 0.564,
+    "map50_95": 0.2509,
+    "ci50": [
+     0.4498,
+     0.6849
+    ]
+   },
+   "c6_ft_zoom|moi": {
+    "gt": 71,
+    "map50": 0.7356,
+    "map50_95": 0.373,
+    "ci50": [
+     0.6111,
+     0.8382
+    ]
+   },
+   "c6_ft_zoom|cu": {
+    "gt": 112,
+    "map50": 0.5534,
+    "map50_95": 0.2432,
+    "ci50": [
+     0.438,
+     0.6691
+    ]
+   }
+  },
+  "boots": {
+   "c6_ft|moi": {
+    "gt": 320,
+    "map50": 0.5996,
+    "map50_95": 0.2358,
+    "ci50": [
+     0.2253,
+     0.7643
+    ]
+   },
+   "c6_ft|cu": {
+    "gt": 396,
+    "map50": 0.6576,
+    "map50_95": 0.2529,
+    "ci50": [
+     0.3287,
+     0.8393
+    ]
+   },
+   "c6_ft_zoom|moi": {
+    "gt": 320,
+    "map50": 0.6091,
+    "map50_95": 0.2424,
+    "ci50": [
+     0.238,
+     0.7739
+    ]
+   },
+   "c6_ft_zoom|cu": {
+    "gt": 396,
+    "map50": 0.6817,
+    "map50_95": 0.2607,
+    "ci50": [
+     0.356,
+     0.8566
+    ]
+   }
+  }
+ },
+ "compare_old": {
+  "4|gt|khong_co_o_moi": 19,
+  "4|gt|trung_kho_moi": 36,
+  "4|gt|trung_ro_moi": 57,
+  "4|ign|khong_co_o_moi": 78,
+  "4|ign|trung_kho_moi": 14,
+  "4|ign|trung_ro_moi": 2,
+  "4|moi|khong_co_o_nhan_cu": 14,
+  "5|gt|khong_co_o_moi": 62,
+  "5|gt|trung_kho_moi": 98,
+  "5|gt|trung_ro_moi": 236,
+  "5|ign|khong_co_o_moi": 319,
+  "5|ign|trung_kho_moi": 92,
+  "5|ign|trung_ro_moi": 26,
+  "5|moi|khong_co_o_nhan_cu": 83
+ },
+ "errors": {
+  "goggles": {
+   "conf": 0.15,
+   "gt": 71,
+   "recall": 0.817,
+   "preds": 113,
+   "precision": 0.513
+  },
+  "boots": {
+   "conf": 0.15,
+   "gt": 320,
+   "recall": 0.681,
+   "preds": 478,
+   "precision": 0.456
+  }
+ }
+}
