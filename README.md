@@ -31,7 +31,7 @@ Toàn bộ repo này là thư mục `SourceCode/` trong gói nộp (`SourceCode_
 | Yêu cầu | Ở đâu |
 |---|---|
 | Mã nguồn của sản phẩm | `src/ppe/`, `scripts/`, `backend/`, `dashboard/`, `configs/`, `tests/` |
-| Dữ liệu mẫu hoặc link tải dữ liệu | `samples/` (mẫu); link và giấy phép từng bộ dữ liệu: `data/raw/<bộ>/README.md`, video: `data/videos/video_sources.csv` |
+| Dữ liệu mẫu hoặc link tải dữ liệu | `samples/` (mẫu); link Google Drive dữ liệu train, đánh giá, video: `data/README.md`; link và giấy phép dữ liệu gốc: `data/raw/<bộ>/README.md` |
 | Mô hình | `weights/README.md` (link tải gói trọng số, SHA256) |
 | Phiên bản thư viện | `requirements.txt`, `requirements-lock.txt` |
 | Số liệu thực nghiệm | `docs/experiments/` (nhật ký, bảng), `outputs/results/` (JSON, CSV kết quả) |

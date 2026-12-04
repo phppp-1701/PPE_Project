@@ -3,7 +3,8 @@
 File `.pt` không đưa lên git. Tải gói trọng số rồi giải nén ở **thư mục gốc của repo**: các file sẽ tự vào đúng đường dẫn mà
 `configs/pipeline.yaml` đang dùng.
 
-Link tải: **(dán link Google Drive vào đây)**
+Link tải: thư mục Google Drive **(dán link vào đây)**, mục `1_weights/ppe_weights_2026-12-04.zip`. Cùng thư mục có dữ liệu
+train, dữ liệu đánh giá và video (xem `data/README.md`).
 
 Gói `ppe_weights_2026-12-04.zip` (33,2 MB) gồm:
 
