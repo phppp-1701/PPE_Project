@@ -1,0 +1,88 @@
+{
+  "crops": 2500,
+  "shrunk": 1458,
+  "boxes": {
+    "0": 2784,
+    "1": 1270,
+    "2": 712,
+    "3": 2869,
+    "4": 139,
+    "5": 302
+  },
+  "source_images": 1650,
+  "oversample": 1413,
+  "params": {
+    "seed": 0,
+    "video_side": 1920,
+    "margin": 0.1,
+    "min_person_px": 30,
+    "max_person_px": 180,
+    "min_visible": 0.5,
+    "max_crops": 2500,
+    "max_per_image": 3,
+    "no_ppe_share": 0.15,
+    "oversample_gloves": 1500,
+    "shrink_px": [
+      60,
+      360
+    ]
+  },
+  "cppe2": {
+    "cls0": 2336,
+    "cls2": 1723,
+    "cls1": 1500,
+    "cls3": 1860,
+    "cls4": 735,
+    "cls5": 1609,
+    "boots_small_masked": 753,
+    "images": 963,
+    "eval_overlap": 37,
+    "params": {
+      "side": 960,
+      "min_boot_px": 30,
+      "fill": [
+        114,
+        114,
+        114
+      ],
+      "class_map": {
+        "Person": 0,
+        "helmet": 1,
+        "vest": 2,
+        "gloves": 3,
+        "goggles": 4,
+        "boots": 5
+      }
+    },
+    "c5_changes": {
+      "gloves_train_add:g": 8,
+      "boots_train_check:u": 28,
+      "boots_train_check:s1": 5,
+      "gloves_train_add:u": 38,
+      "gloves_train_add:g>u": 3,
+      "boots_train_check:n": 2,
+      "gloves_train_add:g>n": 2
+    }
+  },
+  "c6": {
+    "ext_images": 906,
+    "rotcheck_excluded": 549,
+    "oversample_c5": 1413,
+    "oversample_boot_main": 1052,
+    "oversample_boot_ext": 906,
+    "oversample_total": 3197,
+    "ext_summary": {
+      "nhan_may_2": 181,
+      "nhan_may_0": 1358,
+      "giu_vf": 227,
+      "hop_ung": 3463,
+      "vung_che": 1182,
+      "nhan_may_1": 514,
+      "gan_trung": 497,
+      "nhom_canh_danh_gia": 646,
+      "anh_xoay": 239,
+      "khong_co_ung": 166,
+      "giu_nc": 1228
+    }
+  }
+}

@@ -172,3 +172,15 @@ outputs/results/close_eval/final/holdout_viewer/
 !outputs/results/ssrc_revision/cxd_fix/*.json
 !outputs/results/ssrc_revision/cxd_fix/*.yaml
 !outputs/results/ssrc_revision/cxd_fix/*/event_eval.json
+# Notebook kết quả Chương 4 (notebooks/report_results.ipynb): file số liệu nhỏ mà báo cáo dùng
+!outputs/results/c5_eval/zoom_bench/*.yaml
+!outputs/results/c5_eval/zoom_bench/*/results.json
+!outputs/results/c5_eval/zoom_bench/*/results.md
+!outputs/results/c5_eval/zoom_bench/*/benchmark.json
+!outputs/results/c5_eval/zoom_bench/*/benchmark.md
+!outputs/results/ssrc_revision/cxd_fix/holdout_r6/results.json
+!outputs/results/ssrc_revision/cxd_fix/holdout_r6/results.md
+!outputs/results/round5/final/dev36/r5/video4/frames.csv
+!outputs/results/round5/final/dev36/r5/video4/events.jsonl
+!outputs/results/round5/final/dev36/r5/video4/summary.json
+!data/ppe6/c6/c6_extra/summary.json

@@ -1,4 +1,10 @@
-# notebooks — Notebook Kaggle đã chạy và code đã dùng
+# notebooks — Notebook kết quả báo cáo và notebook Kaggle huấn luyện
+
+## `report_results.ipynb` — Bảng số liệu và biểu đồ Chương 4 (đã chạy, giữ output)
+
+- Đọc từ các tệp JSON / CSV kết quả đã chấm trong repo (`outputs/results/`, `outputs/train/`, `data/ppe6/c6/c6_extra/summary.json`) để tổng hợp bảng và vẽ lại biểu đồ Chương 4 (khớp `scripts/08_report_figures.ipynb`, hình PNG 200 dpi lưu vào `outputs/figures/`).
+- Bảng đầu notebook đối chiếu trực tiếp từng Hình / Bảng trong báo cáo với từng cell, file kết quả và script gốc (`scripts/`).
+- Giới hạn: notebook đọc lại kết quả đã chấm (không nạp trọng số `.pt`, ảnh gốc hay video để suy luận từ đầu); bước nạp dữ liệu → đánh giá nằm ở các script trong `scripts/`.
 
 ## training/ — Notebook huấn luyện (chạy trên Kaggle, giữ nguyên output)
 
