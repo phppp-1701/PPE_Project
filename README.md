@@ -20,6 +20,7 @@ kính bảo hộ, ủng bảo hộ) bằng YOLO11s, theo dõi từng người b�
 | `tests/` | Kiểm thử tự động |
 | `samples/` | Dữ liệu mẫu nhỏ (10 ảnh test có nhãn, 2 video) để chạy thử khi không có bộ dữ liệu đầy đủ |
 | `weights/` | Link tải trọng số mô hình và nơi đặt file sau khi giải nén |
+| `notebooks/` | Notebook Kaggle đã chạy (giữ output) và đúng phần code mỗi notebook đã clone để chạy |
 
 Mỗi thư mục có README riêng giải thích chi tiết.
 
@@ -34,6 +35,7 @@ Toàn bộ repo này là thư mục `SourceCode/` trong gói nộp (`SourceCode_
 | Mô hình | `weights/README.md` (link tải gói trọng số, SHA256) |
 | Phiên bản thư viện | `requirements.txt`, `requirements-lock.txt` |
 | Số liệu thực nghiệm | `docs/experiments/` (nhật ký, bảng), `outputs/results/` (JSON, CSV kết quả) |
+| Notebook huấn luyện đã chạy | `notebooks/training/` (notebook Kaggle giữ output, code đã chạy theo commit) |
 
 Khi nộp, lấy đúng các file có trên git bằng `git archive --format=zip -o SourceCode.zip HEAD` rồi giải nén vào
 `SourceCode_Demo/SourceCode/` (không kèm `.venv/`, dữ liệu lớn, `.pt`). `HuongDanSuDung`, `Demo.mp4` làm ở phần app demo.

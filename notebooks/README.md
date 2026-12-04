@@ -1,0 +1,38 @@
+# notebooks — Notebook Kaggle đã chạy và code đã dùng
+
+## training/ — Notebook huấn luyện (chạy trên Kaggle, giữ nguyên output)
+
+Mỗi notebook tải về từ Kaggle, không sửa nội dung. Notebook không chứa code train: nó `git clone` repo này rồi chạy
+`scripts/04_train.py` (detector) hoặc `scripts/04g_train_parts_cls.py` (bộ phân loại bộ phận). Thư mục `code_<bản>/` là
+**đúng các file đã được clone và chạy**, xuất bằng `git show <commit>:<file>` từ commit mà nhánh `exp/ppe6` trỏ tới lúc chạy.
+
+| Notebook | Huấn luyện | Input Kaggle | Code đã chạy (commit) | SHA256 `best.pt` (in ở output) | Kết quả |
+|---|---|---|---|---|---|
+| `c6_kaggle.ipynb` | C6: `c6_scratch` (GPU 0, từ `yolo11s.pt`) và **`c6_ft`** (GPU 1, tinh chỉnh từ C5-s960, 40 epoch, SGD, lr0 0,002), imgsz 960, T4 x2 | `khoa-luan-dataset`, `khoa-luan-ppe6-c5`, `khoa-luan-ppe6-c6-extra` | `code_c6/` (`3a19e4b`) | c6_ft `881afaa7…3818ec8`, c6_scratch `575678ca…0c6be4` | **c6_ft đạt `c6_decision`, là detector của hệ thống** (18/11/2026) |
+| `c7_m_kaggle.ipynb` | C7-m: YOLO11m, imgsz 960, DDP 2 GPU T4 | `khoa-luan-dataset`, `khoa-luan-ppe6-c5`, `khoa-luan-ppe6-c7-extra` | `code_c7_m/` (`373fa66`) | `7a8eef5d…a1ae1ea` | Không đạt `c7_decision` (ủng −0,057, kính −0,033) |
+| `c8_ft_kaggle.ipynb` | C8-ft: tinh chỉnh từ c6_ft, thêm găng ngoài | `khoa-luan-ppe6-c5`, `khoa-luan-ppe6-c8-extra` | `code_c8_ft/` (`95a5be9`) | `2567b106…a3b66903` | Không đạt `c8_decision` (găng 0,674 → 0,662) |
+| `c9_ft_kaggle.ipynb` | C9-ft: tinh chỉnh từ c6_ft, thêm ảnh cắt người (zoom) | `khoa-luan-ppe6-c5`, `khoa-luan-ppe6-c9-extra` | `code_c9_ft/` (`c6029c6`) | `53550044…92ba4e04` | Không đạt `c9_decision` (kính −0,059) |
+| `parts_v6_kaggle.ipynb` | Bộ phân loại bộ phận bản 6 (thêm ảnh kính bảo hộ), YOLO11n-cls | `yolo11n-cls-parts-v6` | `code_parts_v6/` (`55db474`) | `30c7ab37…d317a2709` (ghi ở `docs/experiments/2026-11-25_close_range_fixes.md`) | Không bật (B1: video11 kính cận báo Có sai 0 → 115 khung) |
+
+SHA256 `c6_ft` trong output notebook trùng với file detector trong gói trọng số (`weights/README.md`) và trong
+`configs/pipeline.yaml`: mô hình hệ thống dùng chính là mô hình notebook C6 train ra.
+
+Lý do kết quả từng bản: `docs/experiments/2026-11-16_c5_detector_plan.md` (C6-C9), bảng 4.3 của báo cáo.
+
+### Cách xác định commit
+
+Giờ trong output notebook là giờ UTC của Kaggle. Đổi sang giờ Việt Nam (+7) để có lúc bắt đầu chạy, rồi lấy commit cuối của
+`exp/ppe6` trước lúc đó (`git log main --first-parent`). Các file train (`04_train.py`, `04f_check_run.py`, `ppe6_data.py`,
+`train.yaml`) chỉ đổi một lần sau ngày 16/11, ở `373fa66` (18/11 14:18):
+
+- C6 chạy từ khoảng 02:50 ngày 18/11, trước `373fa66`, nên dùng bản `3a19e4b`.
+- C7, C8, C9 dùng bản từ `373fa66` (giống hệt bản hiện tại; giữa các commit chỉ thêm mục mới vào `configs/ppe6.yaml`, không
+  ảnh hưởng train). Giờ bắt đầu C9 sát hai commit 15:14, 15:16 ngày 20/11 nhưng các file train ở các commit này giống nhau.
+
+Notebook sửa `configs/train.yaml` bằng `sed` trước khi train (đổi `model`, `epochs`, `optimizer`, ...). Tham số thật đã dùng
+được `04_train.py` ghi vào `outputs/train/<tên run>/run_info.json` (có trên git), đường cong học ở `results.csv` cùng thư mục.
+
+Nhánh `exp/ppe6` đã xóa (30/11/2026) nhưng mọi commit trên vẫn nằm trong lịch sử `main`. Muốn chạy lại: thay
+`git clone -b exp/ppe6 ...` bằng `git clone ... && git checkout <commit>`.
+
+Chưa có: notebook train C5-s960 (bản gốc mà c6_ft tinh chỉnh từ đó) và các bộ phân loại bản 2-5 đang dùng.
