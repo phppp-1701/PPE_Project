@@ -9,6 +9,7 @@ Mỗi notebook tải về từ Kaggle, không sửa nội dung. Notebook không 
 | Notebook | Huấn luyện | Input Kaggle | Code đã chạy (commit) | SHA256 `best.pt` (in ở output) | Kết quả |
 |---|---|---|---|---|---|
 | `c4_kaggle.ipynb` | C4: YOLO11s từ `yolo11s.pt`, 6 lớp, imgsz 960 | `khoa-luan-dataset`, `khoa-luan-ppe6-c2-final`, `khoa-luan-ppe6-c4-extra` | `code_c4/` (`ef12714`) | `98e3950d…9783b8a3` (trùng file trên máy) | Bản tiền nhiệm, Bảng 4.3, 4.4, Hình 4.1 |
+| `c5_kaggle.ipynb` (+ `c5_kaggle_session_log.json`) | C5: **`c5_s960`** (GPU 0, imgsz 960) và `c5_s1280` (GPU 1), từ `yolo11s.pt`, cùng tham số C4, T4 x2 | `khoa-luan-dataset`, `khoa-luan-ppe6-c5`, `khoa-luan-ppe6-c5-extra` | `code_c5/` (`3a19e4b`) | không in (xem dưới) | **c5_s960 là bản gốc mà c6_ft tinh chỉnh từ đó**; c5_s1280 không chọn |
 | `c6_kaggle.ipynb` | C6: `c6_scratch` (GPU 0, từ `yolo11s.pt`) và **`c6_ft`** (GPU 1, tinh chỉnh từ C5-s960, 40 epoch, SGD, lr0 0,002), imgsz 960, T4 x2 | `khoa-luan-dataset`, `khoa-luan-ppe6-c5`, `khoa-luan-ppe6-c6-extra` | `code_c6/` (`3a19e4b`) | c6_ft `881afaa7…3818ec8`, c6_scratch `575678ca…0c6be4` | **c6_ft đạt `c6_decision`, là detector của hệ thống** (18/11/2026) |
 | `c7_m_kaggle.ipynb` | C7-m: YOLO11m, imgsz 960, DDP 2 GPU T4 | `khoa-luan-dataset`, `khoa-luan-ppe6-c5`, `khoa-luan-ppe6-c7-extra` | `code_c7_m/` (`373fa66`) | `7a8eef5d…a1ae1ea` | Không đạt `c7_decision` (ủng −0,057, kính −0,033) |
 | `c8_ft_kaggle.ipynb` | C8-ft: tinh chỉnh từ c6_ft, thêm găng ngoài | `khoa-luan-ppe6-c5`, `khoa-luan-ppe6-c8-extra` | `code_c8_ft/` (`95a5be9`) | `2567b106…a3b66903` | Không đạt `c8_decision` (găng 0,674 → 0,662) |
@@ -30,7 +31,7 @@ Giờ trong output notebook là giờ UTC của Kaggle. Đổi sang giờ Việt
 `exp/ppe6` trước lúc đó (`git log main --first-parent`). Các file train (`04_train.py`, `04f_check_run.py`, `ppe6_data.py`,
 `train.yaml`) chỉ đổi một lần sau ngày 16/11, ở `373fa66` (18/11 14:18):
 
-- C6 chạy từ khoảng 02:50 ngày 18/11, trước `373fa66`, nên dùng bản `3a19e4b`.
+- C5 (17/11 08:28) và C6 (khoảng 02:50 ngày 18/11) chạy trước `373fa66`, nên dùng bản `3a19e4b`.
 - C7, C8, C9 dùng bản từ `373fa66` (giống hệt bản hiện tại; giữa các commit chỉ thêm mục mới vào `configs/ppe6.yaml`, không
   ảnh hưởng train). Giờ bắt đầu C9 sát hai commit 15:14, 15:16 ngày 20/11 nhưng các file train ở các commit này giống nhau.
 
@@ -47,5 +48,10 @@ commit đúng bằng bản đã train, khớp cách chọn commit.
 Giờ bắt đầu (giờ Việt Nam) dùng để chọn commit: C4 10/11 18:03; bản 2 13/11 18:00; bản 3 13/11 22:06; bản 4 14/11 13:35;
 bản 5 notebook tự in `git log -1` (`3a19e4b`).
 
-Chưa có notebook có output của C5-s960 (bản gốc mà c6_ft tinh chỉnh từ đó): trên Kaggle, version chạy C5 lỗi (v16) hoặc bị hủy
-sau 12 giờ (v17). Bằng chứng lượt chạy: `outputs/train/yolo11s_ppe6_c5_s960/run_info.json`, `results.csv` (có trên git).
+C5 (`c5_kaggle.ipynb` = version 17 của notebook `khoaluanppe`, bắt đầu 17/11 08:28 giờ Việt Nam): Kaggle ghi "canceled after
+43211.6s (timeout exceeded)" vì `c5_s1280` chưa xong khi hết 12 giờ (đang epoch 52/53). `c5_s960` đã xong trước đó: output
+in `Xong: /kaggle/working/runs/yolo11s_ppe6_c5_s960` lúc 10:05 UTC. Kaggle vẫn lưu output (210,65 MB) của version bị hủy;
+trọng số trên máy tải từ output đó (17/11 21:31 giờ Việt Nam, sau lúc hủy). Bước `04f_check_run` nằm sau vòng chờ nên chưa
+chạy, vì vậy notebook không in SHA256. `c5_kaggle_session_log.json` là log phiên Kaggle (nút Download Logs, mảng
+`{stream_name, time, data}`); đổi đuôi `.log` thành `.json` vì `.gitignore` bỏ qua `*.log`. Kết quả lượt chạy:
+`outputs/train/yolo11s_ppe6_c5_s960/run_info.json`, `results.csv`. Version 16 (C5 lỗi ngay, không có `best.pt`) không đưa vào.
