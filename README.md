@@ -33,7 +33,7 @@ Toàn bộ repo này là thư mục `SourceCode/` trong gói nộp (`SourceCode_
 | Mã nguồn của sản phẩm | `src/ppe/`, `scripts/`, `backend/`, `dashboard/`, `configs/`, `tests/` |
 | Dữ liệu mẫu hoặc link tải dữ liệu | `samples/` (mẫu); link Google Drive dữ liệu train, đánh giá, video: `data/README.md`; link và giấy phép dữ liệu gốc: `data/raw/<bộ>/README.md` |
 | Mô hình | `weights/README.md` (link tải gói trọng số, SHA256) |
-| Link Google Drive (trọng số, dữ liệu train, đánh giá, video) | https://drive.google.com/drive/folders/1N5_RHEtNAwrka3Xe2lxcwLGvMLybX4a5?usp=sharing |
+| Link Google Drive (trọng số, dữ liệu train, đánh giá, video) | https://drive.google.com/drive/folders/1hypzWtDtieDNQUF50OJAVgpGMgmNX1H8?usp=drive_link |
 | Phiên bản thư viện | `requirements.txt`, `requirements-lock.txt` |
 | Số liệu thực nghiệm | `docs/experiments/` (nhật ký, bảng), `outputs/results/` (JSON, CSV kết quả) |
 | Notebook huấn luyện đã chạy | `notebooks/training/` (notebook Kaggle giữ output, code đã chạy theo commit) |
