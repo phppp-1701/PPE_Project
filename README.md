@@ -2,7 +2,8 @@
 
 Khóa luận của nhóm Định Huy, Hoàng Phương.
 
-Hệ thống đọc video từ một camera, phát hiện người và trang bị bảo hộ (mũ bảo hộ, áo phản quang, găng tay bảo hộ) bằng YOLO11s, theo dõi từng người bằng ByteTrack, kết luận mỗi người Có / Thiếu / Chưa xác định từng loại trang bị, xác nhận vi phạm theo thời gian và ghi mỗi đợt vi phạm thành một cảnh báo hiển thị trên dashboard.
+Hệ thống đọc video từ một camera, phát hiện người và trang bị bảo hộ (6 lớp: người, mũ bảo hộ, áo phản quang, găng tay bảo hộ,
+kính bảo hộ, ủng bảo hộ) bằng YOLO11s, theo dõi từng người bằng ByteTrack, kết luận mỗi người Có / Thiếu / Chưa xác định từng loại trang bị, xác nhận vi phạm theo thời gian và ghi mỗi đợt vi phạm thành một cảnh báo hiển thị trên dashboard.
 
 ## Thư mục
 
@@ -17,8 +18,27 @@ Hệ thống đọc video từ một camera, phát hiện người và trang b�
 | `dashboard/` | Trang web xem cảnh báo |
 | `outputs/` | Kết quả máy sinh ra |
 | `tests/` | Kiểm thử tự động |
+| `samples/` | Dữ liệu mẫu nhỏ (10 ảnh test có nhãn, 2 video) để chạy thử khi không có bộ dữ liệu đầy đủ |
+| `weights/` | Link tải trọng số mô hình và nơi đặt file sau khi giải nén |
 
 Mỗi thư mục có README riêng giải thích chi tiết.
+
+## Nộp khóa luận
+
+Toàn bộ repo này là thư mục `SourceCode/` trong gói nộp (`SourceCode_Demo/SourceCode/`). Đối chiếu với yêu cầu mục 4:
+
+| Yêu cầu | Ở đâu |
+|---|---|
+| Mã nguồn của sản phẩm | `src/ppe/`, `scripts/`, `backend/`, `dashboard/`, `configs/`, `tests/` |
+| Dữ liệu mẫu hoặc link tải dữ liệu | `samples/` (mẫu); link và giấy phép từng bộ dữ liệu: `data/raw/<bộ>/README.md`, video: `data/videos/video_sources.csv` |
+| Mô hình | `weights/README.md` (link tải gói trọng số, SHA256) |
+| Phiên bản thư viện | `requirements.txt`, `requirements-lock.txt` |
+| Số liệu thực nghiệm | `docs/experiments/` (nhật ký, bảng), `outputs/results/` (JSON, CSV kết quả) |
+
+Khi nộp, lấy đúng các file có trên git bằng `git archive --format=zip -o SourceCode.zip HEAD` rồi giải nén vào
+`SourceCode_Demo/SourceCode/` (không kèm `.venv/`, dữ liệu lớn, `.pt`). `HuongDanSuDung`, `Demo.mp4` làm ở phần app demo.
+
+Cấu hình chạy chính là `configs/pipeline.yaml` = **r6** (r5 + K1 cổng kính mặt nghiêng, `docs/experiments/2026-11-30_ssrc_unknown_fix.md`).
 
 ## Quy trình
 
@@ -42,4 +62,7 @@ Demo camera trực tiếp (webcam laptop, dashboard, bật tắt PPE bắt buộ
   sự kiện, găng một tay chắc chắn, tốc độ cảnh gần (ngoại lệ); sửa lỗi chấm sự kiện E; tập video độc lập có nhãn sự kiện
   `data/videos/event_eval/`. Cấu hình cuối 4, kết quả `outputs/results/close_eval/final5/`; tổng kết
   `docs/experiments/2026-11-28_tong_ket.md`. Các commit này ở `exp/ppe6`, chưa gộp lại `main`.
+- [x] Round5 (28/11, `docs/experiments/2026-11-28_round5_tong_ket.md`): r5 = cuối 4 + P3. Sửa bài SSRC (30/11-01/12):
+  r6 = r5 + K1, nay là `configs/pipeline.yaml`
+- [x] Sắp xếp source code để nộp (04/12/2026): `samples/`, `weights/README.md`, mục "Nộp khóa luận"
 - [ ] Bước 6: viết báo cáo (người dùng)

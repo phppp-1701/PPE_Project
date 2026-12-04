@@ -214,9 +214,10 @@ def test_gate_goggles_profile_k1(test_cfg):
     cfg = _six(copy.deepcopy(test_cfg))
     p = _kps(person(1, 100, 100, 300, 700))
     p.extra["kps"][2] = (210.0, 140.0, 0.1)          # mắt phải không thấy, mũi và mắt trái thấy
+    cfg["compliance"]["keypoint_gate"] = copy.deepcopy(cfg["compliance"]["keypoint_gate"])
+    cfg["compliance"]["keypoint_gate"]["goggles"]["profile"] = False   # r5; configs/pipeline.yaml nay là r6 (bật)
     _, s = run(cfg, [p], [])
     assert s[1]["goggles"]["state"] == UNKNOWN
-    cfg["compliance"]["keypoint_gate"] = copy.deepcopy(cfg["compliance"]["keypoint_gate"])
     cfg["compliance"]["keypoint_gate"]["goggles"]["profile"] = True
     _, s = run(cfg, [p], [])
     assert s[1]["goggles"]["state"] == MISSING
