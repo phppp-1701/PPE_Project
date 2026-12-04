@@ -53,6 +53,16 @@ def test_recovered_closes_event(temporal_params):
     t = feed(tc, em, [{"helmet": MISSING, "vest": HAVE}] * 30)
     feed(tc, em, [{"helmet": HAVE, "vest": HAVE}] * 30, t0=t)
     assert not em.open and em.closed[0]["close_reason"] == "recovered"
+    assert em.closed[0]["missing_items"] == ["helmet"]
+
+
+def test_recovered_without_auto_close_yields_pending_admin(temporal_params):
+    tc = TemporalConfirmer(params=temporal_params)
+    em = EventManager("cam", "s1", REQ, auto_close_on_recover=False)
+    t = feed(tc, em, [{"helmet": MISSING, "vest": HAVE}] * 30)
+    feed(tc, em, [{"helmet": HAVE, "vest": HAVE}] * 30, t0=t)
+    assert not em.open and em.closed[0]["close_reason"] == "recovered_pending_admin"
+    assert em.closed[0]["missing_items"] == ["helmet"]
 
 
 def test_second_missing_ppe_updates_same_event(temporal_params):

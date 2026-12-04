@@ -65,6 +65,14 @@
 | `03zg_boots_cls_clean.py` | Bộ dữ liệu phân loại ủng **chỉ nhãn gốc** (30/11/2026): Safety_shoe (VF), Safety Shoes (NC), Construction-PPE bản mới (boots / no_boots); không nhãn máy. Ảnh cắt mô phỏng ảnh cắt bàn chân của pipeline, chia train/val theo ảnh gốc. Ghi `data/ppe6/boots_clean/`. Kế hoạch `docs/experiments/2026-11-30_boots_clean_cls.md` | dữ liệu ủng |
 | `04p_train_boots_clean_cls.py` | Huấn luyện YOLO11n-cls trên `data/ppe6/boots_clean` (laptop) và chọn ngưỡng t_pos, t_neg trên val (độ chính xác 0,95). Ghi `outputs/train/yolo11n_cls_boots_clean/`, `outputs/results/boots_clean/val_select.json` | huấn luyện ủng |
 
+## Camera IP Fofu (công cụ demo Live, ngoài chuỗi xử lý)
+
+| File | Dùng để |
+|---|---|
+| `fofu_bridge.py` | Bridge camera IP Fofu FF-8120WP/B → MJPEG cho chế độ Live: login protocol CACS của camera (Diffie-Hellman + DES, dùng md5(password) đã lưu từ web UI) → nhận stream RTMP H.264 (port 7010, ~15fps 1280x720) → phát lại raw MJPEG tại `http://127.0.0.1:8077/stream.mjpg`. Tự re-login khi stream đứt. Chạy bằng `run_fofu_bridge.bat` ở thư mục gốc **trước khi** mở Live; cần `mipc-camera-client==0.1.3` trong Python toàn cục (chưa có thì `pip install mipc-camera-client==0.1.3`). `--token p1` đổi sang stream phụ 640x360 nếu máy yếu. Xem trạng thái: `http://127.0.0.1:8077/status` |
+| `laptop_cam_server.py` | Biến webcam của **laptop bất kỳ trong cùng WiFi** thành camera cho app PPE: phát MJPEG `http://<IP>:8078/stream.mjpg` + quảng cáo UDP mỗi 2 giây (port 50010) để app PPE **tự phát hiện và tự thêm** vào danh sách chọn (auto_add_discovered trong configs/live.yaml). Máy đó chỉ cần Python 3 + `pip install opencv-python` (không cần project PPE). Tham số: `--name` đặt tên hiển thị, `--camera` chọn webcam, `--port` đổi cổng |
+| `fofu_sync_time.py` | Đồng bộ đồng hồ camera Fofu = giờ máy tính (camera mất giờ khi mất điện/reset, làm sai ngày trên ảnh minh chứng). Chạy: `python scripts/fofu_sync_time.py` — cần `mipc-camera-client==0.1.3` như bridge |
+
 Các file sẽ được viết dần khi làm tới bước tương ứng.
 
 ## Đã chuyển sang nhánh lưu trữ (16/11/2026)

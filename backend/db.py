@@ -14,8 +14,18 @@ import sqlite3
 from datetime import datetime
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-DB_PATH = ROOT / "outputs" / "ppe.db"
+from desktop.paths import bundle_root, get_db_path
+
+ROOT = bundle_root()
+DB_PATH = get_db_path()
+
+
+def configure_db_path(path: Path | None = None) -> Path:
+    """Cập nhật lại đường dẫn SQLite theo cấu hình hiện hành (dùng khi khởi động app desktop)."""
+    global DB_PATH
+    DB_PATH = Path(path) if path is not None else get_db_path()
+    init_db()
+    return DB_PATH
 
 
 def get_db():
@@ -23,6 +33,9 @@ def get_db():
     conn = sqlite3.connect(str(DB_PATH))
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
+    # nhiều camera ghi sự kiện đồng thời: WAL + busy_timeout để không văng "database is locked"
+    conn.execute("PRAGMA journal_mode = WAL")
+    conn.execute("PRAGMA busy_timeout = 5000")
     return conn
 
 
@@ -134,34 +147,66 @@ def init_db():
     cur.execute("CREATE INDEX IF NOT EXISTS idx_events_session ON violation_events(session_id)")
     cur.execute("CREATE INDEX IF NOT EXISTS idx_feedback_event ON event_feedback(event_id)")
 
+    # Khôi phục danh sách PPE từng vi phạm cho dữ liệu cũ từng bị xóa rỗng `[]` khi auto-close `recovered`
+    cur.execute(
+        "SELECT event_id FROM violation_events "
+        "WHERE (missing_items IS NULL OR missing_items = '[]') "
+        "AND close_reason IN ('recovered', 'recovered_pending_admin')"
+    )
+    empty_rows = cur.fetchall()
+    for er in empty_rows:
+        cur.execute(
+            "SELECT missing_items FROM event_history WHERE event_id = ? AND missing_items != '[]'",
+            (er["event_id"],),
+        )
+        seen_ppe: set[str] = set()
+        for hr in cur.fetchall():
+            try:
+                seen_ppe.update(json.loads(hr["missing_items"]))
+            except Exception:
+                pass
+        if seen_ppe:
+            cur.execute(
+                "UPDATE violation_events SET missing_items = ? WHERE event_id = ?",
+                (json.dumps(sorted(seen_ppe)), er["event_id"]),
+            )
+
     conn.commit()
     conn.close()
 
 
-def ensure_source(source_id, name, source_type, required_ppe):
-    """Tạo nguồn (vd. webcam của chế độ trực tiếp) kèm chính sách phiên bản 1 nếu chưa có; có rồi thì giữ nguyên."""
+def ensure_source(source_id, name, source_type, required_ppe, rtsp_url=None):
+    """Tạo nguồn (vd. webcam của chế độ trực tiếp) kèm chính sách phiên bản 1 nếu chưa có; có rồi thì giữ nguyên.
+    `rtsp_url`: URL stream cho camera IP thêm từ dashboard (khác NULL thì lưu vào bảng sources)."""
     conn = get_db()
     now = datetime.now().isoformat()
     conn.execute("INSERT OR IGNORE INTO sources (source_id, name, source_type, rtsp_url, is_active, created_at) "
-                 "VALUES (?, ?, ?, NULL, 1, ?)", (source_id, name, source_type, now))
+                 "VALUES (?, ?, ?, ?, 1, ?)", (source_id, name, source_type, rtsp_url, now))
     conn.execute("INSERT OR IGNORE INTO ppe_policies (source_id, version, required_ppe, created_at) VALUES (?, 1, ?, ?)",
                  (source_id, json.dumps(list(required_ppe)), now))
     conn.commit()
     conn.close()
 
 
+def rename_source(source_id, name):
+    """Đặt lại tên nguồn = tên khu vực trong xưởng (hiện trong tile, feed sự kiện, thống kê)."""
+    conn = get_db()
+    conn.execute("UPDATE sources SET name = ? WHERE source_id = ?", (name, source_id))
+    conn.commit()
+    conn.close()
+
+
 def ensure_default_sources():
-    """Tạo sẵn các nguồn video mặc định kèm chính sách 6 lớp."""
+    """Tạo sẵn 3 nguồn camera mặc định đại diện cho 3 khu vực: Fofu, Laptop, iVCam."""
     conn = get_db()
     cur = conn.cursor()
     now = datetime.now().isoformat()
     default_ppe = json.dumps(["helmet", "vest", "gloves", "goggles", "boots"])
 
     sources = [
-        ("video", "Luồng Video Trực tiếp / Mặc định", "video", None),
-        ("video4", "Video 4 (Công trường 3 công nhân)", "video", None),
-        ("video5", "Video 5 (Công trường bắt tay)", "video", None),
-        ("video6", "Video 6 (Công trường cắt biên chân)", "video", None),
+        ("cam0", "CAM-IP01 | Camera Fofu (Khu vực 1)", "camera", None),
+        ("webcam0", "CAM-USB01 | Webcam Laptop (Khu vực 2)", "camera", None),
+        ("webcam1", "CAM-USB02 | Camera iVCam (Khu vực 3)", "camera", None),
     ]
 
     for sid, name, stype, url in sources:
@@ -170,6 +215,42 @@ def ensure_default_sources():
 
     conn.commit()
     conn.close()
+
+
+def recover_crashed_sessions(close_reason: str = "app_crash_recovered") -> dict:
+    """Đóng các sự kiện và phiên giám sát còn treo từ lần tắt đột ngột trước (docs/desktop_app_plan.md mục 7)."""
+    conn = get_db()
+    cur = conn.cursor()
+    now = datetime.now().isoformat()
+
+    cur.execute(
+        "SELECT event_id, last_seen_time, missing_items FROM violation_events "
+        "WHERE event_state IN ('active', 'pending_observation')"
+    )
+    open_events = cur.fetchall()
+    for ev in open_events:
+        t = float(ev["last_seen_time"] or 0.0)
+        cur.execute(
+            "UPDATE violation_events SET event_state = 'closed', end_time = ?, close_reason = ?, last_change_time = ? "
+            "WHERE event_id = ?",
+            (t, close_reason, t, ev["event_id"]),
+        )
+        cur.execute(
+            "INSERT INTO event_history (event_id, t, change_type, missing_items, system_time) VALUES (?, ?, 'closed', ?, ?)",
+            (ev["event_id"], t, ev["missing_items"], now),
+        )
+
+    cur.execute("SELECT COUNT(*) FROM monitoring_sessions WHERE status = 'active'")
+    open_sessions = cur.fetchone()[0]
+    if open_sessions:
+        cur.execute(
+            "UPDATE monitoring_sessions SET end_time = ?, status = 'recovered' WHERE status = 'active'",
+            (now,),
+        )
+
+    conn.commit()
+    conn.close()
+    return {"recovered_events": len(open_events), "recovered_sessions": open_sessions}
 
 
 if __name__ == "__main__":

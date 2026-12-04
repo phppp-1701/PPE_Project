@@ -41,7 +41,7 @@ class Pipeline:
         self.associator = Associator(self.cfg) if self.stage >= 2 else None
         self.compliance = Compliance(self.cfg) if self.stage >= 3 else None
         # Chỉ cho phân tích hậu kiểm (ablation SSRC, 30/11/2026): hai trạng thái, mọi Chưa xác định coi là Thiếu sau bước
-        # trạng thái. Vắng khóa / false = hành vi r5.
+        # trạng thái. Vắng khóa / false = hành vi r5/r6 mặc định.
         self.unknown_as_missing = bool((self.cfg.get("compliance") or {}).get("unknown_as_missing"))
         hold = (self.cfg.get("display") or {}).get("hold_s")          # A2: chỉ để vẽ
         self.display = DisplaySmoother(hold) if self.stage >= 3 and hold is not None else None
@@ -49,7 +49,10 @@ class Pipeline:
             self.temporal = TemporalConfirmer(self.cfg)
             self.events = EventManager(source_id, session_id, self.required,
                                        ROOT / self.cfg["events"]["evidence_dir"], on_change=on_event,
-                                       relink=self.cfg["events"].get("relink"))
+                                       evidence_interval_s=self.cfg["events"].get("evidence_interval_s", 0.0),
+                                       evidence_max=self.cfg["events"].get("evidence_max", 0),
+                                       relink=self.cfg["events"].get("relink"),
+                                       auto_close_on_recover=bool(self.cfg["events"].get("auto_close_on_recover", True)))
 
     def process(self, frame, t):
         """Xử lý một khung ở thời điểm t (giây). Trả về dict kết quả của các bước đã chạy và thời gian từng bước."""
@@ -100,7 +103,7 @@ class Pipeline:
                     st = out["states"][tr.track_id]
                     checks = {p: self.temporal.update(t, tr.track_id, p, st[p]["state"]) for p in self.required}
                     checks_all[tr.track_id] = checks
-                    self.events.update(t, tr.track_id, checks, frame, tr.xyxy)
+                    self.events.update(t, tr.track_id, checks, frame, tr.xyxy, out=out, cfg=self.cfg)
                 self.events.absent(t, {tr.track_id for tr in out["tracks"]})
                 return checks_all
             out["checks"] = timed("temporal_events", temporal_and_events)

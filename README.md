@@ -1,71 +1,55 @@
-# Hệ thống giám sát và cảnh báo thiếu trang bị bảo hộ cá nhân trong xưởng lao động
+# Hệ thống giám sát và cảnh báo thiếu trang bị bảo hộ cá nhân trong xưởng lao động (IUH PPE)
 
-Khóa luận của nhóm Định Huy, Hoàng Phương.
+Khóa luận tốt nghiệp của nhóm **Hoàng Định Huy — Hoàng Phương** (ĐH Công nghiệp TP.HCM — IUH).
 
-Hệ thống đọc video từ một camera, phát hiện người và trang bị bảo hộ (6 lớp: người, mũ bảo hộ, áo phản quang, găng tay bảo hộ,
-kính bảo hộ, ủng bảo hộ) bằng YOLO11s, theo dõi từng người bằng ByteTrack, kết luận mỗi người Có / Thiếu / Chưa xác định từng loại trang bị, xác nhận vi phạm theo thời gian và ghi mỗi đợt vi phạm thành một cảnh báo hiển thị trên dashboard.
+Hệ thống nhận diện người và 5 trang bị bảo hộ cá nhân (**6 lớp**: người, mũ bảo hộ, áo phản quang, găng tay, kính bảo hộ, ủng/giày bảo hộ) bằng **YOLO11s (`c6_ft` + zoom)**, theo dõi từng đối tượng bằng **ByteTrack + bộ ổn định ID**, suy luận 3 trạng thái (**Có / Thiếu / Chưa xác định** với `YOLO11n-pose` và `YOLO11n-cls`), lọc vi phạm qua cửa sổ thời gian (`T_on = 5,0s`, `T_off = 2,0s`), ghi nhận vòng đời sự kiện và phát cảnh báo trên **Ứng dụng Desktop Windows (FastAPI + SQLite + WebSocket + pywebview)**.
 
-## Thư mục
+## Cấu trúc thư mục
 
 | Thư mục | Dùng để |
 |---|---|
-| `docs/` | Đặc tả hệ thống (`spec.md`) và nhật ký thực nghiệm |
-| `data/` | Dữ liệu ảnh gốc, bộ dữ liệu bốn lớp, video kiểm thử |
-| `configs/` | Cấu hình và ngưỡng, sửa ở đây thay vì sửa code |
-| `scripts/` | Các lệnh chạy, đánh số theo thứ tự làm |
-| `src/ppe/` | Code chính, mỗi file một bước xử lý |
-| `backend/` | API và cơ sở dữ liệu cảnh báo |
-| `dashboard/` | Trang web xem cảnh báo |
-| `outputs/` | Kết quả máy sinh ra |
-| `tests/` | Kiểm thử tự động |
-| `samples/` | Dữ liệu mẫu nhỏ (10 ảnh test có nhãn, 2 video) để chạy thử khi không có bộ dữ liệu đầy đủ |
-| `weights/` | Link tải trọng số mô hình và nơi đặt file sau khi giải nén |
-| `notebooks/` | Notebook Kaggle đã chạy (giữ output) và đúng phần code mỗi notebook đã clone để chạy |
+| `docs/` | Đặc tả hệ thống (`spec.md`), kế hoạch ứng dụng (`desktop_app_plan.md`) và nhật ký thực nghiệm |
+| `data/` | Thông tin & link tải bộ dữ liệu (`data/README.md`), nhãn review (`data/ppe6/review/`), thư mục ảnh/video local |
+| `configs/` | Cấu hình chuỗi xử lý (`pipeline.yaml`), vận hành desktop (`desktop.yaml`), camera (`live.yaml`), tracker (`botsort.yaml`) |
+| `scripts/` | Các lệnh chạy thực nghiệm, đánh giá, benchmark, vẽ biểu đồ (`00`..`12c`) |
+| `src/ppe/` | Lõi thuật toán theo từng bước xử lý (`detector`, `tracker`, `pose`, `parts`, `association`, `compliance`, `temporal`, `events`, `model_cache`) |
+| `backend/` | Máy chủ FastAPI, CSDL SQLite (`db.py`), xử lý camera/video trực tiếp (`live.py`, `video_file.py`), dò cam & LAN discovery |
+| `dashboard/` | Giao diện web/desktop (`index.html`, `css/`, `js/`, Apache ECharts offline) |
+| `desktop/` | Vỏ ứng dụng desktop Windows (`main.py` với `pywebview`, `paths.py`, `assets/` Splash + logo IUH PPE, `ppe_monitor.spec`) |
+| `samples/` | Dữ liệu mẫu nhỏ (10 ảnh test có nhãn YOLO, 2 video mẫu) để chạy thử nhanh |
+| `weights/` | Link tải gói trọng số mô hình (`ppe_weights_2026-12-04.zip`, SHA256) và hướng dẫn giải nén |
+| `notebooks/` | Notebook tái lập số liệu báo cáo (`report_results.ipynb`) và các notebook huấn luyện Kaggle giữ nguyên output (`training/`) |
+| `outputs/` | Số liệu JSON/CSV kết quả thực nghiệm (`results/`, `train/`), và thư mục sinh ảnh/CSDL cục bộ khi chạy app |
+| `tests/` | Bộ kiểm thử tự động (`pytest tests/`) |
 
-Mỗi thư mục có README riêng giải thích chi tiết.
+## Đối chiếu gói nộp Khóa luận tốt nghiệp (`SourceCode_Demo/SourceCode/`)
 
-## Nộp khóa luận
-
-Toàn bộ repo này là thư mục `SourceCode/` trong gói nộp (`SourceCode_Demo/SourceCode/`). Đối chiếu với yêu cầu mục 4:
-
-| Yêu cầu | Ở đâu |
+| Yêu cầu | Vị trí trong source |
 |---|---|
-| Mã nguồn của sản phẩm | `src/ppe/`, `scripts/`, `backend/`, `dashboard/`, `configs/`, `tests/` |
-| Dữ liệu mẫu hoặc link tải dữ liệu | `samples/` (mẫu); link Google Drive dữ liệu train, đánh giá, video: `data/README.md`; link và giấy phép dữ liệu gốc: `data/raw/<bộ>/README.md` |
-| Mô hình | `weights/README.md` (link tải gói trọng số, SHA256) |
-| Link Google Drive (trọng số, dữ liệu train, đánh giá, video) | https://drive.google.com/drive/folders/1N5_RHEtNAwrka3Xe2lxcwLGvMLybX4a5?usp=sharing |
+| Mã nguồn sản phẩm & thuật toán | `src/ppe/`, `backend/`, `dashboard/`, `desktop/`, `scripts/`, `configs/`, `tests/`, `run_app.bat` |
+| Dữ liệu mẫu & link tải dữ liệu | `samples/` (10 ảnh + 2 video mẫu); link Google Drive dữ liệu train/val/test/video ở `data/README.md` |
+| Trọng số mô hình đã huấn luyện | `weights/README.md` (link Google Drive `ppe_weights_2026-12-04.zip` + mã SHA256 từng file `.pt`) |
+| Link Google Drive chung | https://drive.google.com/drive/folders/1hypzWtDtieDNQUF50OJAVgpGMgmNX1H8?usp=drive_link |
 | Phiên bản thư viện | `requirements.txt`, `requirements-lock.txt` |
-| Số liệu thực nghiệm | `docs/experiments/` (nhật ký, bảng), `outputs/results/` (JSON, CSV kết quả) |
-| Notebook huấn luyện đã chạy | `notebooks/training/` (notebook Kaggle giữ output, code đã chạy theo commit) |
+| Notebook tái lập kết quả báo cáo | `notebooks/report_results.ipynb` (đối chiếu từng Bảng/Hình Chương 4 ↔ cell ↔ script nguồn) |
+| Notebook huấn luyện Kaggle | `notebooks/training/` (giữ nguyên output + bản chụp code `code_<bản>/` đúng commit lúc chạy) |
+| Số liệu thực nghiệm & nhật ký | `outputs/results/`, `outputs/train/*/results.csv`, `docs/experiments/` |
 
-Khi nộp, lấy đúng các file có trên git bằng `git archive --format=zip -o SourceCode.zip HEAD` rồi giải nén vào
-`SourceCode_Demo/SourceCode/` (không kèm `.venv/`, dữ liệu lớn, `.pt`). `HuongDanSuDung`, `Demo.mp4` làm ở phần app demo.
+## Chạy nhanh
 
-Cấu hình chạy chính là `configs/pipeline.yaml` = **r6** (r5 + K1 cổng kính mặt nghiêng, `docs/experiments/2026-11-30_ssrc_unknown_fix.md`).
+### 1. Chạy Ứng dụng Desktop Windows (Demo sản phẩm)
+- Tải gói trọng số từ `weights/README.md` giải nén vào thư mục gốc repo (`outputs/train/...` và `yolo11n-pose.pt`).
+- Cài môi trường Python 3.12 (`requirements.txt`), sau đó chạy:
+  ```bat
+  run_app.bat
+  ```
+- Tài khoản đăng nhập demo:
+  - Quản trị viên: `admin` / `1234` (toàn quyền cấu hình quy định PPE, cài đặt hệ thống, đóng/xóa sự kiện, đánh giá AI)
+  - Nhân viên giám sát: `NV001` / `1234` (chỉ xem trực tiếp, nhắc nhở, xem thống kê; bị khóa sửa quy định, cài đặt và xóa dữ liệu)
 
-## Quy trình
-
-Bỏ dữ liệu vào `data/` → chỉnh số trong `configs/` → chạy lệnh trong `scripts/` → xem kết quả ở `outputs/` → ghi số liệu vào `docs/experiments/`.
-
-Demo camera trực tiếp (webcam laptop, dashboard, bật tắt PPE bắt buộc): xem `backend/README.md`.
-
-## Trạng thái
-
-- [x] Bước 0: cài môi trường (Python, PyTorch GPU, Ultralytics)
-- [x] Bước 1: chuẩn bị dữ liệu ảnh (26/10 - 08/11)
-- [x] Bước 2: huấn luyện YOLO11s (02/11 - 12/11) — chọn r2 (`imgsz` 960), xem `docs/experiments/2026-11-03_yolo11s_r2.md`
-- [x] Bước 3: chuỗi xử lý video — detector c6_ft + zoom, ByteTrack, pose, bộ phân loại bộ phận, gán PPE, ba trạng thái,
-  cửa sổ thời gian, sự kiện (`configs/pipeline.yaml`)
-- [x] Bước 4: API (FastAPI, SQLite, WebSocket `/ws`) và dashboard; camera trực tiếp
-- [x] Bước 5: video kiểm thử và thực nghiệm — đợt sửa tầm gần (`docs/experiments/2026-11-25_close_range_fixes.md`)
-- [x] Bước 6 (phần kỹ thuật): đóng băng cấu hình `28ad782`, đánh giá cuối 26/11 (test chạy một lần, Pictor, ablation,
-  holdout kiểm tra sau sửa, FR) — `docs/experiments/2026-11-25_final_evaluation_plan.md`, `outputs/results/close_eval/final2/`
-- [x] Gộp `exp/ppe6` vào `main` (fast-forward, người dùng đồng ý 26/11/2026)
-- [x] Đợt tối ưu 27-28/11 (người dùng giao): áo theo vai, mũ zoom, bộ phân loại đầu bản 5, phủ quyết mũ theo mặt, nối
-  sự kiện, găng một tay chắc chắn, tốc độ cảnh gần (ngoại lệ); sửa lỗi chấm sự kiện E; tập video độc lập có nhãn sự kiện
-  `data/videos/event_eval/`. Cấu hình cuối 4, kết quả `outputs/results/close_eval/final5/`; tổng kết
-  `docs/experiments/2026-11-28_tong_ket.md`. Các commit này ở `exp/ppe6`, chưa gộp lại `main`.
-- [x] Round5 (28/11, `docs/experiments/2026-11-28_round5_tong_ket.md`): r5 = cuối 4 + P3. Sửa bài SSRC (30/11-01/12):
-  r6 = r5 + K1, nay là `configs/pipeline.yaml`
-- [x] Sắp xếp source code để nộp (04/12/2026): `samples/`, `weights/README.md`, mục "Nộp khóa luận"
-- [ ] Bước 6: viết báo cáo (người dùng)
+### 2. Chạy thử chuỗi AI trên video mẫu & tái lập số liệu báo cáo
+```bash
+python scripts/05_run_video.py samples/videos/video24.mp4 --out outputs/results/video/sample_video24
+pytest tests -q
+```
+- Mở `notebooks/report_results.ipynb` và chọn **Run All** để tái sinh toàn bộ bảng số liệu và hình Chương 4 từ các tệp kết quả đã chấm trong `outputs/results/`.

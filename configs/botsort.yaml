@@ -1,0 +1,30 @@
+# BoT-SORT tracker configuration for PPE monitoring (spec 5.1 & Enterprise Tracking)
+# Ho tro giu Track ID on dinh khi cac doi tuong di cheo nhau / che khuat / ra vao khung hinh
+
+tracker_type: botsort         # BoT-SORT ket hop Kalman + GMC + ReID appearance embedding
+track_high_thresh: 0.25       # Nguong phat hien stage 1 de ghep track
+track_low_thresh: 0.1         # Nguong phat hien stage 2 de khoi phuc hop nguoi bi che mot phan / mo
+new_track_thresh: 0.4         # Nguong khoi tao track moi (tranh sinh track rac o ria khung hinh)
+track_buffer: 90              # So khung giu track bi mat (3 giay o 30 FPS, 6 giay o 15 FPS)
+match_thresh: 0.8             # Nguong ghep tong hop (IoU + Khoang cach khong gian)
+fuse_score: false             # Khong nhan conf vao distance matrix tranh lam lech nguoi xa
+
+# BoT-SORT specifics
+gmc_method: none              # Camera co dinh trong nha xuong dung "none" de toi uu 0ms latency; neu cam xoay/PTZ dung "sparseOptFlow"
+
+# Re-ID & Appearance Matching
+proximity_thresh: 0.5         # Nguong IoU toi thieu de can nhac ReID giua hai hop
+appearance_thresh: 0.8        # Nguong tuong dong ngoai hinh toi thieu de chap nhan ReID
+with_reid: false              # Bat true khi co checkpoint yolo ReID (.onnx / .pt); PersonTracker tu dong fall-back sang Appearance Color Embedding neu false
+model: auto
+
+# Lop on dinh ma chuyen dong nhanh & ngoai hinh doanh nghiep (Enterprise Stabilizer)
+stabilizer:
+  enabled: true
+  max_gap_frames: 90          # Khung thoi gian toi da tim lai ID cu khi quay lai khung hinh
+  dist_scale: 1.2             # He so ban kinh tim kiem theo duong cheo hop nguoi
+  dist_grow: 0.02             # Mo rong ban kinh tim kiem moi khung hinh vang mat
+  size_ratio: 2.2             # Ty le thay doi dien tich hop hop le
+  vel_alpha: 0.5              # He so quan tinh van toc Kalman
+  appearance_weight: 0.35     # Trong so so khop dac trung mau sac trang phuc / ngoai hinh (0.0..1.0)
+  min_sim: 0.45               # Do tuong dong ngoai hinh toi thieu de nhan lai ID cu khi bi che khuat lau
