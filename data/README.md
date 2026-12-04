@@ -7,7 +7,7 @@
 
 ## Tải dữ liệu
 
-Link thư mục Google Drive: **(dán link vào đây)**. Thư mục `PPE_KLTN_Data/` gồm (chi tiết trong `README.txt`, mã kiểm tra
+Link thư mục Google Drive: **https://drive.google.com/drive/folders/1hH_27kLRQieY19Y0tMRmTN2s-eQVmEZT?usp=sharing**. Thư mục `PPE_KLTN_Data/` gồm (chi tiết trong `README.txt`, mã kiểm tra
 trong `SHA256SUMS.txt` của thư mục đó):
 
 | Mục | Dung lượng | Nội dung | Giải nén vào |
