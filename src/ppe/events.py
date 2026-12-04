@@ -47,9 +47,20 @@ def _draw_annotated_evidence(frame, box, ev, out=None, cfg=None):
     label = f"VI PHAM ID {ev['track_id']}: THIEU {', '.join(missing_vi) if missing_vi else 'PPE'}"
     s = max(0.5, h / 1080 * 0.75)
     (tw, th), base = cv2.getTextSize(label, cv2.FONT_HERSHEY_SIMPLEX, s, 2)
+    banner_h = th + 10
     bx1 = max(0, x1)
-    by1 = max(0, y1 - th - 12)
-    cv2.rectangle(img, (bx1, by1), (min(w - 1, bx1 + tw + 12), by1 + th + 10), (0, 0, 200), -1)
+    if drawn:
+        s_tag = max(0.45, h / 1080 * 0.7)
+        (_, tag_th), tag_base = cv2.getTextSize("ID 0 (0.99)", cv2.FONT_HERSHEY_SIMPLEX, s_tag, 1)
+        tag_top = max(0, y1 - tag_th - tag_base - 4)
+        tag_bottom = tag_top + tag_th + tag_base + 4
+        if tag_top >= banner_h + 4:
+            by1 = tag_top - banner_h - 4
+        else:
+            by1 = min(max(0, h - banner_h - 1), max(y1 + 6, tag_bottom + 4))
+    else:
+        by1 = max(0, y1 - banner_h - 2)
+    cv2.rectangle(img, (bx1, by1), (min(w - 1, bx1 + tw + 12), by1 + banner_h), (0, 0, 200), -1)
     cv2.putText(img, label, (bx1 + 6, by1 + th + 4), cv2.FONT_HERSHEY_SIMPLEX, s, (255, 255, 255), 2, cv2.LINE_AA)
 
     if not drawn:

@@ -30,6 +30,7 @@ camera:
 
 processing:
   device: auto               # auto (ưu tiên GPU NVIDIA, tự rơi về CPU nếu không có) | cuda | cpu
+  dev_mode: false            # false = Quản trị viên (ẩn xóa từng sự kiện, giữ toàn vẹn bằng chứng); true = Nhà phát triển
 
 retention:
   keep_days: 30              # số ngày giữ sự kiện và ảnh minh chứng
@@ -38,6 +39,7 @@ retention:
 
 alerts:
   sound_enabled: false       # âm báo ngắn khi có sự kiện vi phạm mới (mặc định tắt)
+  realert_interval_s: 30     # nhắc lại sau N giây nếu vi phạm vẫn đang mở và chưa được xác nhận (0 = tắt)
   toast_duration_ms: 5000    # thời gian hiện thông báo góc màn hình (ms)
 
 logging:

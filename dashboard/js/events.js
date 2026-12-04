@@ -10,7 +10,13 @@ import {
   apiGet,
   apiSend,
   fmtClock,
+  fmtDurationVi,
+  fmtVideoTime,
+  formatEventMoment,
+  getCurrentUser,
   hasDesktopBridge,
+  isAdminUser,
+  isVideoFileSource,
   showToast,
 } from './api.js';
 import { monitorState, renderLiveAlertFeed } from './monitor.js';
@@ -24,6 +30,7 @@ export const eventsState = {
   hasSearched: false,
   currentEventData: null,
   currentFrameIdx: 0,
+  showRawTimeline: false,
 };
 
 export function isSessionFilterUntouched() {
@@ -152,6 +159,12 @@ function middleTruncate(str, maxLen = 22) {
 
 export async function deleteEventItem(eventId, e) {
   if (e) e.stopPropagation();
+  if (!isAdminUser()) {
+    showToast('Chỉ tài khoản Admin mới có quyền xóa sự kiện.', 'danger');
+    return;
+  }
+  const ok = window.confirm('Xác nhận xóa vĩnh viễn sự kiện vi phạm và ảnh/clip minh chứng kèm theo?');
+  if (!ok) return;
   try {
     await apiSend(`/api/events/${encodeURIComponent(eventId)}`, 'DELETE');
     eventsState.allEvents = eventsState.allEvents.filter((ev) => ev.event_id !== eventId);
@@ -243,7 +256,7 @@ export function renderEventsTable() {
       } else if (ev.event_state === 'pending_verification' || (ev.event_state === 'closed' && ev.close_reason === 'session_ended_unverified')) {
         stateHtml = `<span class="status-cell"><span class="status-dot warn"></span>Chờ xác minh</span>`;
       } else if (ev.event_state === 'in_progress') {
-        stateHtml = `<span class="status-cell"><span class="status-dot" style="background:var(--accent);"></span>Đang xử lý</span>`;
+        stateHtml = `<span class="status-cell"><span class="status-dot" style="background:var(--accent);"></span>Đã nhắc nhở</span>`;
       } else if (ev.event_state === 'pending_observation') {
         stateHtml = `<span class="status-cell"><span class="status-dot warn"></span>Chờ quan sát</span>`;
       } else {
@@ -259,7 +272,10 @@ export function renderEventsTable() {
       const closeText = CLOSE_REASON_LABELS[ev.close_reason] || ev.close_reason || '';
       const fbText = ev.feedback === 'correct' ? 'Báo đúng' : ev.feedback === 'false_alarm' ? 'Báo sai' : '';
       const metaSub = [closeText, fbText].filter(Boolean).join(' · ') || '—';
-      const duration = ((ev.end_time || ev.last_seen_time || ev.confirmed_at) - ev.start_time).toFixed(1);
+      const durSec = Math.max(0, (ev.end_time || ev.last_seen_time || ev.confirmed_at) - ev.start_time);
+      const timeMetaSub = isVideoFileSource(ev)
+        ? `Video ${fmtVideoTime(ev.confirmed_at)} · Kéo dài ${fmtDurationVi(durSec)}`
+        : `Kéo dài ${fmtDurationVi(durSec)}`;
 
       const thumbUrl = ev.thumbnail_url
         ? ev.thumbnail_url.startsWith('http')
@@ -275,7 +291,7 @@ export function renderEventsTable() {
           <td style="width: 64px;">${thumbHtml}</td>
           <td class="mono" style="white-space: nowrap;">
             <div style="font-weight: 500; color: var(--text-primary);">${fmtClock(ev.system_time)}</div>
-            <div style="font-size: 11px; color: var(--text-muted);">${ev.confirmed_at.toFixed(1)}s · ${duration}s</div>
+            <div style="font-size: 11px; color: var(--text-muted);">${timeMetaSub}</div>
           </td>
           <td style="max-width: 150px;" title="${ev.source_id} (${ev.session_id})">
             <div style="color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${middleTruncate(ev.source_id, 22)}</div>
@@ -286,7 +302,11 @@ export function renderEventsTable() {
           <td style="font-size: 11.5px; color: var(--text-muted); max-width: 180px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="${metaSub}">${metaSub}</td>
           <td style="white-space: nowrap; text-align: right;">
             <button class="btn btn-sm" onclick="event.stopPropagation(); window.viewEvent('${ev.event_id}')">Chi tiết</button>
-            <button class="btn btn-sm" onclick="window.deleteEventItem('${ev.event_id}', event)" title="Xóa vĩnh viễn sự kiện này" style="color: var(--text-muted);">Xóa</button>
+            ${
+              isAdminUser()
+                ? `<button class="btn btn-sm btn-danger" onclick="window.deleteEventItem('${ev.event_id}', event)" title="Xóa sự kiện này (Quyền Admin)">Xóa</button>`
+                : ''
+            }
           </td>
         </tr>
       `;
@@ -367,20 +387,37 @@ export async function viewEvent(eventId) {
       titleEl.textContent = `Chi tiết sự kiện vi phạm — Người #${String(data.track_id).padStart(2, '0')} (tạm thời trong phiên)`;
     }
     if (subEl) {
-      subEl.textContent = `Mã sự kiện: ${data.event_id} | Nguồn: ${data.source_id} | Phiên: ${data.session_id} | Thời điểm: ${data.start_time.toFixed(
-        2
-      )}s – ${(data.end_time || data.last_seen_time).toFixed(2)}s (Quy định v${data.policy_version})`;
+      const endT = data.end_time || data.last_seen_time;
+      const startClock = formatEventMoment(data, data.start_time, { withDate: true });
+      const endClock = formatEventMoment(data, endT);
+      const durText = fmtDurationVi((endT || data.confirmed_at) - data.start_time);
+      const rangeLabel = isVideoFileSource(data)
+        ? `Mốc video: ${startClock} – ${endClock}`
+        : `Khung giờ: ${startClock} – ${endClock}`;
+      const shortId = String(data.event_id || '').slice(0, 8).toUpperCase();
+      const srcName = monitorState.catalog.find((c) => c.source_id === data.source_id)?.name || data.source_id;
+      subEl.textContent = `Mã #${shortId} | ${srcName} | ${rangeLabel} (Kéo dài ${durText}) | Quy định v${data.policy_version}`;
+      subEl.title = `Mã sự kiện đầy đủ: ${data.event_id} · Phiên: ${data.session_id}`;
     }
 
     // Đặt lại biểu mẫu đánh giá & trạng thái xử lý
+    const admin = isAdminUser();
+    const curUser = getCurrentUser();
     const radCorrect = document.querySelector('input[name="fb_type"][value="correct"]');
+    const radFalse = document.querySelector('input[name="fb_type"][value="false_alarm"]');
     if (radCorrect) radCorrect.checked = true;
+    if (radFalse) {
+      radFalse.disabled = !admin;
+      radFalse.closest('label')?.setAttribute('title', admin ? '' : 'Chỉ tài khoản Admin mới được kết luận AI báo nhầm');
+    }
     toggleFalseAlarmSection();
     const notesEl = document.getElementById('fb-notes');
     if (notesEl) notesEl.value = '';
     const stateSel = document.getElementById('fb-new-state');
     if (stateSel) {
-      const effState =
+      const closedOpt = stateSel.querySelector('option[value="closed"]');
+      if (closedOpt) closedOpt.disabled = !admin;
+      let effState =
         data.event_state === 'closed' && data.close_reason === 'session_ended_unverified'
           ? 'pending_verification'
           : data.event_state === 'closed'
@@ -388,10 +425,16 @@ export async function viewEvent(eventId) {
           : data.event_state === 'in_progress'
           ? 'in_progress'
           : 'pending_verification';
+      if (!admin && effState === 'closed') effState = 'pending_verification';
       stateSel.value = effState;
+    }
+    const closedByEl = document.getElementById('fb-closed-by');
+    if (closedByEl) {
+      closedByEl.value = curUser?.display_name || (admin ? 'Quản trị viên (Admin)' : 'Nhân viên NV001');
     }
     const reasonSel = document.getElementById('fb-close-reason');
     if (reasonSel) {
+      reasonSel.disabled = !admin;
       reasonSel.value = data.close_reason && data.close_reason.startsWith('manual_') ? data.close_reason : '';
     }
     PPE_KEYS.forEach((p) => {
@@ -405,11 +448,12 @@ export async function viewEvent(eventId) {
       if (rawFrames.length > 0) {
         ribbon.innerHTML = rawFrames
           .map((f, idx) => {
-            const tVal = typeof f.t === 'number' ? f.t.toFixed(2) : f.t;
+            const clockStr = formatEventMoment(data, f.t);
+            const rawSec = typeof f.t === 'number' ? f.t.toFixed(2) : f.t;
             const itemsCnt = f.missing_items ? f.missing_items.length : 0;
             return `
-              <button class="frame-tab mono ${idx === 0 ? 'active' : ''}" id="frame-btn-${idx}" onclick="window.selectFrame(${idx})">
-                <span>t = ${tVal}s</span>
+              <button class="frame-tab mono ${idx === 0 ? 'active' : ''}" id="frame-btn-${idx}" onclick="window.selectFrame(${idx})" title="Mốc trong phiên: t = ${rawSec}s">
+                <span>${clockStr}</span>
                 <span class="badge ${itemsCnt > 0 ? 'badge-danger' : 'badge-ok'}">${itemsCnt > 0 ? `Thiếu ${itemsCnt}` : 'Đủ'}</span>
               </button>
             `;
@@ -426,23 +470,31 @@ export async function viewEvent(eventId) {
       }
     }
 
-    // Dòng thời gian (Timeline)
-    const timeline = document.getElementById('modal-timeline');
-    if (timeline) {
-      timeline.innerHTML = (data.history || [])
-        .map((h) => {
-          const itemsText =
-            (h.missing_items || []).map((i) => PPE_META[i]?.name || i).join(', ') ||
-            'Không còn mục thiếu (chờ xác minh trang bị chưa nhìn thấy)';
-          return `
-            <div class="timeline-node">
-              <div class="mono" style="font-size: 11.5px; color: var(--text-muted);">t = ${Number(h.t).toFixed(2)}s (${h.change_type})</div>
-              <div style="font-size: 12.5px; margin-top: 2px;">Trang bị thiếu: <strong>${itemsText}</strong></div>
-            </div>
-          `;
-        })
-        .join('');
+    // Video clip minh chứng (nếu có)
+    let clipWrap = document.getElementById('modal-clip-wrap');
+    if (data.clip_url) {
+      if (!clipWrap && ribbon && ribbon.parentNode) {
+        clipWrap = document.createElement('div');
+        clipWrap.id = 'modal-clip-wrap';
+        clipWrap.style.marginTop = '10px';
+        ribbon.parentNode.insertBefore(clipWrap, ribbon.nextSibling);
+      }
+      if (clipWrap) {
+        clipWrap.innerHTML = `
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
+            <span style="font-size:12px;font-weight:600;color:var(--text-secondary);">Clip minh chứng (MP4)</span>
+            <a href="${data.clip_url}" download class="btn btn-sm" style="font-size:11px;padding:2px 8px;">Tải clip</a>
+          </div>
+          <video controls preload="metadata" style="width:100%;max-height:240px;border-radius:8px;background:#000;" src="${data.clip_url}"></video>
+        `;
+      }
+    } else if (clipWrap) {
+      clipWrap.remove();
     }
+
+    // Dòng thời gian (Timeline) — mặc định gom nhiễu nhấp nháy < 2.0s để người đọc dễ theo dõi
+    eventsState.showRawTimeline = false;
+    renderModalTimeline(data);
 
     renderFeedbackHistory(data.feedbacks || []);
 
@@ -453,16 +505,157 @@ export async function viewEvent(eventId) {
   }
 }
 
+function sameItemList(a, b) {
+  const sa = [...(a || [])].sort().join(',');
+  const sb = [...(b || [])].sort().join(',');
+  return sa === sb;
+}
+
+function formatPpeNames(items) {
+  if (!items || !items.length) return 'Không còn mục thiếu';
+  return items.map((i) => PPE_META[i]?.name || i).join(', ');
+}
+
+function buildTimelineMilestones(rawHistory) {
+  const raw = Array.isArray(rawHistory) ? rawHistory : [];
+  const filtered = [];
+  for (let i = 0; i < raw.length; i++) {
+    const cur = raw[i];
+    const nxt = raw[i + 1];
+    if (
+      cur.change_type === 'pending_observation' &&
+      nxt &&
+      nxt.change_type === 'active' &&
+      sameItemList(cur.missing_items, nxt.missing_items) &&
+      Number(nxt.t) - Number(cur.t) < 2.0
+    ) {
+      // Bỏ qua cặp dao động khuất < 2s giữa pending_observation <-> active
+      i += 1;
+      continue;
+    }
+    const prevKept = filtered[filtered.length - 1];
+    if (
+      prevKept &&
+      cur.change_type === 'active' &&
+      prevKept.change_type === 'created' &&
+      sameItemList(cur.missing_items, prevKept.missing_items) &&
+      Number(cur.t) - Number(prevKept.t) < 2.0
+    ) {
+      continue;
+    }
+    filtered.push(cur);
+  }
+  return filtered;
+}
+
+function describeMilestone(h, prevItems, isLast, closeReason) {
+  const ct = String(h.change_type || '');
+  const curItems = Array.isArray(h.missing_items) ? h.missing_items : [];
+  if (ct === 'created') {
+    return {
+      label: 'Bắt đầu xác nhận vi phạm',
+      detail: `Thiếu: <strong>${formatPpeNames(curItems)}</strong>`,
+    };
+  }
+  if (ct === 'closed') {
+    const rText = CLOSE_REASON_LABELS[closeReason] || closeReason || 'Kết thúc';
+    return {
+      label: 'Kết thúc sự kiện',
+      detail: `${rText}${curItems.length ? ` · Còn thiếu: <strong>${formatPpeNames(curItems)}</strong>` : ' · Đã khắc phục đủ'}`,
+    };
+  }
+  if (ct === 'pending_verification') {
+    return { label: 'Chuyển chờ xác minh', detail: `Ghi nhận thiếu: <strong>${formatPpeNames(curItems)}</strong>` };
+  }
+  if (ct === 'in_progress') {
+    return { label: 'Đã nhắc nhở tại chỗ', detail: `Tiếp tục theo dõi: <strong>${formatPpeNames(curItems)}</strong>` };
+  }
+  if (ct === 'pending_observation') {
+    return { label: 'Tạm khuất / mất quan sát (≥ 2s)', detail: `Trước đó thiếu: <strong>${formatPpeNames(curItems)}</strong>` };
+  }
+  if (ct.includes('missing_items') && Array.isArray(prevItems)) {
+    const prevSet = new Set(prevItems);
+    const curSet = new Set(curItems);
+    const added = curItems.filter((x) => !prevSet.has(x));
+    const removed = prevItems.filter((x) => !curSet.has(x));
+    const parts = [];
+    if (added.length) parts.push(`<span style="color:#fca5a5;">+ Thiếu thêm: <strong>${formatPpeNames(added)}</strong></span>`);
+    if (removed.length) parts.push(`<span style="color:#86efac;">✓ Đã có lại: <strong>${formatPpeNames(removed)}</strong></span>`);
+    if (!parts.length) parts.push(`Đang thiếu: <strong>${formatPpeNames(curItems)}</strong>`);
+    return { label: 'Thay đổi trang bị thiếu', detail: parts.join(' · ') };
+  }
+  if (ct === 'active') {
+    return { label: 'Tiếp tục quan sát vi phạm', detail: `Đang thiếu: <strong>${formatPpeNames(curItems)}</strong>` };
+  }
+  return { label: ct || 'Cập nhật', detail: `Thiếu: <strong>${formatPpeNames(curItems)}</strong>` };
+}
+
+export function toggleTimelineRaw() {
+  eventsState.showRawTimeline = !eventsState.showRawTimeline;
+  if (eventsState.currentEventData) {
+    renderModalTimeline(eventsState.currentEventData);
+  }
+}
+
+function renderModalTimeline(data) {
+  const timeline = document.getElementById('modal-timeline');
+  const toggleBtn = document.getElementById('modal-timeline-toggle');
+  const summaryEl = document.getElementById('modal-timeline-summary');
+  if (!timeline) return;
+
+  const raw = Array.isArray(data.history) ? data.history : [];
+  const milestones = buildTimelineMilestones(raw);
+  const hiddenCount = Math.max(0, raw.length - milestones.length);
+  const rows = eventsState.showRawTimeline ? raw : milestones;
+
+  if (toggleBtn) {
+    toggleBtn.textContent = eventsState.showRawTimeline ? 'Thu gọn mốc chính' : `Log kỹ thuật (${raw.length})`;
+    toggleBtn.style.display = raw.length > milestones.length || eventsState.showRawTimeline ? 'inline-flex' : 'none';
+  }
+  if (summaryEl) {
+    summaryEl.textContent = eventsState.showRawTimeline
+      ? `Đang xem đầy đủ ${raw.length} dòng log kỹ thuật`
+      : hiddenCount > 0
+      ? `Hiển thị ${milestones.length} mốc chính (đã lọc ${hiddenCount} dao động < 2s)`
+      : `${milestones.length} mốc sự kiện`;
+  }
+
+  let prevItems = null;
+  timeline.innerHTML = rows
+    .map((h, idx) => {
+      const clockStr = formatEventMoment(data, h.t);
+      if (eventsState.showRawTimeline) {
+        const itemsText = formatPpeNames(h.missing_items);
+        return `
+          <div class="timeline-node">
+            <div class="mono" style="font-size: 11.5px; color: var(--text-muted);">${clockStr} <span style="opacity:0.7;">(t = ${Number(h.t).toFixed(2)}s · ${h.change_type})</span></div>
+            <div style="font-size: 12.5px; margin-top: 2px;">Trang bị thiếu: <strong>${itemsText}</strong></div>
+          </div>
+        `;
+      }
+      const desc = describeMilestone(h, prevItems, idx === rows.length - 1, data.close_reason);
+      prevItems = Array.isArray(h.missing_items) ? h.missing_items : prevItems;
+      return `
+        <div class="timeline-node">
+          <div class="mono" style="font-size: 11.5px; color: var(--text-muted);">${clockStr} · ${desc.label}</div>
+          <div style="font-size: 12.5px; margin-top: 2px;">${desc.detail}</div>
+        </div>
+      `;
+    })
+    .join('');
+}
+
 function renderDeletedEvidencePlaceholder(data, frame = null) {
   const missList = ((frame && frame.missing_items) || data.missing_items || [])
     .map((k) => PPE_META[k]?.name || k)
     .join(', ') || 'Chờ xác minh';
-  const tStr = frame && frame.t !== undefined ? `${Number(frame.t).toFixed(2)}s` : `${Number(data.confirmed_at || 0).toFixed(2)}s`;
+  const tVal = frame && frame.t !== undefined ? frame.t : (data.confirmed_at || 0);
+  const tStr = formatEventMoment(data, tVal, { withDate: true });
   return `
     <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:24px;text-align:center;color:var(--text-muted);">
       <div style="font-size:13px;font-weight:500;color:var(--text-secondary);">Không có tệp ảnh minh chứng</div>
       <div class="mono" style="font-size:11.5px;">
-        ${fmtClock(data.system_time)} (Mốc ${tStr}) · ${data.source_id} · ID ${String(data.track_id).padStart(2, '0')}
+        ${tStr} · ${data.source_id} · ID ${String(data.track_id).padStart(2, '0')}
       </div>
       <div style="font-size:12px;">Thiếu: <strong>${missList}</strong></div>
     </div>
@@ -497,8 +690,10 @@ export function selectFrame(idx) {
       frame.missing_items && frame.missing_items.length > 0
         ? frame.missing_items.map((i) => `<span class="badge badge-danger">${PPE_META[i]?.name || i}</span>`).join(' ')
         : `<span class="badge badge-ok">Đủ trang bị</span>`;
+    const clockStr = formatEventMoment(data, frame.t);
+    const actionText = frame.action_label || String(frame.label || '').replace(/^Mốc\s+[\d.]+s:\s*/i, '') || 'Xác nhận vi phạm';
     infoWrap.innerHTML = `
-      <div><strong>${frame.label}</strong></div>
+      <div><strong class="mono">${clockStr}</strong> · <strong>${actionText}</strong></div>
       <div>Trang bị thiếu tại mốc này: ${ppeBadges}</div>
     `;
   }
@@ -574,6 +769,9 @@ export async function submitFeedback() {
       closed_by: closedBy,
     });
     showToast(res.message || 'Đã lưu đánh giá sự kiện.', 'ok');
+    if (newState === 'in_progress' || newState === 'closed') {
+      monitorState.acknowledgedIds.add(data.event_id);
+    }
     const refreshed = await apiGet(`/api/events/${encodeURIComponent(data.event_id)}`);
     eventsState.currentEventData = refreshed;
     renderFeedbackHistory(refreshed.feedbacks || []);
@@ -597,8 +795,8 @@ function renderFeedbackHistory(feedbacks) {
     .map((f) => {
       const badge =
         f.feedback_type === 'correct'
-          ? `<span class="badge badge-ok">Cảnh báo đúng</span>`
-          : `<span class="badge badge-danger">Cảnh báo sai</span>`;
+          ? `<span class="badge badge-ok">AI bắt đúng</span>`
+          : `<span class="badge badge-danger">AI báo nhầm</span>`;
       const items =
         f.false_alarm_items && f.false_alarm_items.length > 0
           ? `<span style="color: var(--text-secondary); font-size: 11.5px;">Phạt nhầm: ${f.false_alarm_items

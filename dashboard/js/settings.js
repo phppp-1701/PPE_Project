@@ -8,9 +8,15 @@ import {
   PPE_META,
   apiGet,
   apiSend,
+  clearAuthSession,
   closeHelpModal,
+  getAuthToken,
+  getCurrentUser,
   hasDesktopBridge,
+  isAdminUser,
   openHelpModal,
+  playAlertBeep,
+  setAuthSession,
   showToast,
   toggleAppFullscreen,
 } from './api.js';
@@ -32,9 +38,11 @@ import {
   submitFeedback,
   toggleEventFilterPopover,
   toggleFalseAlarmSection,
+  toggleTimelineRaw,
   viewEvent,
 } from './events.js';
 import {
+  acknowledgeLiveAlert,
   addCameraUrl,
   addDiscoveredCam,
   discoverLanCams,
@@ -96,7 +104,7 @@ export function toggleSidebar() {
   const collapsed = shell.classList.toggle('sidebar-collapsed');
   try {
     localStorage.setItem('ppe_sidebar_collapsed', collapsed ? '1' : '0');
-  } catch (_) {}
+  } catch (_) { }
 }
 
 export function switchView(viewId) {
@@ -115,12 +123,14 @@ export function switchView(viewId) {
   if (titleEl) titleEl.textContent = VIEW_METADATA[viewId].title;
   if (subEl) subEl.textContent = VIEW_METADATA[viewId].subtitle;
 
-  if (viewId === 'events') {
+  if (viewId === 'monitor') {
+    pollLive();
+  } else if (viewId === 'events') {
     loadEventsAndSessions();
   } else if (viewId === 'stats') {
-    loadStatsView();
+    loadStatsView({ withLoading: true }).then(() => requestAnimationFrame(resizeAllStatsCharts));
   } else if (viewId === 'policy') {
-    loadPolicyForCurrentSource();
+    refreshSourcesAndPolicies().then(() => loadPolicyForCurrentSource());
   } else if (viewId === 'settings') {
     loadSettingsAndSystemInfo();
   }
@@ -149,8 +159,8 @@ export async function refreshSourcesAndPolicies() {
         prevPol && sources.some((s) => s.source_id === prevPol)
           ? prevPol
           : cam
-          ? cam.source_id
-          : sources[0]?.source_id || '';
+            ? cam.source_id
+            : sources[0]?.source_id || '';
     }
 
     if (filSel) {
@@ -288,26 +298,560 @@ export async function savePolicyNow() {
 }
 
 /* ==========================================================================
-   MODULE 4: THỐNG KÊ & BÁO CÁO (ANALYTICS)
+   MODULE 4: THỐNG KÊ AN TOÀN & PHÂN TÍCH MÔ HÌNH AI (APACHE ECHARTS OFFLINE)
    ========================================================================== */
 
 let statsDaysFilter = null;
+let statsTrendMode = 'hourly';       // 'hourly' | 'daily'
+let statsTrendTouched = false;
+let statsBreakdownMode = 'duration'; // 'duration' | 'shift'
+let statsAiMode = 'ppe_quality';     // 'ppe_quality' | 'lifecycle'
+let lastStatsPayload = null;
+const chartRegistry = {};
+
+const CHART_COLORS = {
+  text: '#e4e6eb',
+  muted: '#b0b3b8',
+  grid: '#3a3b3c',
+  bgTooltip: '#18191a',
+  borderTooltip: '#3a3b3c',
+  blue: '#2d88ff',
+  blueSoft: '#539df8',
+  red: '#f02849',
+  amber: '#f7b928',
+  green: '#31a24c',
+  neutral: '#8a8d91',
+};
+
+const CLOSE_REASON_CHART_META = {
+  recovered: { label: 'Tự khắc phục (T_off)', color: '#31a24c' },
+  manual_verified_fixed: { label: 'Admin xác nhận đã sửa', color: '#31a24c' },
+  manual_reminded: { label: 'Đã nhắc nhở tại chỗ', color: '#2d88ff' },
+  policy_changed: { label: 'Đổi quy định PPE', color: '#2d88ff' },
+  session_ended_unverified: { label: 'Hết phiên (Chờ xác minh)', color: '#f7b928' },
+  still_open: { label: 'Đang mở / Đang xử lý', color: '#f7b928' },
+  app_crash_recovered: { label: 'Khôi phục phiên lỗi', color: '#8a8d91' },
+  manual_false_alarm: { label: 'Xác nhận AI báo nhầm', color: '#f02849' },
+};
+
+function getOrInitChart(domId) {
+  const el = document.getElementById(domId);
+  if (!el || typeof window.echarts === 'undefined') return null;
+  let inst = window.echarts.getInstanceByDom(el) || chartRegistry[domId];
+  if (!inst) {
+    inst = window.echarts.init(el, null, { renderer: 'canvas' });
+    chartRegistry[domId] = inst;
+  }
+  return inst;
+}
+
+function resizeAllStatsCharts() {
+  Object.values(chartRegistry).forEach((inst) => {
+    try {
+      inst?.resize();
+    } catch (_) { }
+  });
+}
+
+window.addEventListener('resize', resizeAllStatsCharts);
+
+function drilldownToEvents(sourceId = '', ppeKey = '') {
+  const srcSel = document.getElementById('filter-source');
+  const ppeSel = document.getElementById('filter-ppe');
+  const stSel = document.getElementById('filter-state');
+  const sessSel = document.getElementById('filter-session');
+  if (srcSel) srcSel.value = sourceId || '';
+  if (ppeSel) ppeSel.value = ppeKey || '';
+  if (stSel) stSel.value = '';
+  if (sessSel) sessSel.value = '';
+  switchView('events');
+  runEventSearch();
+}
 
 export function setStatsRange(days, btn) {
   statsDaysFilter = days;
+  statsTrendTouched = false;
   document.querySelectorAll('#stats-range-pills .seg-btn').forEach((b) => {
     b.classList.toggle('active', b === btn);
   });
   loadStatsView();
 }
 
-export async function loadStatsView() {
+export function setTrendMode(mode, btn) {
+  statsTrendMode = mode === 'daily' ? 'daily' : 'hourly';
+  statsTrendTouched = true;
+  document.querySelectorAll('#stats-trend-pills .seg-btn').forEach((b) => {
+    b.classList.toggle('active', b.dataset.mode === statsTrendMode || b === btn);
+  });
+  if (lastStatsPayload) renderTrendChart(lastStatsPayload);
+}
+
+export function setBreakdownMode(mode, btn) {
+  statsBreakdownMode = mode === 'shift' ? 'shift' : 'duration';
+  document.querySelectorAll('#stats-breakdown-pills .seg-btn').forEach((b) => {
+    b.classList.toggle('active', b.dataset.mode === statsBreakdownMode || b === btn);
+  });
+  if (lastStatsPayload) renderBreakdownChart(lastStatsPayload);
+}
+
+export function setAiMode(mode, btn) {
+  statsAiMode = mode === 'lifecycle' ? 'lifecycle' : 'ppe_quality';
+  document.querySelectorAll('#stats-ai-pills .seg-btn').forEach((b) => {
+    b.classList.toggle('active', b.dataset.mode === statsAiMode || b === btn);
+  });
+  if (lastStatsPayload) renderAiQualityChart(lastStatsPayload);
+}
+
+function baseTooltip(trigger = 'axis') {
+  return {
+    trigger,
+    backgroundColor: CHART_COLORS.bgTooltip,
+    borderColor: CHART_COLORS.borderTooltip,
+    borderWidth: 1,
+    textStyle: { color: '#f4f4f4', fontSize: 12 },
+  };
+}
+
+function renderTrendChart(stats) {
+  const chart = getOrInitChart('stats-trend-chart');
+  const peakEl = document.getElementById('stats-peak-hour');
+  if (!chart) return;
+
+  const dailyKeys = Object.keys(stats.daily_violations || {}).sort();
+  if (!statsTrendTouched) {
+    statsTrendMode = statsDaysFilter !== 1 && dailyKeys.length > 1 ? 'daily' : 'hourly';
+    document.querySelectorAll('#stats-trend-pills .seg-btn').forEach((b) => {
+      b.classList.toggle('active', b.dataset.mode === statsTrendMode);
+    });
+  }
+
+  if (statsTrendMode === 'daily') {
+    if (!dailyKeys.length) {
+      chart.clear();
+      chart.setOption({
+        title: { text: 'Chưa có dữ liệu theo ngày', left: 'center', top: 'middle', textStyle: { color: CHART_COLORS.muted, fontSize: 13 } },
+      });
+      if (peakEl) peakEl.textContent = 'Chưa có dữ liệu ngày';
+      return;
+    }
+    const labels = dailyKeys.map((d) => `${d.slice(8, 10)}/${d.slice(5, 7)}`);
+    const totals = dailyKeys.map((d) => stats.daily_violations[d] || 0);
+    let maxIdx = 0;
+    totals.forEach((v, i) => {
+      if (v > totals[maxIdx]) maxIdx = i;
+    });
+    if (peakEl) {
+      peakEl.textContent = totals[maxIdx] > 0 ? `Ngày cao điểm: ${labels[maxIdx]} (${totals[maxIdx]} sự kiện)` : 'Chưa có dữ liệu';
+    }
+
+    chart.clear();
+    chart.setOption({
+      tooltip: {
+        ...baseTooltip('axis'),
+        formatter: (items) => {
+          const it = items?.[0];
+          return it ? `<div class="mono">Ngày ${it.name}<br/><b>${it.value} sự kiện vi phạm</b></div>` : '';
+        },
+      },
+      grid: { top: 24, left: 36, right: 18, bottom: 28 },
+      xAxis: {
+        type: 'category',
+        data: labels,
+        axisLine: { lineStyle: { color: CHART_COLORS.grid } },
+        axisLabel: { color: CHART_COLORS.text, fontSize: 11.5 },
+      },
+      yAxis: {
+        type: 'value',
+        minInterval: 1,
+        splitLine: { lineStyle: { color: CHART_COLORS.grid, type: 'dashed' } },
+        axisLabel: { color: CHART_COLORS.muted, fontSize: 11 },
+      },
+      series: [
+        {
+          name: 'Số sự kiện',
+          type: 'bar',
+          barMaxWidth: 34,
+          label: { show: true, position: 'top', color: CHART_COLORS.text, fontSize: 11 },
+          data: totals.map((v, i) => ({
+            value: v,
+            itemStyle: {
+              color: i === maxIdx && v > 0 ? CHART_COLORS.red : CHART_COLORS.blue,
+              borderRadius: [4, 4, 0, 0],
+            },
+          })),
+        },
+      ],
+    });
+    return;
+  }
+
+  // Hourly mode: Bar chart 24h (không nối gai line giữa các giờ 0)
+  const hours = Object.keys(stats.hourly_violations || {}).sort();
+  const vals = hours.map((h) => stats.hourly_violations[h] || 0);
+  let peakIdx = 0;
+  vals.forEach((v, i) => {
+    if (v > vals[peakIdx]) peakIdx = i;
+  });
+  if (peakEl) {
+    peakEl.textContent = vals[peakIdx] > 0 ? `Cao điểm: ${hours[peakIdx]}:00 (${vals[peakIdx]} ca)` : 'Chưa có dữ liệu';
+  }
+  chart.clear();
+  chart.setOption({
+    tooltip: {
+      ...baseTooltip('axis'),
+      formatter: (items) => {
+        const it = items?.[0];
+        if (!it) return '';
+        return `<div class="mono">${it.name}:00 – ${it.name}:59<br/><b>${it.value} sự kiện vi phạm</b></div>`;
+      },
+    },
+    grid: { top: 20, left: 36, right: 16, bottom: 28 },
+    xAxis: {
+      type: 'category',
+      data: hours,
+      axisLine: { lineStyle: { color: CHART_COLORS.grid } },
+      axisLabel: {
+        color: CHART_COLORS.text,
+        fontSize: 11,
+        interval: 2,
+        formatter: (v) => `${v}h`,
+      },
+    },
+    yAxis: {
+      type: 'value',
+      minInterval: 1,
+      splitLine: { lineStyle: { color: CHART_COLORS.grid, type: 'dashed' } },
+      axisLabel: { color: CHART_COLORS.text, fontSize: 11 },
+    },
+    series: [
+      {
+        name: 'Sự kiện',
+        type: 'bar',
+        barMaxWidth: 16,
+        data: vals.map((v, i) => ({
+          value: v,
+          itemStyle: {
+            color: i === peakIdx && v > 0 ? CHART_COLORS.red : CHART_COLORS.blue,
+            borderRadius: [3, 3, 0, 0],
+          },
+        })),
+      },
+    ],
+  });
+}
+
+function renderBreakdownChart(stats) {
+  const chart = getOrInitChart('stats-breakdown-chart');
+  const titleEl = document.getElementById('stats-breakdown-title');
+  const subEl = document.getElementById('stats-breakdown-sub');
+  if (!chart) return;
+
+  chart.clear();
+  if (statsBreakdownMode === 'shift') {
+    if (titleEl) titleEl.textContent = 'Phân bố theo ca làm việc';
+    if (subEl) subEl.textContent = 'So sánh mật độ vi phạm Sáng / Chiều / Đêm';
+    const sc = stats.shift_counts || {};
+    const labels = ['Ca sáng\n(06–14h)', 'Ca chiều\n(14–22h)', 'Ca đêm\n(22–06h)'];
+    const values = [sc.morning || 0, sc.afternoon || 0, sc.night || 0];
+    const maxS = Math.max(...values, 0);
+    chart.setOption({
+      tooltip: baseTooltip('axis'),
+      grid: { top: 20, left: 36, right: 18, bottom: 38 },
+      xAxis: {
+        type: 'category',
+        data: labels,
+        axisLine: { lineStyle: { color: CHART_COLORS.grid } },
+        axisLabel: { color: CHART_COLORS.text, fontSize: 11, interval: 0 },
+      },
+      yAxis: {
+        type: 'value',
+        minInterval: 1,
+        splitLine: { lineStyle: { color: CHART_COLORS.grid, type: 'dashed' } },
+        axisLabel: { color: CHART_COLORS.muted, fontSize: 11 },
+      },
+      series: [
+        {
+          type: 'bar',
+          barMaxWidth: 42,
+          data: values.map((v) => ({
+            value: v,
+            itemStyle: {
+              color: maxS > 0 && v === maxS ? CHART_COLORS.amber : CHART_COLORS.blue,
+              borderRadius: [4, 4, 0, 0],
+            },
+          })),
+          label: { show: true, position: 'top', color: CHART_COLORS.text, fontSize: 11 },
+        },
+      ],
+    });
+    return;
+  }
+
+  // Phân bố thời lượng đợt vi phạm
+  if (titleEl) titleEl.textContent = 'Phân bố thời lượng đợt vi phạm';
+  if (subEl) subEl.textContent = `Trung vị ${stats.median_duration_s ?? 0}s · P95 ${stats.p95_duration_s ?? 0}s`;
+  const db = stats.duration_buckets || {};
+  const labels = ['< 15s', '15–30s', '30–60s', '> 60s'];
+  const vals = [db['0_15s'] || 0, db['15_30s'] || 0, db['30_60s'] || 0, db['60s_plus'] || 0];
+  const cols = [CHART_COLORS.blue, CHART_COLORS.blue, CHART_COLORS.amber, CHART_COLORS.red];
+  chart.setOption({
+    tooltip: {
+      ...baseTooltip('axis'),
+      formatter: (items) => {
+        const it = items?.[0];
+        return it ? `<div class="mono">Thời lượng ${it.name}: <b>${it.value} sự kiện</b></div>` : '';
+      },
+    },
+    grid: { top: 24, left: 36, right: 18, bottom: 28 },
+    xAxis: {
+      type: 'category',
+      data: labels,
+      axisLine: { lineStyle: { color: CHART_COLORS.grid } },
+      axisLabel: { color: CHART_COLORS.text, fontSize: 11 },
+    },
+    yAxis: {
+      type: 'value',
+      minInterval: 1,
+      splitLine: { lineStyle: { color: CHART_COLORS.grid, type: 'dashed' } },
+      axisLabel: { color: CHART_COLORS.text, fontSize: 11 },
+    },
+    series: [
+      {
+        type: 'bar',
+        barMaxWidth: 38,
+        data: vals.map((v, i) => ({ value: v, itemStyle: { color: cols[i], borderRadius: [4, 4, 0, 0] } })),
+        label: { show: true, position: 'top', color: '#f4f4f4', fontSize: 11 },
+      },
+    ],
+  });
+}
+
+function renderHeatmapChart(stats) {
+  const chart = getOrInitChart('stats-heatmap-chart');
+  const hotspotEl = document.getElementById('stats-hotspot-label');
+  if (!chart) return;
+
+  const matrix = stats.source_ppe_matrix || {};
+  const entries = Object.entries(matrix);
+  chart.off('click');
+
+  if (!entries.length) {
+    chart.clear();
+    chart.setOption({
+      title: { text: 'Chưa có dữ liệu khu vực × PPE', left: 'center', top: 'middle', textStyle: { color: CHART_COLORS.muted, fontSize: 13 } },
+    });
+    if (hotspotEl) hotspotEl.textContent = 'Chưa có điểm nóng';
+    return;
+  }
+
+  const xLabels = PPE_KEYS.map((k) => PPE_META[k].name.replace(' bảo hộ', '').replace(' phản quang', ''));
+  const yIds = entries.map(([src]) => src);
+  const yLabels = yIds.map((src) => {
+    const full = monitorState.catalog.find((c) => c.source_id === src)?.name || src;
+    return full.length > 26 ? `${full.slice(0, 25)}…` : full;
+  });
+
+  const data = [];
+  let maxVal = 0;
+  let hotspot = null;
+  yIds.forEach((src, yi) => {
+    const row = matrix[src] || {};
+    PPE_KEYS.forEach((k, xi) => {
+      const val = row[k] || 0;
+      data.push([xi, yi, val]);
+      if (val > maxVal) {
+        maxVal = val;
+        hotspot = `${yLabels[yi]} · ${PPE_META[k].name} (${val})`;
+      }
+    });
+  });
+
+  if (hotspotEl) hotspotEl.textContent = hotspot ? `Điểm nóng: ${hotspot}` : '0 lượt thiếu';
+
+  chart.clear();
+  chart.setOption({
+    tooltip: {
+      ...baseTooltip('item'),
+      formatter: (p) => {
+        const xi = p.value[0];
+        const yi = p.value[1];
+        const v = p.value[2];
+        const fullZone = monitorState.catalog.find((c) => c.source_id === yIds[yi])?.name || yIds[yi];
+        return `<div class="mono"><b>${fullZone}</b><br/>${PPE_META[PPE_KEYS[xi]].name}: <b>${v} lượt</b><br/><span style="color:#8d8d8d">Click để lọc Nhật ký</span></div>`;
+      },
+    },
+    grid: { top: 14, left: 185, right: 56, bottom: 28 },
+    xAxis: {
+      type: 'category',
+      data: xLabels,
+      splitArea: { show: true },
+      axisLine: { lineStyle: { color: CHART_COLORS.grid } },
+      axisLabel: { color: CHART_COLORS.text, fontSize: 11.5 },
+    },
+    yAxis: {
+      type: 'category',
+      data: yLabels,
+      inverse: true,
+      splitArea: { show: true },
+      axisLine: { lineStyle: { color: CHART_COLORS.grid } },
+      axisLabel: { color: CHART_COLORS.text, fontSize: 11.5 },
+    },
+    visualMap: {
+      min: 0,
+      max: Math.max(maxVal, 1),
+      calculable: false,
+      orient: 'vertical',
+      right: 4,
+      top: 'center',
+      itemHeight: 140,
+      textStyle: { color: CHART_COLORS.muted, fontSize: 10 },
+      inRange: {
+        color: ['#242526', '#26436e', '#2d88ff', '#f7b928', '#f02849'],
+      },
+    },
+    series: [
+      {
+        name: 'Điểm nóng PPE',
+        type: 'heatmap',
+        data,
+        label: {
+          show: true,
+          color: '#ffffff',
+          fontWeight: 600,
+          formatter: (p) => (p.value[2] > 0 ? String(p.value[2]) : '0'),
+        },
+        itemStyle: { borderColor: '#18191a', borderWidth: 3, borderRadius: 4 },
+        emphasis: { itemStyle: { shadowBlur: 8, shadowColor: 'rgba(45, 136, 255, 0.45)' } },
+      },
+    ],
+  });
+
+  chart.on('click', (p) => {
+    if (!p || !Array.isArray(p.value)) return;
+    const ppeKey = PPE_KEYS[p.value[0]];
+    const srcId = yIds[p.value[1]];
+    if (srcId && ppeKey) {
+      drilldownToEvents(srcId, ppeKey);
+    }
+  });
+}
+
+function renderAiQualityChart(stats) {
+  const chart = getOrInitChart('stats-ai-chart');
+  const titleEl = document.getElementById('stats-ai-title');
+  const subEl = document.getElementById('stats-ai-sub');
+  if (!chart) return;
+
+  chart.off('click');
+  chart.clear();
+  if (statsAiMode === 'lifecycle') {
+    if (titleEl) titleEl.textContent = 'Cơ chế kết thúc vòng đời sự kiện';
+    if (subEl) subEl.textContent = 'Phân biệt tự khắc phục (T_off), đóng tay và hết phiên';
+    const crc = stats.close_reason_counts || {};
+    const pieData = Object.entries(crc)
+      .filter(([, v]) => v > 0)
+      .map(([k, v]) => {
+        const meta = CLOSE_REASON_CHART_META[k] || { label: k, color: '#6f6f6f' };
+        return { name: meta.label, value: v, itemStyle: { color: meta.color } };
+      });
+    if (!pieData.length) {
+      chart.setOption({
+        title: { text: 'Chưa có sự kiện nào', left: 'center', top: 'middle', textStyle: { color: CHART_COLORS.muted, fontSize: 13 } },
+      });
+      return;
+    }
+    chart.setOption({
+      tooltip: { ...baseTooltip('item'), formatter: '{b}: <b>{c}</b> ({d}%)' },
+      legend: { orient: 'vertical', right: 6, top: 'center', textStyle: { color: CHART_COLORS.text, fontSize: 11 }, itemWidth: 10, itemHeight: 10 },
+      series: [
+        {
+          type: 'pie',
+          radius: ['46%', '74%'],
+          center: ['32%', '50%'],
+          itemStyle: { borderColor: '#18191a', borderWidth: 2 },
+          label: { show: false },
+          data: pieData,
+        },
+      ],
+    });
+    return;
+  }
+
+  // Mặc định: Top PPE thiếu xếp hạng giảm dần (đơn sắc xanh #2d88ff + đỏ #f02849 nếu có báo nhầm)
+  if (titleEl) titleEl.textContent = 'Xếp hạng PPE hay thiếu nhất';
+  if (subEl) subEl.textContent = 'Sắp xếp từ cao xuống thấp · Bấm vào thanh để lọc sang Nhật ký';
+  const ppeCounts = stats.ppe_violations || {};
+  const faCounts = stats.false_alarm_by_ppe || {};
+  const sortedKeys = [...PPE_KEYS].sort((a, b) => (ppeCounts[b] || 0) - (ppeCounts[a] || 0));
+  const labels = sortedKeys.map((k) => PPE_META[k].name);
+  const falseData = sortedKeys.map((k) => faCounts[k] || 0);
+  const validOrUncheckedData = sortedKeys.map((k, idx) => Math.max(0, (ppeCounts[k] || 0) - falseData[idx]));
+
+  chart.setOption({
+    tooltip: baseTooltip('axis'),
+    legend: { bottom: 0, textStyle: { color: CHART_COLORS.text, fontSize: 11 }, itemWidth: 10, itemHeight: 10 },
+    grid: { top: 14, left: 120, right: 24, bottom: 34 },
+    xAxis: {
+      type: 'value',
+      minInterval: 1,
+      splitLine: { lineStyle: { color: CHART_COLORS.grid, type: 'dashed' } },
+      axisLabel: { color: CHART_COLORS.muted, fontSize: 11 },
+    },
+    yAxis: {
+      type: 'category',
+      data: labels,
+      inverse: true,
+      axisLine: { lineStyle: { color: CHART_COLORS.grid } },
+      axisLabel: { color: CHART_COLORS.text, fontSize: 11.5 },
+    },
+    series: [
+      {
+        name: 'Lượt thiếu ghi nhận',
+        type: 'bar',
+        stack: 'ppe_qa',
+        barMaxWidth: 20,
+        itemStyle: { color: CHART_COLORS.blue },
+        data: validOrUncheckedData,
+      },
+      {
+        name: 'AI báo nhầm',
+        type: 'bar',
+        stack: 'ppe_qa',
+        barMaxWidth: 20,
+        itemStyle: { color: CHART_COLORS.red, borderRadius: [0, 3, 3, 0] },
+        data: falseData,
+      },
+    ],
+  });
+
+  chart.on('click', (p) => {
+    if (!p || typeof p.dataIndex !== 'number') return;
+    const ppeKey = sortedKeys[p.dataIndex];
+    if (ppeKey) drilldownToEvents('', ppeKey);
+  });
+}
+
+export async function loadStatsView({ withLoading = false } = {}) {
+  const chartIds = ['stats-trend-chart', 'stats-breakdown-chart', 'stats-heatmap-chart', 'stats-ai-chart'];
+  if (withLoading) {
+    chartIds.forEach((cid) => {
+      const ch = getOrInitChart(cid);
+      ch?.showLoading('default', {
+        text: 'Đang cập nhật…',
+        color: CHART_COLORS.blue,
+        textColor: CHART_COLORS.text,
+        maskColor: 'rgba(36, 37, 38, 0.72)',
+      });
+    });
+  }
   try {
     const srcFilter = document.getElementById('stats-source-filter')?.value || '';
     const qs = new URLSearchParams();
     if (srcFilter) qs.set('source_id', srcFilter);
     if (statsDaysFilter !== null) qs.set('days', String(statsDaysFilter));
     const stats = await apiGet(`/api/stats${qs.toString() ? `?${qs.toString()}` : ''}`);
+    lastStatsPayload = stats;
+    chartIds.forEach((cid) => getOrInitChart(cid)?.hideLoading());
 
     const setTxt = (id, val) => {
       const el = document.getElementById(id);
@@ -321,16 +865,23 @@ export async function loadStatsView() {
       (stats.in_progress_events ?? 0) +
       (stats.pending_events ?? 0);
     const closedEv = stats.closed_events ?? 0;
+    const resPct = totalEv > 0 ? Math.round((closedEv / totalEv) * 100) : 100;
 
     setTxt('kpi-total', totalEv);
+    setTxt('kpi-sessions', `${stats.session_count ?? 0} phiên`);
     setTxt('kpi-active', activeEv);
     setTxt('kpi-pending', pendingTotal);
+    setTxt('kpi-pending-inline', `${pendingTotal} chờ xử lý`);
     setTxt('kpi-closed', closedEv);
+    setTxt('kpi-resolution-pct', `${resPct}% hoàn tất`);
+    setTxt('kpi-avg-duration', `${Number(stats.median_duration_s ?? stats.avg_duration_s ?? 0).toFixed(1)}s`);
+    setTxt('kpi-p95-duration', `P95: ${Number(stats.p95_duration_s ?? 0).toFixed(1)}s`);
 
     const fb = stats.feedback_summary || {};
-    const faPct = fb.reviewed_events > 0 ? `${(fb.false_alarm_rate * 100).toFixed(1)}%` : '0.0%';
-    setTxt('kpi-false-rate', faPct);
-    setTxt('kpi-false-sub', `${fb.reviewed_events || 0} đã đánh giá (${fb.false_alarm_count || 0} báo sai)`);
+    const reviewed = fb.reviewed_events || 0;
+    const precPct = reviewed > 0 ? `${((1 - (fb.false_alarm_rate || 0)) * 100).toFixed(1)}%` : '—';
+    setTxt('kpi-false-rate', precPct);
+    setTxt('kpi-false-sub', `${reviewed} kiểm định (${fb.false_alarm_count || 0} báo sai)`);
 
     const navBadge = document.getElementById('nav-active-badge');
     const sbActive = document.getElementById('sb-active-events');
@@ -344,213 +895,12 @@ export async function loadStatsView() {
       sbActive.style.color = activeEv > 0 ? 'var(--status-danger)' : 'var(--text-secondary)';
     }
 
-    // 1. Vòng tròn tiến độ xử lý an toàn (Safety Resolution Ring)
-    const ringEl = document.getElementById('stats-score-ring');
-    if (ringEl) {
-      const pct = totalEv > 0 ? Math.round((closedEv / totalEv) * 100) : 100;
-      const r = 42, circ = 2 * Math.PI * r;
-      const dash = (pct / 100) * circ;
-      const ringCol = pct >= 80 ? '#24a148' : pct >= 40 ? '#f1c21b' : '#da1e28';
-      ringEl.innerHTML = `
-        <svg width="108" height="108" viewBox="0 0 108 108">
-          <circle cx="54" cy="54" r="${r}" fill="none" stroke="#393939" stroke-width="10"/>
-          <circle cx="54" cy="54" r="${r}" fill="none" stroke="${ringCol}" stroke-width="10"
-            stroke-linecap="round" stroke-dasharray="${dash.toFixed(1)} ${circ.toFixed(1)}"
-            transform="rotate(-90 54 54)"/>
-          <text x="54" y="52" text-anchor="middle" fill="#f4f4f4" font-size="20" font-weight="600" font-family="IBM Plex Mono, monospace">${pct}%</text>
-          <text x="54" y="68" text-anchor="middle" fill="#b8b8b8" font-size="10.5">Đã xử lý</text>
-        </svg>
-      `;
-    }
-
-    // 2. Biểu đồ Area / Spline Xu hướng 24 giờ (SVG)
-    const hourlyEl = document.getElementById('stats-hourly-chart');
-    const peakEl = document.getElementById('stats-peak-hour');
-    if (hourlyEl && stats.hourly_violations) {
-      const hours = Object.keys(stats.hourly_violations).sort();
-      const vals = hours.map((h) => stats.hourly_violations[h] || 0);
-      const maxH = Math.max(...vals, 1);
-      let peakIdx = 0;
-      vals.forEach((v, i) => {
-        if (v > vals[peakIdx]) peakIdx = i;
-      });
-      if (peakEl) {
-        peakEl.textContent = vals[peakIdx] > 0 ? `Cao điểm: ${hours[peakIdx]}:00 (${vals[peakIdx]} ca)` : 'Chưa có dữ liệu';
-      }
-
-      const W = 540, H = 185, padL = 28, padR = 14, padT = 18, padB = 26;
-      const chartW = W - padL - padR;
-      const chartH = H - padT - padB;
-      const stepX = chartW / 23;
-
-      const pts = vals.map((v, i) => ({
-        x: padL + i * stepX,
-        y: padT + chartH * (1 - v / maxH),
-        v,
-        h: hours[i],
-      }));
-
-      const linePath = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
-      const areaPath = `${linePath} L${pts[pts.length - 1].x.toFixed(1)},${(padT + chartH).toFixed(1)} L${pts[0].x.toFixed(1)},${(padT + chartH).toFixed(1)} Z`;
-
-      const gridLines = [0, 0.5, 1].map((f) => {
-        const y = padT + chartH * (1 - f);
-        const label = Math.round(maxH * f);
-        return `
-          <line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="#393939" stroke-dasharray="2,3" stroke-width="1"/>
-          <text x="${padL - 5}" y="${(y + 3).toFixed(1)}" fill="#b8b8b8" font-size="10" text-anchor="end" font-family="IBM Plex Mono, monospace">${label}</text>
-        `;
-      }).join('');
-
-      const dotsAndLabels = pts.map((p, i) => {
-        const showLabel = i % 3 === 0 || i === 23;
-        const dot = p.v > 0
-          ? `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${i === peakIdx ? 4.5 : 3}" fill="${i === peakIdx ? '#da1e28' : '#0f62fe'}" stroke="#161616" stroke-width="1.5"><title>${p.h}:00 – ${p.h}:59: ${p.v} sự kiện</title></circle>`
-          : '';
-        const xLbl = showLabel
-          ? `<text x="${p.x.toFixed(1)}" y="${H - 6}" fill="#b8b8b8" font-size="10" text-anchor="middle" font-family="IBM Plex Mono, monospace">${p.h}h</text>`
-          : '';
-        return dot + xLbl;
-      }).join('');
-
-      hourlyEl.innerHTML = `
-        <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:185px;display:block;">
-          <defs>
-            <linearGradient id="ppeAreaGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#0f62fe" stop-opacity="0.45"/>
-              <stop offset="100%" stop-color="#0f62fe" stop-opacity="0.02"/>
-            </linearGradient>
-          </defs>
-          ${gridLines}
-          <path d="${areaPath}" fill="url(#ppeAreaGrad)"/>
-          <path d="${linePath}" fill="none" stroke="#4589ff" stroke-width="2" stroke-linejoin="round"/>
-          ${dotsAndLabels}
-        </svg>
-      `;
-    }
-
-    // 3. Phân bố theo Ca làm việc (Shift Breakdown)
-    const shiftEl = document.getElementById('stats-shift-box');
-    if (shiftEl && stats.shift_counts) {
-      const sc = stats.shift_counts;
-      const maxS = Math.max(sc.morning || 0, sc.afternoon || 0, sc.night || 0, 1);
-      const shifts = [
-        { label: 'Ca sáng (06:00 – 14:00)', val: sc.morning || 0, col: '#0f62fe' },
-        { label: 'Ca chiều (14:00 – 22:00)', val: sc.afternoon || 0, col: '#f1c21b' },
-        { label: 'Ca đêm (22:00 – 06:00)', val: sc.night || 0, col: '#8a3ffc' },
-      ];
-      shiftEl.innerHTML = shifts
-        .map((s) => {
-          const w = Math.round((s.val / maxS) * 100);
-          return `
-            <div class="shift-row">
-              <div class="shift-meta">
-                <span>${s.label}</span>
-                <strong class="mono">${s.val} ca</strong>
-              </div>
-              <div class="shift-bar-track">
-                <div class="shift-bar-fill" style="width:${w}%;background:${s.col};"></div>
-              </div>
-            </div>
-          `;
-        })
-        .join('');
-    }
-
-    // 4. Bản đồ nhiệt rủi ro: Khu vực × Loại PPE (Heatmap Matrix)
-    const heatEl = document.getElementById('stats-heatmap-box');
-    if (heatEl) {
-      const matrix = stats.source_ppe_matrix || {};
-      const entries = Object.entries(matrix);
-      if (!entries.length) {
-        heatEl.innerHTML = `<div style="text-align:center;color:var(--text-helper);padding:28px;">Chưa có dữ liệu vi phạm trong khoảng thời gian đã chọn.</div>`;
-      } else {
-        const allVals = entries.flatMap(([, m]) => PPE_KEYS.map((k) => m[k] || 0));
-        const maxCell = Math.max(...allVals, 1);
-        const headerCols = PPE_KEYS.map((k) => `<th>${PPE_META[k].name}</th>`).join('');
-        const rowsHtml = entries
-          .map(([src, m]) => {
-            const name = monitorState.catalog.find((c) => c.source_id === src)?.name || src;
-            const cells = PPE_KEYS.map((k) => {
-              const v = m[k] || 0;
-              const intensity = v > 0 ? 0.18 + 0.72 * (v / maxCell) : 0;
-              const bg = v > 0 ? `rgba(218, 30, 40, ${intensity.toFixed(2)})` : '#1a1a1a';
-              const fg = v > 0 ? '#ffffff' : '#6f6f6f';
-              return `<td><div class="heatmap-cell" style="background:${bg};color:${fg};" title="${name} · ${PPE_META[k].name}: ${v} lượt">${v}</div></td>`;
-            }).join('');
-            return `<tr><td class="heatmap-zone" title="${name}">${name}</td>${cells}</tr>`;
-          })
-          .join('');
-        heatEl.innerHTML = `
-          <table class="heatmap-table">
-            <thead><tr><th>Khu vực / Nguồn</th>${headerCols}</tr></thead>
-            <tbody>${rowsHtml}</tbody>
-          </table>
-        `;
-      }
-    }
-
-    // 5. Biểu đồ Donut PPE (SVG) + Thanh chi tiết
-    const donutEl = document.getElementById('stats-ppe-donut');
-    const ppeContainer = document.getElementById('ppe-bars-container');
-    const PPE_PALETTE = {
-      helmet: '#0f62fe',
-      vest: '#3ddbd9',
-      gloves: '#f1c21b',
-      goggles: '#8a3ffc',
-      boots: '#fa4d56',
-    };
-
-    if (stats.ppe_violations) {
-      const sumPpe = Object.values(stats.ppe_violations).reduce((a, b) => a + b, 0);
-      if (donutEl) {
-        const size = 128, cx = 64, cy = 64, r = 48, circ = 2 * Math.PI * r;
-        let offset = 0;
-        const segs = sumPpe > 0
-          ? PPE_KEYS.map((k) => {
-              const cnt = stats.ppe_violations[k] || 0;
-              if (!cnt) return '';
-              const dash = (cnt / sumPpe) * circ;
-              const seg = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${PPE_PALETTE[k]}" stroke-width="14" stroke-dasharray="${dash.toFixed(2)} ${circ.toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" transform="rotate(-90 ${cx} ${cy})"><title>${PPE_META[k].name}: ${cnt} lượt</title></circle>`;
-              offset += dash;
-              return seg;
-            }).join('')
-          : `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#393939" stroke-width="14"/>`;
-
-        donutEl.innerHTML = `
-          <svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
-            ${segs}
-            <text x="${cx}" y="${cy - 2}" text-anchor="middle" fill="#f4f4f4" font-size="18" font-weight="600" font-family="IBM Plex Mono, monospace">${sumPpe}</text>
-            <text x="${cx}" y="${cy + 14}" text-anchor="middle" fill="#b8b8b8" font-size="10.5">Lượt thiếu</text>
-          </svg>
-        `;
-      }
-
-      if (ppeContainer) {
-        const denom = Math.max(sumPpe, 1);
-        ppeContainer.innerHTML = PPE_KEYS.map((ppe) => {
-          const count = stats.ppe_violations[ppe] || 0;
-          const pct = sumPpe > 0 ? Math.round((count / denom) * 100) : 0;
-          const meta = PPE_META[ppe];
-          const col = PPE_PALETTE[ppe];
-          return `
-            <div class="bar-row">
-              <div class="bar-meta" style="font-size: 13px;">
-                <span style="display:flex;align-items:center;gap:6px;">
-                  <span style="width:8px;height:8px;background:${col};display:inline-block;border-radius:1px;"></span>
-                  <span>${meta.name}</span>
-                </span>
-                <span class="mono" style="color: var(--text-secondary);">${count} (${pct}%)</span>
-              </div>
-              <div class="bar-track" style="height: 5px;">
-                <div class="bar-fill" style="width: ${pct}%; background: ${col};"></div>
-              </div>
-            </div>
-          `;
-        }).join('');
-      }
-    }
+    renderTrendChart(stats);
+    renderBreakdownChart(stats);
+    renderHeatmapChart(stats);
+    renderAiQualityChart(stats);
   } catch (err) {
+    chartIds.forEach((cid) => getOrInitChart(cid)?.hideLoading());
     console.error('Lỗi tải dữ liệu thống kê:', err);
   }
 }
@@ -563,9 +913,11 @@ export async function loadSettingsAndSystemInfo() {
   try {
     const [settings, sysInfo] = await Promise.all([apiGet('/api/settings'), apiGet('/api/system')]);
 
-    // Lưu trữ presets và trạng thái âm báo
+    // Lưu trữ presets, chế độ nhắc lại và trạng thái âm báo
     monitorState.presets = settings.presets || [];
     monitorState.soundEnabled = Boolean(settings.alerts?.sound_enabled);
+    const rawRealert = settings.alerts?.realert_interval_s;
+    monitorState.realertIntervalS = Number.isFinite(Number(rawRealert)) ? Number(rawRealert) : 30;
     updateSoundButtonUI();
     renderPresetButtons(monitorState.presets);
 
@@ -573,6 +925,11 @@ export async function loadSettingsAndSystemInfo() {
     const camCfg = settings.camera || {};
     const procCfg = settings.processing || {};
     const retCfg = settings.retention || {};
+
+    const realertEl = document.getElementById('set-realert-interval');
+    if (realertEl) {
+      realertEl.value = String(monitorState.realertIntervalS);
+    }
 
     const camIdxEl = document.getElementById('set-camera-index');
     if (camIdxEl && camCfg.default_index !== undefined) {
@@ -667,6 +1024,7 @@ export async function loadSettingsAndSystemInfo() {
     setSysTxt('sys-gpu-info', sysInfo.compute?.active_device || 'CPU');
 
     await renderSettingsSourcesList();
+    applyRolePermissionsUI();
   } catch (err) {
     console.error('Lỗi tải cài đặt hệ thống:', err);
   }
@@ -696,7 +1054,7 @@ export async function renderSettingsSourcesList() {
       </div>`
       )
       .join('');
-  } catch (_) {}
+  } catch (_) { }
 }
 
 export async function deleteSourceItem(sourceId) {
@@ -735,17 +1093,16 @@ function renderPresetButtons(presets) {
   const list = Array.isArray(presets) && presets.length > 0
     ? presets
     : [
-        { id: 'cong_truong', name: 'Công trường', required_ppe: ['helmet', 'vest', 'gloves', 'boots'] },
-        { id: 'han_mai', name: 'Hàn / mài', required_ppe: ['helmet', 'vest', 'gloves', 'goggles', 'boots'] },
-        { id: 'kho', name: 'Kho bãi', required_ppe: ['helmet', 'vest'] },
-      ];
+      { id: 'cong_truong', name: 'Công trường', required_ppe: ['helmet', 'vest', 'gloves', 'boots'] },
+      { id: 'han_mai', name: 'Hàn / mài', required_ppe: ['helmet', 'vest', 'gloves', 'goggles', 'boots'] },
+      { id: 'kho', name: 'Kho bãi', required_ppe: ['helmet', 'vest'] },
+    ];
 
   const html =
     list
       .map(
         (p) =>
-          `<button class="preset-btn" onclick='window.applyPolicyPreset(${JSON.stringify(p.required_ppe)}, false)' title="${
-            p.description || ''
+          `<button class="preset-btn" onclick='window.applyPolicyPreset(${JSON.stringify(p.required_ppe)}, false)' title="${p.description || ''
           }">Mẫu: ${p.name}</button>`
       )
       .join('') +
@@ -756,6 +1113,10 @@ function renderPresetButtons(presets) {
   const mainBox = document.getElementById('main-preset-buttons');
   if (quickBox) quickBox.innerHTML = html;
   if (mainBox) mainBox.innerHTML = html;
+  const admin = isAdminUser();
+  document.querySelectorAll('#quick-preset-buttons button, #main-preset-buttons button').forEach((b) => {
+    b.disabled = !admin;
+  });
 }
 
 export async function saveSystemSettings() {
@@ -765,6 +1126,8 @@ export async function saveSystemSettings() {
   const dev = document.getElementById('set-device')?.value || 'auto';
   const keepDays = parseInt(document.getElementById('set-keep-days')?.value || '30', 10);
   const sound = Boolean(document.getElementById('set-sound-enabled')?.checked);
+  const realertVal = parseInt(document.getElementById('set-realert-interval')?.value ?? '30', 10);
+  const realertS = Number.isFinite(realertVal) ? Math.max(0, realertVal) : 30;
 
   const numOr = (id, fb) => {
     const v = parseFloat(document.getElementById(id)?.value);
@@ -790,19 +1153,21 @@ export async function saveSystemSettings() {
       camera: { default_index: camIdx, width: w || 1280, height: h || 720 },
       processing: { device: dev },
       retention: { keep_days: Math.max(1, keepDays) },
-      alerts: { sound_enabled: sound },
+      alerts: { sound_enabled: sound, realert_interval_s: realertS },
       detection,
     });
     monitorState.soundEnabled = sound;
+    monitorState.realertIntervalS = realertS;
     updateSoundButtonUI();
+    renderEventsTable();
     await loadCamerasList();
     try {
-    if (localStorage.getItem('ppe_sidebar_collapsed') === '1') {
-      document.getElementById('app-shell')?.classList.add('sidebar-collapsed');
-    }
-  } catch (_) {}
+      if (localStorage.getItem('ppe_sidebar_collapsed') === '1') {
+        document.getElementById('app-shell')?.classList.add('sidebar-collapsed');
+      }
+    } catch (_) { }
 
-  await loadSettingsAndSystemInfo();
+    await loadSettingsAndSystemInfo();
     showToast('Đã lưu cài đặt hệ thống (Ctrl+S).', 'ok');
   } catch (err) {
     showToast(`Lỗi lưu cài đặt: ${err.message}`, 'danger');
@@ -877,6 +1242,7 @@ function startClockTicker() {
 
 function setupGlobalShortcuts() {
   document.addEventListener('keydown', (e) => {
+    if (!getAuthToken()) return;
     const tag = (e.target?.tagName || '').toLowerCase();
     const isInput = tag === 'input' || tag === 'textarea' || tag === 'select';
 
@@ -933,8 +1299,117 @@ function setupGlobalShortcuts() {
   });
 }
 
+export function testAlertSound() {
+  playAlertBeep('new');
+  showToast('Đã phát thử còi cảnh báo 2 tông.', 'info');
+}
+
+export function applyRolePermissionsUI() {
+  const admin = isAdminUser();
+  const user = getCurrentUser();
+  const roleBadge = document.getElementById('user-role-badge');
+  if (roleBadge) {
+    if (admin) {
+      roleBadge.textContent = 'Admin';
+      roleBadge.className = 'badge badge-info';
+    } else {
+      roleBadge.textContent = `${user?.username || 'NV001'} · Nhân viên`;
+      roleBadge.className = 'badge badge-warn';
+    }
+  }
+
+  const notice = document.getElementById('settings-role-notice');
+  if (notice) notice.style.display = admin ? 'none' : 'block';
+
+  // Khóa các điều khiển sửa Quy định PPE và Cài đặt hệ thống với tài khoản NV001
+  document.querySelectorAll('#view-policy input, #view-policy button.preset-btn, #quick-policy-drawer input, #quick-policy-drawer button.preset-btn').forEach((el) => {
+    el.disabled = !admin;
+  });
+  document.querySelectorAll('#view-settings input, #view-settings select, #view-settings button').forEach((el) => {
+    const onclickAttr = el.getAttribute('onclick') || '';
+    if (onclickAttr.includes('openDataFolder') || onclickAttr.includes('testAlertSound') || onclickAttr.includes('saveDiagnosticBundle')) {
+      el.disabled = false;
+      return;
+    }
+    el.disabled = !admin;
+  });
+
+  renderEventsTable();
+}
+
+let appDataBooted = false;
+let realtimeStarted = false;
+
+async function enterAuthenticatedApp() {
+  const shell = document.getElementById('app-shell');
+  const ov = document.getElementById('login-overlay');
+  if (ov) ov.classList.remove('open');
+  if (shell) shell.style.display = '';
+
+  if (!appDataBooted) {
+    appDataBooted = true;
+    await initMonitorModule();
+    await refreshSourcesAndPolicies();
+  }
+  applyRolePermissionsUI();
+  await Promise.all([loadSettingsAndSystemInfo(), fetchAllData(), pollLive()]);
+
+  if (!realtimeStarted) {
+    realtimeStarted = true;
+    startRealtimeSync();
+  }
+}
+
+export async function performLogin(username, password) {
+  const errEl = document.getElementById('login-error');
+  if (errEl) errEl.style.display = 'none';
+  try {
+    const res = await apiSend('/api/auth/login', 'POST', { username, password });
+    setAuthSession(res.token, res.user);
+    const pwdEl = document.getElementById('login-password');
+    if (pwdEl) pwdEl.value = '';
+    await enterAuthenticatedApp();
+    showToast(`Đã đăng nhập: ${res.user?.display_name || username}`, 'ok');
+  } catch (err) {
+    if (errEl) {
+      errEl.textContent = err.message || 'Sai tài khoản hoặc mật khẩu';
+      errEl.style.display = 'block';
+    }
+  }
+}
+
+export function submitLoginForm(e) {
+  if (e) e.preventDefault();
+  const u = (document.getElementById('login-username')?.value || '').trim();
+  const p = document.getElementById('login-password')?.value || '';
+  return performLogin(u, p);
+}
+
+export async function logoutUser() {
+  try {
+    await apiSend('/api/auth/logout', 'POST');
+  } catch (_) { }
+  clearAuthSession();
+  const shell = document.getElementById('app-shell');
+  if (shell) shell.style.display = 'none';
+  document.getElementById('event-modal')?.classList.remove('open');
+  document.getElementById('help-popover-modal')?.classList.remove('open');
+  const errEl = document.getElementById('login-error');
+  if (errEl) errEl.style.display = 'none';
+  const userEl = document.getElementById('login-username');
+  if (userEl) userEl.value = 'admin';
+  const pwdEl = document.getElementById('login-password');
+  if (pwdEl) pwdEl.value = '1234';
+  const ov = document.getElementById('login-overlay');
+  if (ov) ov.classList.add('open');
+  document.getElementById('login-username')?.focus();
+}
+
 // Gắn các hàm vào `window` để gọi từ thuộc tính HTML
 Object.assign(window, {
+  testAlertSound,
+  submitLoginForm,
+  logoutUser,
   toggleSidebar,
   switchView,
   deleteEventItem,
@@ -978,11 +1453,17 @@ Object.assign(window, {
   viewEvent,
   selectFrame,
   stepFrame,
+  toggleTimelineRaw,
   toggleFalseAlarmSection,
   onFeedbackStateChange,
   submitFeedback,
   closeModal,
+  acknowledgeLiveAlert,
+  loadEventsAndSessions,
   setStatsRange,
+  setTrendMode,
+  setBreakdownMode,
+  setAiMode,
   loadStatsView,
   saveSystemSettings,
   runCleanupOldData,
@@ -1007,21 +1488,9 @@ Object.assign(window, {
   },
 });
 
-window.addEventListener('DOMContentLoaded', async () => {
-  startClockTicker();
-  setupGlobalShortcuts();
-  await initMonitorModule();
-  await refreshSourcesAndPolicies();
-  try {
-    if (localStorage.getItem('ppe_sidebar_collapsed') === '1') {
-      document.getElementById('app-shell')?.classList.add('sidebar-collapsed');
-    }
-  } catch (_) {}
+let realtimePollTimer = null;
 
-  await loadSettingsAndSystemInfo();
-  await fetchAllData();
-  await pollLive();
-
+function startRealtimeSync() {
   // A3 (25/11/2026): WebSocket /ws đẩy "changed" (tải lại sự kiện ngay) và "live" (trạng thái camera mỗi giây).
   // Dự phòng khi WebSocket mất kết nối: hỏi định kỳ như cũ (sự kiện 3 giây, camera 1 giây); khi đang nối thì 30 giây / 3 giây.
   let wsOpen = false;
@@ -1040,6 +1509,7 @@ window.addEventListener('DOMContentLoaded', async () => {
       wsOpen = true;
     };
     ws.onmessage = (m) => {
+      if (!getAuthToken()) return;
       let msg;
       try {
         msg = JSON.parse(m.data);
@@ -1061,21 +1531,53 @@ window.addEventListener('DOMContentLoaded', async () => {
     ws.onerror = () => {
       try {
         ws.close();
-      } catch (err) {}
+      } catch (err) { }
     };
   }
   connectWs();
 
-  setInterval(() => {
+  if (realtimePollTimer) clearInterval(realtimePollTimer);
+  realtimePollTimer = setInterval(() => {
+    if (!getAuthToken()) return;
     if (!wsOpen || Date.now() - lastPoll > 30000) {
       lastPoll = Date.now();
       fetchAllData();
     }
   }, 3000);
   setInterval(() => {
+    if (!getAuthToken()) return;
     if (!wsOpen || Date.now() - lastLive > 3000) {
       lastLive = Date.now();
       pollLive();
     }
   }, 1000);
+}
+
+window.addEventListener('DOMContentLoaded', async () => {
+  startClockTicker();
+  setupGlobalShortcuts();
+  try {
+    if (localStorage.getItem('ppe_sidebar_collapsed') === '1') {
+      document.getElementById('app-shell')?.classList.add('sidebar-collapsed');
+    }
+  } catch (_) { }
+
+  const tok = getAuthToken();
+  if (tok) {
+    try {
+      const me = await apiGet('/api/auth/me');
+      if (me?.user) {
+        setAuthSession(tok, me.user);
+        await enterAuthenticatedApp();
+        return;
+      }
+    } catch (_) {
+      clearAuthSession();
+    }
+  }
+  // Chưa đăng nhập: ẩn toàn bộ giao diện ứng dụng, chỉ hiển thị form đăng nhập
+  const shell = document.getElementById('app-shell');
+  if (shell) shell.style.display = 'none';
+  document.getElementById('login-overlay')?.classList.add('open');
+  document.getElementById('login-username')?.focus();
 });

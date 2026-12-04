@@ -6,6 +6,7 @@ import hashlib
 import io
 import json
 import os
+import secrets
 import shutil
 import subprocess
 import threading
@@ -51,6 +52,61 @@ import yaml
 KNOWN_PPE = list(yaml.safe_load(resolve_resource("configs/pipeline.yaml").read_text(encoding="utf-8"))["ppe"])
 _FOCUS_CALLBACK = None
 _WEIGHT_HASH_CACHE: dict[str, str] = {}
+
+# Hai tài khoản phân quyền demo theo yêu cầu vận hành: Quản trị viên (Admin) & Nhân viên (NV001)
+_AUTH_ACCOUNTS = {
+    "admin": {
+        "username": "admin",
+        "passwords": {"1234", "admin123"},
+        "role": "admin",
+        "display_name": "Quản trị viên (Admin)",
+    },
+    "nv001": {
+        "username": "NV001",
+        "passwords": {"1234"},
+        "role": "operator",
+        "display_name": "Nhân viên NV001",
+    },
+}
+_AUTH_SESSIONS: dict[str, dict[str, str]] = {}
+_auth_lock = threading.Lock()
+
+
+def _extract_token(request: Request) -> Optional[str]:
+    tok = request.headers.get("X-Auth-Token")
+    if tok and tok.strip():
+        return tok.strip()
+    auth = request.headers.get("Authorization", "")
+    if auth.lower().startswith("bearer "):
+        return auth[7:].strip() or None
+    return None
+
+
+def _current_user(request: Request) -> Optional[dict[str, str]]:
+    tok = _extract_token(request)
+    if not tok:
+        return None
+    with _auth_lock:
+        user = _AUTH_SESSIONS.get(tok)
+        return dict(user) if user else None
+
+
+def _require_admin(request: Request) -> Optional[dict[str, str]]:
+    """Chặn tài khoản NV001 (operator) gọi các API chỉ dành cho Admin (trả 403)."""
+    tok = _extract_token(request)
+    if not tok:
+        if os.environ.get("PPE_REQUIRE_AUTH", "").strip().lower() in ("1", "true", "yes"):
+            raise HTTPException(status_code=401, detail="Vui lòng đăng nhập tài khoản Admin")
+        return None
+    user = _current_user(request)
+    if not user:
+        raise HTTPException(status_code=401, detail="Phiên đăng nhập hết hạn, vui lòng đăng nhập lại")
+    if user.get("role") != "admin":
+        raise HTTPException(
+            status_code=403,
+            detail=f"Tài khoản {user.get('username')} không có quyền Quản trị (Admin) để thực hiện thao tác này",
+        )
+    return user
 
 
 def register_focus_handler(callback):
@@ -189,6 +245,11 @@ class CleanupRequestSchema(BaseModel):
     keep_days: Optional[int] = None
 
 
+class LoginSchema(BaseModel):
+    username: str
+    password: str
+
+
 # === HELPERS ===
 
 def _build_events_query(
@@ -270,6 +331,41 @@ def _get_git_commit() -> str:
 @app.get("/", include_in_schema=False)
 def root():
     return RedirectResponse(url="/dashboard/index.html")
+
+
+@app.post("/api/auth/login")
+def auth_login(payload: LoginSchema):
+    """Đăng nhập bằng tài khoản Admin (`admin`/`1234`) hoặc Nhân viên (`NV001`/`1234`)."""
+    uname_key = (payload.username or "").strip().lower()
+    acc = _AUTH_ACCOUNTS.get(uname_key)
+    if not acc or (payload.password or "") not in acc["passwords"]:
+        raise HTTPException(status_code=401, detail="Sai tên đăng nhập hoặc mật khẩu")
+    token = secrets.token_urlsafe(24)
+    user_info = {
+        "username": acc["username"],
+        "role": acc["role"],
+        "display_name": acc["display_name"],
+    }
+    with _auth_lock:
+        _AUTH_SESSIONS[token] = user_info
+    return {"token": token, "user": user_info}
+
+
+@app.get("/api/auth/me")
+def auth_me(request: Request):
+    user = _current_user(request)
+    if not user:
+        raise HTTPException(status_code=401, detail="Chưa đăng nhập hoặc phiên đã hết hạn")
+    return {"user": user}
+
+
+@app.post("/api/auth/logout")
+def auth_logout(request: Request):
+    tok = _extract_token(request)
+    if tok:
+        with _auth_lock:
+            _AUTH_SESSIONS.pop(tok, None)
+    return {"status": "ok"}
 
 
 @app.post("/api/events")
@@ -409,6 +505,8 @@ def list_events(
     sliced = matched_rows[offset: offset + limit] if limit > 0 else matched_rows
 
     ev_root = get_evidence_dir()
+    cur.execute("SELECT source_id, source_type FROM sources")
+    src_types = {sr["source_id"]: sr["source_type"] for sr in cur.fetchall()}
     events = []
     for r, items in sliced:
         cur.execute("SELECT file_path FROM event_evidence WHERE event_id = ?", (r["event_id"],))
@@ -426,10 +524,12 @@ def list_events(
         cur.execute("SELECT feedback_type FROM event_feedback WHERE event_id = ? ORDER BY id DESC LIMIT 1", (r["event_id"],))
         fb_row = cur.fetchone()
         latest_feedback = fb_row["feedback_type"] if fb_row else None
+        stype = src_types.get(r["source_id"]) or ("file" if str(r["source_id"]).startswith("video") else "camera")
 
         events.append({
             "event_id": r["event_id"],
             "source_id": r["source_id"],
+            "source_type": stype,
             "session_id": r["session_id"],
             "track_id": r["track_id"],
             "start_time": r["start_time"],
@@ -485,18 +585,54 @@ def extract_event_frames(row, cur):
         import cv2
         cap = cv2.VideoCapture(str(video_file))
 
+    def _resolve_evidence_name(raw_path: str) -> Optional[str]:
+        p = Path(raw_path)
+        if p.exists() and p.is_file():
+            return p.name
+        cand = out_dir / p.name
+        if cand.exists() and cand.is_file():
+            return p.name
+        ev_root = get_evidence_dir()
+        if ev_root.exists():
+            for m in ev_root.glob(f"**/{p.name}"):
+                if m.is_file():
+                    return m.name
+        return None
+
+    def _history_items_at(t_sec: float) -> tuple[str, list[str]]:
+        chosen_type = "confirmed"
+        chosen_items = json.loads(row["missing_items"])
+        for h in hist_records:
+            if float(h["t"]) <= t_sec + 0.05:
+                chosen_type = h["change_type"]
+                chosen_items = json.loads(h["missing_items"])
+            else:
+                break
+        return chosen_type, chosen_items
+
+    label_map = {
+        "created": "Bắt đầu & xác nhận vi phạm",
+        "confirmed": "Xác nhận vi phạm",
+        "missing_items": "Thay đổi danh sách vi phạm",
+        "pending_observation": "Tạm che khuất (chờ quan sát)",
+        "active": "Tái quan sát (đang vi phạm)",
+        "closed": "Kết thúc vi phạm",
+    }
+
     frames = []
-    for idx, (t_sec, ctype, items) in enumerate(milestones):
+    used_ev_files: set[str] = set()
+    for t_sec, ctype, items in milestones:
         matched_file = None
         for er in ev_records:
             if abs(float(er["t"]) - t_sec) < 0.05:
-                matched_file = Path(er["file_path"]).name
-                break
+                matched_file = _resolve_evidence_name(er["file_path"])
+                if matched_file:
+                    break
 
-        if not matched_file:
+        if not matched_file and cap is not None:
             fname = f"{event_id}_t{int(t_sec*1000)}ms.jpg"
             target = out_dir / fname
-            if not target.exists() and cap is not None:
+            if not target.exists():
                 cap.set(cv2.CAP_PROP_POS_MSEC, int(t_sec * 1000))
                 ret, frame = cap.read()
                 if not ret:
@@ -514,26 +650,47 @@ def extract_event_frames(row, cur):
             if target.exists():
                 matched_file = fname
 
+        # Không tạo tab trống "Không có ảnh" cho các mốc chưa chụp riêng (đã hiển thị ở Timeline);
+        # chỉ giữ tab không ảnh nếu sự kiện chưa có bất kỳ tệp ảnh nào.
+        if not matched_file and ev_records:
+            continue
+
+        if matched_file:
+            used_ev_files.add(matched_file)
         rel_url = f"/api/evidence/{session_id}/{matched_file}" if matched_file else None
-
-        label_map = {
-            "created": "Bắt đầu & xác nhận vi phạm",
-            "confirmed": "Xác nhận vi phạm",
-            "missing_items": "Thay đổi danh sách vi phạm",
-            "pending_observation": "Tạm che khuất (chờ quan sát)",
-            "active": "Tái quan sát (đang vi phạm)",
-            "closed": "Kết thúc vi phạm",
-        }
         friendly_label = label_map.get(ctype, ctype)
-
         frames.append({
-            "index": idx,
+            "index": len(frames),
             "t": round(t_sec, 2),
             "label": f"Mốc {t_sec:.2f}s: {friendly_label}",
+            "action_label": friendly_label,
             "change_type": ctype,
             "missing_items": items,
-            "url": rel_url
+            "url": rel_url,
         })
+
+    # Bổ sung các ảnh minh chứng định kỳ (mỗi evidence_interval_s) chưa có trong milestones
+    for er in ev_records:
+        fname = _resolve_evidence_name(er["file_path"])
+        if not fname or fname in used_ev_files:
+            continue
+        t_ev = float(er["t"])
+        ctype, items = _history_items_at(t_ev)
+        friendly_label = label_map.get(ctype, "Ảnh minh chứng định kỳ")
+        used_ev_files.add(fname)
+        frames.append({
+            "index": len(frames),
+            "t": round(t_ev, 2),
+            "label": f"Mốc {t_ev:.2f}s: {friendly_label}",
+            "action_label": friendly_label,
+            "change_type": ctype,
+            "missing_items": items,
+            "url": f"/api/evidence/{session_id}/{fname}",
+        })
+
+    frames.sort(key=lambda x: x["t"])
+    for idx, frm in enumerate(frames):
+        frm["index"] = idx
 
     if cap is not None:
         cap.release()
@@ -567,6 +724,8 @@ def get_event_detail(event_id: str):
         evidence.append({"t": e["t"], "path": str(path), "url": rel_url, "system_time": e["system_time"]})
 
     frames = extract_event_frames(row, cur)
+    clip_file = get_evidence_dir() / row["session_id"] / f"{event_id}_clip.mp4"
+    clip_url = f"/api/evidence/{row['session_id']}/{event_id}_clip.mp4" if clip_file.exists() else None
 
     cur.execute("SELECT * FROM event_feedback WHERE event_id = ? ORDER BY id DESC", (event_id,))
     feedbacks = [
@@ -580,10 +739,17 @@ def get_event_detail(event_id: str):
         for f in cur.fetchall()
     ]
 
+    cur.execute("SELECT source_type FROM sources WHERE source_id = ?", (row["source_id"],))
+    s_row = cur.fetchone()
+    stype = (s_row["source_type"] if s_row and s_row["source_type"] else None) or (
+        "file" if str(row["source_id"]).startswith("video") else "camera"
+    )
+
     conn.close()
     return {
         "event_id": row["event_id"],
         "source_id": row["source_id"],
+        "source_type": stype,
         "session_id": row["session_id"],
         "track_id": row["track_id"],
         "start_time": row["start_time"],
@@ -599,13 +765,21 @@ def get_event_detail(event_id: str):
         "history": history,
         "evidence": evidence,
         "frames": frames,
+        "clip_url": clip_url,
         "feedbacks": feedbacks,
     }
 
 
 @app.post("/api/events/{event_id}/feedback")
-def submit_feedback(event_id: str, fb: FeedbackSchema):
+def submit_feedback(event_id: str, fb: FeedbackSchema, request: Request):
     """POST /events/{event_id}/feedback: Tiếp nhận góp ý / đánh giá chỉnh sửa và cập nhật trạng thái xử lý từ giám sát viên."""
+    user = _current_user(request)
+    if user and user.get("role") != "admin":
+        if fb.feedback_type == "false_alarm" or fb.new_state == "closed":
+            raise HTTPException(
+                status_code=403,
+                detail=f"Tài khoản {user['username']} chỉ được nhắc nhở / ghi chú; chỉ Admin mới được đóng sự kiện hoặc đánh dấu AI báo nhầm",
+            )
     conn = get_db()
     cur = conn.cursor()
     cur.execute("SELECT * FROM violation_events WHERE event_id = ?", (event_id,))
@@ -623,10 +797,12 @@ def submit_feedback(event_id: str, fb: FeedbackSchema):
             raise HTTPException(status_code=400, detail="Bắt buộc nhập ghi chú xác minh khi đóng sự kiện")
 
     now = datetime.now().isoformat()
+    actor = (user["display_name"] if user else (fb.closed_by or "Admin (Quản trị viên)")).strip()
     notes_full = fb.notes or ""
     if fb.new_state == "closed":
-        actor = (fb.closed_by or "Giám sát viên").strip()
         notes_full = f"[{actor} đóng: {fb.close_reason}] {notes_full}"
+    elif user and notes_full:
+        notes_full = f"[{actor}] {notes_full}"
 
     cur.execute("""
     INSERT INTO event_feedback (event_id, feedback_type, false_alarm_items, notes, system_time)
@@ -652,8 +828,9 @@ def submit_feedback(event_id: str, fb: FeedbackSchema):
 
 
 @app.delete("/api/events/{event_id}")
-def delete_event(event_id: str):
-    """DELETE /api/events/{event_id}: Xóa vĩnh viễn sự kiện và các tệp minh chứng đi kèm."""
+def delete_event(event_id: str, request: Request):
+    """DELETE /api/events/{event_id}: Xóa vĩnh viễn sự kiện và các tệp minh chứng đi kèm (chỉ Admin)."""
+    _require_admin(request)
     conn = get_db()
     cur = conn.cursor()
     cur.execute("SELECT event_id, session_id FROM violation_events WHERE event_id = ?", (event_id,))
@@ -672,6 +849,12 @@ def delete_event(event_id: str):
                     cand.unlink()
                 except Exception:
                     pass
+    clip_cand = ev_root / row["session_id"] / f"{event_id}_clip.mp4"
+    if clip_cand.exists() and clip_cand.is_file():
+        try:
+            clip_cand.unlink()
+        except Exception:
+            pass
 
     cur.execute("DELETE FROM violation_events WHERE event_id = ?", (event_id,))
     conn.commit()
@@ -680,8 +863,9 @@ def delete_event(event_id: str):
 
 
 @app.post("/api/events/prune-missing")
-def prune_missing_evidence_events():
-    """POST /api/events/prune-missing: Xóa các sự kiện mà toàn bộ ảnh minh chứng đã bị xóa khỏi ổ đĩa."""
+def prune_missing_evidence_events(request: Request):
+    """POST /api/events/prune-missing: Xóa các sự kiện mà toàn bộ ảnh minh chứng đã bị xóa khỏi ổ đĩa (chỉ Admin)."""
+    _require_admin(request)
     conn = get_db()
     cur = conn.cursor()
     ev_root = get_evidence_dir()
@@ -717,7 +901,8 @@ def serve_evidence(session_id: str, filename: str):
             target = matches[0]
         else:
             raise HTTPException(status_code=404, detail="Evidence image file not found")
-    return FileResponse(str(target), media_type="image/jpeg")
+    media_type = "video/mp4" if target.suffix.lower() == ".mp4" else "image/jpeg"
+    return FileResponse(str(target), media_type=media_type)
 
 
 @app.get("/api/stats")
@@ -738,13 +923,22 @@ def get_stats(source_id: Optional[str] = None, session_id: Optional[str] = None,
     cur.execute(f"SELECT COUNT(*) FROM violation_events {where_clause}", params)
     total_events = cur.fetchone()[0]
 
-    cur.execute(f"SELECT event_state, close_reason, missing_items, system_time, source_id FROM violation_events {where_clause}", params)
+    cur.execute(
+        f"SELECT session_id, event_state, close_reason, missing_items, system_time, source_id, start_time, confirmed_at, last_seen_time, end_time FROM violation_events {where_clause}",
+        params,
+    )
     ppe_counts = {"helmet": 0, "vest": 0, "gloves": 0, "goggles": 0, "boots": 0}
+    false_alarm_by_ppe = {"helmet": 0, "vest": 0, "gloves": 0, "goggles": 0, "boots": 0}
     hourly_counts = {f"{h:02d}": 0 for h in range(24)}
     daily_counts: dict[str, int] = {}
+    daily_by_ppe: dict[str, dict[str, int]] = {}
     by_source: dict[str, int] = {}
     source_ppe_matrix: dict[str, dict[str, int]] = {}
     shift_counts = {"morning": 0, "afternoon": 0, "night": 0}
+    close_reason_counts: dict[str, int] = {}
+    duration_buckets = {"0_15s": 0, "15_30s": 0, "30_60s": 0, "60s_plus": 0}
+    durations: list[float] = []
+    session_ids: set[str] = set()
     active_events = 0
     pending_obs_events = 0
     pending_ver_events = 0
@@ -752,6 +946,8 @@ def get_stats(source_id: Optional[str] = None, session_id: Optional[str] = None,
     closed_events = 0
 
     for r in cur.fetchall():
+        if r["session_id"]:
+            session_ids.add(r["session_id"])
         st_name = r["event_state"]
         c_reason = r["close_reason"]
         if st_name == "active":
@@ -764,6 +960,22 @@ def get_stats(source_id: Optional[str] = None, session_id: Optional[str] = None,
             pending_ver_events += 1
         elif st_name == "closed":
             closed_events += 1
+
+        reason_key = c_reason if (st_name == "closed" and c_reason) else "still_open"
+        close_reason_counts[reason_key] = close_reason_counts.get(reason_key, 0) + 1
+
+        t_end = r["end_time"] if r["end_time"] is not None else (r["last_seen_time"] if r["last_seen_time"] is not None else r["confirmed_at"])
+        t_start = r["start_time"] if r["start_time"] is not None else r["confirmed_at"]
+        dur_s = max(0.0, float(t_end or 0.0) - float(t_start or 0.0))
+        durations.append(dur_s)
+        if dur_s < 15.0:
+            duration_buckets["0_15s"] += 1
+        elif dur_s < 30.0:
+            duration_buckets["15_30s"] += 1
+        elif dur_s < 60.0:
+            duration_buckets["30_60s"] += 1
+        else:
+            duration_buckets["60s_plus"] += 1
 
         src = r["source_id"]
         by_source[src] = by_source.get(src, 0) + 1
@@ -781,6 +993,11 @@ def get_stats(source_id: Optional[str] = None, session_id: Optional[str] = None,
             date_part, time_part = st.split("T", 1)
             if len(date_part) == 10:
                 daily_counts[date_part] = daily_counts.get(date_part, 0) + 1
+                if date_part not in daily_by_ppe:
+                    daily_by_ppe[date_part] = {"helmet": 0, "vest": 0, "gloves": 0, "goggles": 0, "boots": 0}
+                for it in items:
+                    if it in daily_by_ppe[date_part]:
+                        daily_by_ppe[date_part][it] += 1
             if len(time_part) >= 2:
                 hr = time_part[:2]
                 if hr in hourly_counts:
@@ -794,33 +1011,75 @@ def get_stats(source_id: Optional[str] = None, session_id: Optional[str] = None,
                     else:
                         shift_counts["night"] += 1
 
-    # Thống kê phản hồi giám sát viên (lấy phản hồi mới nhất của mỗi sự kiện)
-    cur.execute("""
-        SELECT f.feedback_type, COUNT(*)
+    # Thống kê phản hồi giám sát viên đúng theo bộ lọc hiện tại (lấy phản hồi mới nhất của mỗi sự kiện)
+    fb_filter = f"WHERE f.event_id IN (SELECT event_id FROM violation_events {where_clause})" if where_clause else ""
+    cur.execute(
+        f"""
+        SELECT f.feedback_type, f.false_alarm_items
         FROM event_feedback f
         INNER JOIN (
             SELECT event_id, MAX(id) AS max_id FROM event_feedback GROUP BY event_id
         ) latest ON f.id = latest.max_id
-        GROUP BY f.feedback_type
-    """)
-    fb_map = {r[0]: r[1] for r in cur.fetchall()}
+        {fb_filter}
+        """,
+        params,
+    )
+    fb_map: dict[str, int] = {}
+    for frow in cur.fetchall():
+        ftype = frow["feedback_type"]
+        fb_map[ftype] = fb_map.get(ftype, 0) + 1
+        if ftype == "false_alarm" and frow["false_alarm_items"]:
+            try:
+                for it in json.loads(frow["false_alarm_items"]):
+                    if it in false_alarm_by_ppe:
+                        false_alarm_by_ppe[it] += 1
+            except Exception:
+                pass
     reviewed_total = sum(fb_map.values())
     false_alarm_count = fb_map.get("false_alarm", 0)
+
+    def _linear_percentile(sorted_vals: list[float], q: float) -> float:
+        if not sorted_vals:
+            return 0.0
+        if len(sorted_vals) == 1:
+            return float(sorted_vals[0])
+        pos = q * (len(sorted_vals) - 1)
+        lo = int(pos)
+        hi = min(lo + 1, len(sorted_vals) - 1)
+        return float(sorted_vals[lo] + (sorted_vals[hi] - sorted_vals[lo]) * (pos - lo))
+
+    avg_duration_s = round(sum(durations) / len(durations), 1) if durations else 0.0
+    median_duration_s = 0.0
+    p95_duration_s = 0.0
+    if durations:
+        s_dur = sorted(durations)
+        median_duration_s = round(_linear_percentile(s_dur, 0.50), 1)
+        p95_duration_s = round(_linear_percentile(s_dur, 0.95), 1)
+
+    sorted_days = sorted(daily_counts.keys())[-14:]
 
     conn.close()
     return {
         "total_events": total_events,
+        "session_count": len(session_ids),
         "active_events": active_events,
         "pending_events": pending_obs_events,
         "pending_verification_events": pending_ver_events,
         "in_progress_events": in_progress_events,
         "closed_events": closed_events,
         "ppe_violations": ppe_counts,
+        "false_alarm_by_ppe": false_alarm_by_ppe,
         "by_source": by_source,
         "source_ppe_matrix": source_ppe_matrix,
         "shift_counts": shift_counts,
+        "close_reason_counts": close_reason_counts,
+        "duration_buckets": duration_buckets,
+        "avg_duration_s": avg_duration_s,
+        "median_duration_s": median_duration_s,
+        "p95_duration_s": p95_duration_s,
         "hourly_violations": hourly_counts,
-        "daily_violations": dict(sorted(daily_counts.items())[-14:]),
+        "daily_violations": {d: daily_counts[d] for d in sorted_days},
+        "daily_by_ppe": {d: daily_by_ppe.get(d, {}) for d in sorted_days},
         "feedback_summary": {
             "reviewed_events": reviewed_total,
             "correct_count": fb_map.get("correct", 0),
@@ -841,8 +1100,9 @@ def list_sources():
 
 
 @app.delete("/api/sources/{source_id}")
-def delete_source(source_id: str):
-    """Xóa hoặc ẩn nguồn camera/video khỏi danh sách lựa chọn."""
+def delete_source(source_id: str, request: Request):
+    """Xóa hoặc ẩn nguồn camera/video khỏi danh sách lựa chọn (chỉ Admin)."""
+    _require_admin(request)
     lv = _LIVES.get(source_id)
     if lv and lv.is_active():
         lv.stop()
@@ -894,9 +1154,9 @@ def get_policy(source_id: str):
 
 
 @app.put("/api/sources/{source_id}/policy")
-def update_policy(source_id: str, payload: PolicyUpdateSchema):
-    """Lưu phiên bản chính sách mới. Nguồn đang chạy camera/video trực tiếp thì áp dụng ngay (đóng sự kiện đang mở với lý do
-    policy_changed, đếm lại theo danh sách mới)."""
+def update_policy(source_id: str, payload: PolicyUpdateSchema, request: Request):
+    """Lưu phiên bản chính sách mới (chỉ Admin). Nguồn đang chạy camera/video trực tiếp thì áp dụng ngay."""
+    _require_admin(request)
     bad = [p for p in payload.required_ppe if p not in KNOWN_PPE]
     if bad:
         raise HTTPException(status_code=400, detail=f"PPE không hợp lệ: {bad}; chỉ nhận {KNOWN_PPE}")
@@ -1271,8 +1531,9 @@ def _auto_add_discovered_worker():
 
 
 @app.post("/api/cameras/url")
-def add_camera_url(payload: CameraUrlSchema):
-    """Thêm camera ngoài bằng URL stream (MJPEG/RTSP) — ví dụ iPhone app, laptop_cam_server."""
+def add_camera_url(payload: CameraUrlSchema, request: Request):
+    """Thêm camera ngoài bằng URL stream (MJPEG/RTSP) (chỉ Admin)."""
+    _require_admin(request)
     url = str(payload.url).strip()
     name = str(payload.name).strip() or "Camera ngoài"
     if not url.lower().startswith(("http://", "https://", "rtsp://", "rtmp://")):
@@ -1297,8 +1558,9 @@ def list_discovered():
 
 
 @app.put("/api/sources/{source_id}/name")
-def rename_source_route(source_id: str, payload: SourceNameSchema):
-    """Đặt tên khu vực cho camera (hiện trong tile, feed sự kiện và bảng thống kê theo nguồn)."""
+def rename_source_route(source_id: str, payload: SourceNameSchema, request: Request):
+    """Đặt tên khu vực cho camera (chỉ Admin)."""
+    _require_admin(request)
     name = str(payload.name).strip()
     if not name:
         raise HTTPException(status_code=400, detail="Tên nguồn không được để trống")
@@ -1368,8 +1630,9 @@ def get_settings():
 
 
 @app.put("/api/settings")
-def update_settings(patch: dict[str, Any] = Body(...)):
-    """Lưu cài đặt người dùng vào `%LOCALAPPDATA%\\PPEMonitor\\settings.yaml` (không sửa file gốc trong bộ cài)."""
+def update_settings(request: Request, patch: dict[str, Any] = Body(...)):
+    """Lưu cài đặt người dùng vào `%LOCALAPPDATA%\\PPEMonitor\\settings.yaml` (chỉ Admin)."""
+    _require_admin(request)
     merged = save_user_settings(patch)
     return {
         "status": "ok",
@@ -1387,8 +1650,9 @@ def update_settings(patch: dict[str, Any] = Body(...)):
 
 
 @app.post("/api/settings/cleanup")
-def cleanup_old_data(req: Optional[CleanupRequestSchema] = Body(default=None)):
-    """Xóa các sự kiện và ảnh minh chứng cũ hơn N ngày theo xác nhận của người quản trị."""
+def cleanup_old_data(request: Request, req: Optional[CleanupRequestSchema] = Body(default=None)):
+    """Xóa các sự kiện và ảnh minh chứng cũ hơn N ngày theo xác nhận của Admin."""
+    _require_admin(request)
     cfg = load_desktop_config()
     days = int((req.keep_days if req and req.keep_days is not None else (cfg.get("retention") or {}).get("keep_days", 30)))
     if days < 1:
@@ -1416,6 +1680,13 @@ def cleanup_old_data(req: Optional[CleanupRequestSchema] = Body(default=None)):
                     removed_files += 1
                 except Exception:
                     pass
+        clip_cand = ev_root / ev["session_id"] / f"{ev['event_id']}_clip.mp4"
+        if clip_cand.exists():
+            try:
+                clip_cand.unlink()
+                removed_files += 1
+            except Exception:
+                pass
         cur.execute("DELETE FROM violation_events WHERE event_id = ?", (ev["event_id"],))
 
     conn.commit()
@@ -1567,6 +1838,9 @@ def _collect_export_rows(
                     candidate = matches[0]
             if candidate.exists() and candidate.is_file():
                 evidence_files.append((candidate, f"evidence/{r['session_id']}/{fname}"))
+        clip_cand = ev_root / r["session_id"] / f"{r['event_id']}_clip.mp4"
+        if clip_cand.exists() and clip_cand.is_file():
+            evidence_files.append((clip_cand, f"evidence/{r['session_id']}/{clip_cand.name}"))
 
         exported.append({
             "event_id": r["event_id"],

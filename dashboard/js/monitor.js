@@ -11,7 +11,11 @@ import {
   apiSend,
   fmtSeconds,
   fmtTimeShort,
+  fmtVideoTime,
+  getCurrentUser,
   hasDesktopBridge,
+  isAdminUser,
+  isVideoFileSource,
   playAlertBeep,
   showToast,
 } from './api.js';
@@ -30,8 +34,12 @@ export const monitorState = {
   liveSessionId: undefined,      // phiên của nguồn đang focus (tương thích events.js cũ)
   activeSessionIds: new Set(),   // mọi phiên đang chạy (bộ lọc "live" của Nhật ký vi phạm)
   seenEventIds: new Set(),
+  lastAlertAt: {},               // event_id -> timestamp (ms) lần nhắc gần nhất
+  lastAnomalyAt: {},             // source_id -> timestamp (ms) lần cảnh báo bất thường cam gần nhất
+  acknowledgedIds: new Set(),    // event_id đã bấm "Đã nhắc nhở" (dừng nhắc lại, không đóng vi phạm)
   initialEventsLoaded: false,
   soundEnabled: false,
+  realertIntervalS: 30,          // nhắc lại mỗi N giây nếu vi phạm vẫn mở (0 = tắt)
   presets: [],
 };
 
@@ -678,6 +686,7 @@ function renderAllTiles(statuses) {
         <div class="cam-tile-stage">
           <img alt="Luồng ${s.source_id}">
           <div class="tile-placeholder">${LIVE_STATE_LABELS[s.state] || s.state}</div>
+          <div class="cam-anomaly-banner" style="display:none;"></div>
         </div>
       `;
       tile.addEventListener('click', () => window.focusCamTile(s.source_id));
@@ -730,7 +739,24 @@ function renderAllTiles(statuses) {
     }
 
     const hasViolation = s.state === 'running' && (s.persons_detail || []).some((p) => p.status === 'violation');
-    tile.classList.toggle('alert-border', Boolean(hasViolation));
+    const anom = s.state === 'running' ? s.anomaly : null;
+    const anomEl = tile.querySelector('.cam-anomaly-banner');
+    if (anomEl) {
+      if (anom && anom.label) {
+        anomEl.style.display = 'flex';
+        anomEl.textContent = `Cảnh báo camera: ${anom.label}`;
+        const nowMs = Date.now();
+        const lastAnom = monitorState.lastAnomalyAt[s.source_id] || 0;
+        if (nowMs - lastAnom >= 30000) {
+          monitorState.lastAnomalyAt[s.source_id] = nowMs;
+          showToast(`Bất thường ${sourceName(s.source_id)}: ${anom.label}`, 'danger');
+          if (monitorState.soundEnabled) playAlertBeep('anomaly');
+        }
+      } else {
+        anomEl.style.display = 'none';
+      }
+    }
+    tile.classList.toggle('alert-border', Boolean(hasViolation || anom));
     tile.classList.toggle('focused', s.source_id === monitorState.focusedSourceId);
   }
 
@@ -867,18 +893,50 @@ function renderPersonsInspector(s) {
     .join('');
 }
 
+export async function acknowledgeLiveAlert(eventId, e) {
+  if (e) e.stopPropagation();
+  monitorState.acknowledgedIds.add(eventId);
+  const curUser = getCurrentUser();
+  try {
+    await apiSend(`/api/events/${encodeURIComponent(eventId)}/feedback`, 'POST', {
+      feedback_type: 'correct',
+      false_alarm_items: [],
+      notes: 'Đã nhắc nhở trực tiếp tại hiện trường (tạm dừng nhắc lại)',
+      new_state: 'in_progress',
+      close_reason: null,
+      closed_by: curUser?.display_name || (isAdminUser() ? 'Quản trị viên (Admin)' : 'Nhân viên NV001'),
+    });
+    showToast('Đã ghi nhận nhắc nhở — tạm dừng chuông nhắc cho sự kiện này.', 'ok');
+    if (window.loadEventsAndSessions) window.loadEventsAndSessions();
+  } catch (err) {
+    showToast(`Không cập nhật được trạng thái nhắc nhở: ${err.message}`, 'danger');
+  }
+}
+
+function formatDurationBadge(ev) {
+  const endT = ev.end_time || ev.last_seen_time || ev.confirmed_at || 0;
+  const startT = ev.start_time || ev.confirmed_at || 0;
+  const sec = Math.max(0, Math.round(endT - startT));
+  if (sec < 60) return `${sec}s`;
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return s ? `${m}m ${s}s` : `${m}m`;
+}
+
 export function renderLiveAlertFeed(allEvents) {
   const container = document.getElementById('inspector-alerts-list');
   const countBadge = document.getElementById('inspector-alerts-count');
   if (!container) return;
 
-  // Kiểm tra sự kiện mới để phát thông báo góc màn hình & âm báo
+  const nowMs = Date.now();
+  // Kiểm tra sự kiện mới và nhắc lại sự kiện vi phạm kéo dài (không tạo sự kiện trùng)
   if (monitorState.initialEventsLoaded) {
     for (const ev of allEvents) {
+      const missText = (ev.missing_items || []).map((k) => PPE_META[k]?.name || k).join(', ');
       if (!monitorState.seenEventIds.has(ev.event_id)) {
         monitorState.seenEventIds.add(ev.event_id);
         if (ev.event_state === 'active') {
-          const missText = ev.missing_items.map((k) => PPE_META[k]?.name || k).join(', ');
+          monitorState.lastAlertAt[ev.event_id] = nowMs;
           showToast(
             `Phát hiện vi phạm mới (${sourceName(ev.source_id)}): Người #${ev.track_id} thiếu ${missText}`,
             'danger',
@@ -886,13 +944,36 @@ export function renderLiveAlertFeed(allEvents) {
             () => window.viewEvent(ev.event_id)
           );
           if (monitorState.soundEnabled) {
-            playAlertBeep();
+            playAlertBeep('new');
+          }
+        }
+      } else if (
+        ev.event_state === 'active' &&
+        monitorState.realertIntervalS > 0 &&
+        !monitorState.acknowledgedIds.has(ev.event_id)
+      ) {
+        const lastAt = monitorState.lastAlertAt[ev.event_id] || 0;
+        if (lastAt > 0 && nowMs - lastAt >= monitorState.realertIntervalS * 1000) {
+          monitorState.lastAlertAt[ev.event_id] = nowMs;
+          showToast(
+            `Nhắc lại (${formatDurationBadge(ev)} · ${sourceName(ev.source_id)}): Người #${ev.track_id} vẫn thiếu ${missText}`,
+            'danger',
+            'Xem',
+            () => window.viewEvent(ev.event_id)
+          );
+          if (monitorState.soundEnabled) {
+            playAlertBeep('reminder');
           }
         }
       }
     }
   } else {
-    allEvents.forEach((ev) => monitorState.seenEventIds.add(ev.event_id));
+    allEvents.forEach((ev) => {
+      monitorState.seenEventIds.add(ev.event_id);
+      if (ev.event_state === 'active') {
+        monitorState.lastAlertAt[ev.event_id] = nowMs;
+      }
+    });
     monitorState.initialEventsLoaded = true;
   }
 
@@ -931,27 +1012,40 @@ export function renderLiveAlertFeed(allEvents) {
         ? ev.missing_items.map((k) => PPE_META[k]?.name || k).join(', ')
         : 'Chờ xác minh mục còn lại';
 
+      const durBadge = formatDurationBadge(ev);
       const stBadge =
         ev.event_state === 'active'
-          ? `<span class="badge badge-danger">Đang mở</span>`
+          ? `<span class="badge badge-danger">Đang vi phạm · ${durBadge}</span>`
           : ev.event_state === 'pending_verification' || (ev.event_state === 'closed' && ev.close_reason === 'session_ended_unverified')
           ? `<span class="badge badge-warn">Chờ xác minh</span>`
           : ev.event_state === 'in_progress'
-          ? `<span class="badge badge-info">Đang xử lý</span>`
+          ? `<span class="badge badge-info">Đã nhắc nhở · ${durBadge}</span>`
           : ev.event_state === 'pending_observation'
-          ? `<span class="badge badge-warn">Tạm khuất</span>`
+          ? `<span class="badge badge-warn">Tạm khuất · ${durBadge}</span>`
           : `<span class="badge badge-ok">Đã đóng</span>`;
+
+      const ackBtn =
+        ev.event_state === 'active' && !monitorState.acknowledgedIds.has(ev.event_id)
+          ? `<button class="btn btn-sm" onclick="window.acknowledgeLiveAlert('${ev.event_id}', event)" title="Đánh dấu đã nhắc nhở công nhân, tắt chuông nhắc lại">Đã nhắc</button>`
+          : '';
+
+      const timeSub = isVideoFileSource(ev)
+        ? `${fmtTimeShort(ev.system_time)} · Video ${fmtVideoTime(ev.confirmed_at)}`
+        : `${fmtTimeShort(ev.system_time)} · Kéo dài ${durBadge}`;
 
       return `
         <div class="alert-feed-item ${ev.event_state === 'active' ? 'active-ev' : ''}">
           ${thumbHtml}
           <div class="alert-info">
             <div class="alert-title">Người #${ev.track_id} · Thiếu: ${missNames}</div>
-            <div class="alert-sub mono">${fmtTimeShort(ev.system_time)} · Mốc ${ev.confirmed_at.toFixed(1)}s
+            <div class="alert-sub mono">${timeSub}
               <span class="src-chip" style="background:${sourceColor(ev.source_id)}">${sourceName(ev.source_id)}</span></div>
             <div>${stBadge}</div>
           </div>
-          <button class="btn btn-sm" onclick="window.viewEvent('${ev.event_id}')">Chi tiết</button>
+          <div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end;">
+            <button class="btn btn-sm" onclick="window.viewEvent('${ev.event_id}')">Chi tiết</button>
+            ${ackBtn}
+          </div>
         </div>
       `;
     })

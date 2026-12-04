@@ -44,7 +44,7 @@ detector:
     nms_iou: 0.5
     half: true
     carry: true            # S3 (28/11/2026, NGOẠI LỆ người dùng): khung không zoom mang hộp zoom của khung trước
-    every_n_frames: 2      # S3 (28/11/2026, NGOẠI LỆ); trước 1. chạy zoom mỗi N khung; chọn bằng 07 (tốc độ) và video chỉnh tham số
+    every_n_frames: 4      # tối ưu demo/thực tế (02/12/2026): tăng FPS +16% và giảm P95, giữ nguyên sự kiện (trước: 2)
 
 # Danh sách PPE. Thêm loại mới (vd. giày) = thêm một mục ở đây, một vùng ở association.regions
 # và một mục ở compliance; không sửa code. `region`: tên vùng; `sides`: true = xét từng bên (trái/phải).

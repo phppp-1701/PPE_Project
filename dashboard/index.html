@@ -1,25 +1,29 @@
 <!DOCTYPE html>
 <html lang="vi">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>PPE Monitor — Hệ thống Giám sát Trang bị Bảo hộ Lao động</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/app.css">
 </head>
+
 <body>
 
-  <div class="app-shell" id="app-shell">
+  <div class="app-shell" id="app-shell" style="display: none;">
     <!-- ==================== 1. SIDEBAR THU GỌN CHUẨN VMS ==================== -->
     <aside class="sidebar" id="app-sidebar">
       <div class="sidebar-top">
         <div class="brand-box">
           <div class="brand-mark">P6</div>
           <span class="brand-name">PPE Monitor</span>
-          <button class="sidebar-toggle-btn" onclick="window.toggleSidebar()" title="Thu gọn / Mở rộng thanh điều hướng">
+          <button class="sidebar-toggle-btn" onclick="window.toggleSidebar()"
+            title="Thu gọn / Mở rộng thanh điều hướng">
             <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="15" height="15">
               <path d="M15 18l-6-6 6-6"></path>
             </svg>
@@ -28,7 +32,8 @@
 
         <ul class="nav-list">
           <li>
-            <button class="nav-btn active" data-view="monitor" onclick="window.switchView('monitor')" title="Giám sát trực tiếp">
+            <button class="nav-btn active" data-view="monitor" onclick="window.switchView('monitor')"
+              title="Giám sát trực tiếp">
               <span class="nav-btn-left">
                 <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <rect x="2" y="4" width="15" height="14" rx="2"></rect>
@@ -82,7 +87,9 @@
               <span class="nav-btn-left">
                 <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <circle cx="12" cy="12" r="3"></circle>
-                  <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9c.26.6.77 1.02 1.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"></path>
+                  <path
+                    d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9c.26.6.77 1.02 1.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z">
+                  </path>
                 </svg>
                 <span class="nav-label">Cài đặt</span>
               </span>
@@ -113,6 +120,11 @@
           <h1 class="view-title" id="topbar-title">Giám sát trực tiếp</h1>
         </div>
         <div class="topbar-right">
+          <div class="user-role-chip" id="user-role-chip">
+            <span class="badge badge-info" id="user-role-badge">Admin</span>
+            <button class="btn btn-sm" id="btn-switch-account" onclick="window.logoutUser()"
+              title="Đăng xuất / Đổi tài khoản">Đổi tài khoản</button>
+          </div>
           <span class="status-inline" id="live-state-wrap">
             <span class="status-dot stopped" id="topbar-dot"></span>
             <span id="live-state">Đang dừng</span>
@@ -138,20 +150,25 @@
           <div class="toolbar-group">
             <span class="toolbar-label">Nguồn phát:</span>
             <div class="segmented-switch">
-              <button class="seg-btn active" id="seg-src-camera" onclick="window.switchSourceMode('camera')">Webcam</button>
+              <button class="seg-btn active" id="seg-src-camera"
+                onclick="window.switchSourceMode('camera')">Webcam</button>
               <button class="seg-btn" id="seg-src-file" onclick="window.switchSourceMode('file')">Tệp Video</button>
             </div>
 
             <!-- Tùy chọn khi chọn Webcam: danh sách checkbox chọn camera theo dõi -->
             <div class="quick-policy-wrap" id="mon-camera-picker-wrap">
-              <button class="btn" onclick="window.toggleCameraPicker(event)" title="Chọn camera cần theo dõi (chọn được nhiều camera cùng lúc)">
+              <button class="btn" onclick="window.toggleCameraPicker(event)"
+                title="Chọn camera cần theo dõi (chọn được nhiều camera cùng lúc)">
                 <span id="mon-camera-summary">Chọn camera: 0/0</span>
-                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"></path></svg>
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path d="M6 9l6 6 6-6"></path>
+                </svg>
               </button>
 
               <div class="quick-policy-drawer" id="mon-camera-picker">
                 <div style="display: flex; justify-content: space-between; align-items: center;">
-                  <strong style="font-size: 12px; color: var(--text-primary); font-weight: 600;">Chọn camera theo dõi</strong>
+                  <strong style="font-size: 12px; color: var(--text-primary); font-weight: 600;">Chọn camera theo
+                    dõi</strong>
                 </div>
                 <div id="mon-camera-list">
                   <div class="dock-empty">Đang dò danh sách camera…</div>
@@ -159,8 +176,12 @@
 
                 <div style="border-top: 1px solid var(--border-main); margin-top: 8px; padding-top: 8px;">
                   <div style="display: flex; gap: 6px; align-items: center;">
-                    <button class="btn btn-sm" onclick="window.discoverLanCams()" id="mon-discover-btn" title="Tìm camera trong mạng LAN (laptop/điện thoại đang phát stream)">
-                      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="13" height="13"><path d="M21 21l-4.35-4.35"></path><circle cx="11" cy="11" r="8"></circle></svg>
+                    <button class="btn btn-sm" onclick="window.discoverLanCams()" id="mon-discover-btn"
+                      title="Tìm camera trong mạng LAN (laptop/điện thoại đang phát stream)">
+                      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="13" height="13">
+                        <path d="M21 21l-4.35-4.35"></path>
+                        <circle cx="11" cy="11" r="8"></circle>
+                      </svg>
                       Quét camera trong mạng
                     </button>
                   </div>
@@ -168,10 +189,13 @@
                 </div>
 
                 <div style="border-top: 1px solid var(--border-main); margin-top: 8px; padding-top: 8px;">
-                  <strong style="font-size: 11.5px; color: var(--text-secondary);">THÊM CAMERA BẰNG URL (iPhone app, laptop khác)</strong>
+                  <strong style="font-size: 11.5px; color: var(--text-secondary);">THÊM CAMERA BẰNG URL (iPhone app,
+                    laptop khác)</strong>
                   <div style="display: flex; flex-direction: column; gap: 5px; margin-top: 6px;">
-                    <input class="select-control" id="cam-url-name" placeholder="Tên hiển thị (vd: iPhone góc xưởng)" style="font-size: 12px;">
-                    <input class="select-control mono" id="cam-url-value" placeholder="http://192.168.1.x:4747/video hoặc rtsp://…" style="font-size: 12px;">
+                    <input class="select-control" id="cam-url-name" placeholder="Tên hiển thị (vd: iPhone góc xưởng)"
+                      style="font-size: 12px;">
+                    <input class="select-control mono" id="cam-url-value"
+                      placeholder="http://192.168.1.x:4747/video hoặc rtsp://…" style="font-size: 12px;">
                     <button class="btn btn-sm btn-primary" onclick="window.addCameraUrl()">Thêm camera</button>
                   </div>
                   <div id="cam-url-note" style="font-size: 11px; color: var(--text-muted); margin-top: 4px;"></div>
@@ -184,7 +208,8 @@
             <!-- Tùy chọn khi chọn Tệp Video -->
             <div class="file-picker-box" id="mon-file-controls" style="display: none;">
               <button class="btn" onclick="window.pickVideoFile()">Chọn tệp…</button>
-              <div class="file-path-display mono" id="mon-file-display" title="Chưa chọn tệp video">Chưa chọn tệp (.mp4, .avi)</div>
+              <div class="file-path-display mono" id="mon-file-display" title="Chưa chọn tệp video">Chưa chọn tệp (.mp4,
+                .avi)</div>
               <select class="select-control" id="mon-playback-mode" title="Chế độ tốc độ xử lý video">
                 <option value="realtime">Tốc độ: Thời gian thực</option>
                 <option value="fast">Tốc độ: Nhanh nhất có thể</option>
@@ -195,56 +220,70 @@
 
             <!-- Cụm nút Điều khiển phát -->
             <button class="btn btn-primary" id="live-start" onclick="window.startLive()">
-              <svg fill="currentColor" stroke="none" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
+              <svg fill="currentColor" stroke="none" viewBox="0 0 24 24">
+                <polygon points="6 4 20 12 6 20 6 4"></polygon>
+              </svg>
               <span>Bật theo dõi</span>
             </button>
             <button class="btn" id="live-pause" onclick="window.togglePauseLive()" style="display: none;" disabled>
               <span>Tạm dừng</span>
             </button>
             <button class="btn btn-danger" id="live-stop" onclick="window.stopLive()" disabled>
-              <svg fill="currentColor" stroke="none" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12"></rect></svg>
+              <svg fill="currentColor" stroke="none" viewBox="0 0 24 24">
+                <rect x="6" y="6" width="12" height="12"></rect>
+              </svg>
               <span>Dừng tất cả</span>
             </button>
           </div>
 
           <!-- Cụm Tùy chọn nhanh bên phải -->
           <div class="toolbar-group">
-            <button class="btn" id="mon-sound-btn" onclick="window.toggleSoundQuick()" title="Bật / Tắt tiếng bíp khi có sự kiện vi phạm mới">
+            <button class="btn" id="mon-sound-btn" onclick="window.toggleSoundQuick()"
+              title="Bật / Tắt tiếng bíp khi có sự kiện vi phạm mới">
               Âm báo: Tắt
             </button>
 
             <!-- Ngăn chỉnh nhanh Quy định PPE ngay trên màn hình Giám sát -->
             <div class="quick-policy-wrap" id="quick-policy-wrap">
-              <button class="btn" onclick="window.toggleQuickPolicyDrawer(event)" title="Thiết lập nhanh trang bị PPE bắt buộc">
+              <button class="btn" onclick="window.toggleQuickPolicyDrawer(event)"
+                title="Thiết lập nhanh trang bị PPE bắt buộc">
                 <span id="quick-policy-summary">Quy định PPE: 5/5</span>
-                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"></path></svg>
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path d="M6 9l6 6 6-6"></path>
+                </svg>
               </button>
 
               <div class="quick-policy-drawer" id="quick-policy-drawer">
                 <div style="display: flex; justify-content: space-between; align-items: center;">
-                  <strong style="font-size: 12px; color: var(--text-primary); font-weight: 600;">Thiết lập nhanh PPE bắt buộc</strong>
+                  <strong style="font-size: 12px; color: var(--text-primary); font-weight: 600;">Thiết lập nhanh PPE bắt
+                    buộc</strong>
                 </div>
                 <div class="preset-pills" id="quick-preset-buttons"></div>
                 <div>
                   <div class="quick-ppe-row">
                     <span><strong class="mono">[M]</strong> Mũ bảo hộ</span>
-                    <label class="switch"><input type="checkbox" id="qpol-helmet" checked onchange="window.onPolicyCheckboxToggle('helmet', true)"><span class="slider"></span></label>
+                    <label class="switch"><input type="checkbox" id="qpol-helmet" checked
+                        onchange="window.onPolicyCheckboxToggle('helmet', true)"><span class="slider"></span></label>
                   </div>
                   <div class="quick-ppe-row">
                     <span><strong class="mono">[A]</strong> Áo phản quang</span>
-                    <label class="switch"><input type="checkbox" id="qpol-vest" checked onchange="window.onPolicyCheckboxToggle('vest', true)"><span class="slider"></span></label>
+                    <label class="switch"><input type="checkbox" id="qpol-vest" checked
+                        onchange="window.onPolicyCheckboxToggle('vest', true)"><span class="slider"></span></label>
                   </div>
                   <div class="quick-ppe-row">
                     <span><strong class="mono">[G]</strong> Găng tay (xét từng tay)</span>
-                    <label class="switch"><input type="checkbox" id="qpol-gloves" checked onchange="window.onPolicyCheckboxToggle('gloves', true)"><span class="slider"></span></label>
+                    <label class="switch"><input type="checkbox" id="qpol-gloves" checked
+                        onchange="window.onPolicyCheckboxToggle('gloves', true)"><span class="slider"></span></label>
                   </div>
                   <div class="quick-ppe-row">
                     <span><strong class="mono">[K]</strong> Kính bảo hộ (trừ kính cận)</span>
-                    <label class="switch"><input type="checkbox" id="qpol-goggles" checked onchange="window.onPolicyCheckboxToggle('goggles', true)"><span class="slider"></span></label>
+                    <label class="switch"><input type="checkbox" id="qpol-goggles" checked
+                        onchange="window.onPolicyCheckboxToggle('goggles', true)"><span class="slider"></span></label>
                   </div>
                   <div class="quick-ppe-row">
                     <span><strong class="mono">[U]</strong> Ủng / Giày bảo hộ</span>
-                    <label class="switch"><input type="checkbox" id="qpol-boots" checked onchange="window.onPolicyCheckboxToggle('boots', true)"><span class="slider"></span></label>
+                    <label class="switch"><input type="checkbox" id="qpol-boots" checked
+                        onchange="window.onPolicyCheckboxToggle('boots', true)"><span class="slider"></span></label>
                   </div>
                 </div>
                 <div id="quick-policy-note" style="font-size: 11.5px; color: var(--text-muted);"></div>
@@ -294,7 +333,8 @@
                 <strong style="color: var(--text-secondary);">Màu trạng thái:</strong>
                 <span class="legend-item"><span class="legend-swatch swatch-have"></span> Đạt (Có)</span>
                 <span class="legend-item"><span class="legend-swatch swatch-missing"></span> Vi phạm (Thiếu)</span>
-                <span class="legend-item"><span class="legend-swatch swatch-unknown"></span> Chưa xác định (Khuất/Xa)</span>
+                <span class="legend-item"><span class="legend-swatch swatch-unknown"></span> Chưa xác định
+                  (Khuất/Xa)</span>
                 <span class="legend-item"><span class="legend-swatch swatch-person-init"></span> Mới vào khung</span>
                 <span class="legend-item"><span class="legend-swatch swatch-lost"></span> Tạm mất dấu</span>
               </div>
@@ -320,7 +360,8 @@
                 </div>
               </div>
               <div class="dock-body" id="inspector-persons-list">
-                <div class="dock-empty">Nguồn phát đang dừng. Bấm "Bắt đầu" để theo dõi trạng thái PPE của từng người trong khung hình.</div>
+                <div class="dock-empty">Nguồn phát đang dừng. Bấm "Bắt đầu" để theo dõi trạng thái PPE của từng người
+                  trong khung hình.</div>
               </div>
             </div>
 
@@ -347,7 +388,8 @@
           <!-- Thanh tìm kiếm gọn + Nút Bộ lọc mở rộng -->
           <div class="filter-bar">
             <div class="filter-inputs">
-              <input type="text" class="input-control" id="filter-q" placeholder="Tìm ID người, mã phiên…" onkeydown="if(event.key==='Enter') window.runEventSearch()" style="width: 190px;">
+              <input type="text" class="input-control" id="filter-q" placeholder="Tìm ID người, mã phiên…"
+                onkeydown="if(event.key==='Enter') window.runEventSearch()" style="width: 190px;">
               <select class="select-control" id="filter-source" style="max-width: 195px;">
                 <option value="">Tất cả nguồn</option>
               </select>
@@ -356,11 +398,15 @@
               <div class="quick-policy-wrap">
                 <button class="btn" onclick="window.toggleEventFilterPopover(event)" id="events-filter-btn">
                   <span>Bộ lọc</span>
-                  <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="14" height="14"><path d="M6 9l6 6 6-6"></path></svg>
+                  <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="14" height="14">
+                    <path d="M6 9l6 6 6-6"></path>
+                  </svg>
                 </button>
-                <div class="quick-policy-drawer" id="events-filter-popover" style="left: 0; right: auto; width: 320px;" onclick="event.stopPropagation()">
+                <div class="quick-policy-drawer" id="events-filter-popover" style="left: 0; right: auto; width: 320px;"
+                  onclick="event.stopPropagation()">
                   <strong style="font-size: 13px; color: var(--text-primary);">Bộ lọc nâng cao</strong>
-                  <select class="select-control" id="filter-session" onchange="window.onManualSessionFilterChange()" style="width: 100%;">
+                  <select class="select-control" id="filter-session" onchange="window.onManualSessionFilterChange()"
+                    style="width: 100%;">
                     <option value="">Tất cả phiên</option>
                     <option value="live">Phiên đang chạy</option>
                   </select>
@@ -368,7 +414,7 @@
                     <option value="">Tất cả trạng thái</option>
                     <option value="active">Đang vi phạm</option>
                     <option value="pending_verification">Chờ xác minh</option>
-                    <option value="in_progress">Đang xử lý</option>
+                    <option value="in_progress">Đã nhắc nhở</option>
                     <option value="pending_observation">Chờ quan sát</option>
                     <option value="closed">Đã đóng</option>
                   </select>
@@ -381,12 +427,15 @@
                     <option value="boots">[U] Ủng bảo hộ</option>
                   </select>
                   <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
-                    <input type="date" class="input-control" id="filter-date-from" onclick="window.openDatePicker(this)" title="Từ ngày">
-                    <input type="date" class="input-control" id="filter-date-to" onclick="window.openDatePicker(this)" title="Đến ngày">
+                    <input type="date" class="input-control" id="filter-date-from" onclick="window.openDatePicker(this)"
+                      title="Từ ngày">
+                    <input type="date" class="input-control" id="filter-date-to" onclick="window.openDatePicker(this)"
+                      title="Đến ngày">
                   </div>
                   <div style="display: flex; justify-content: space-between; gap: 6px; margin-top: 4px;">
                     <button class="btn btn-sm" onclick="window.resetEventFilters()">Đặt lại</button>
-                    <button class="btn btn-sm btn-primary" onclick="window.runEventSearch(); window.toggleEventFilterPopover();">Áp dụng</button>
+                    <button class="btn btn-sm btn-primary"
+                      onclick="window.runEventSearch(); window.toggleEventFilterPopover();">Áp dụng</button>
                   </div>
                 </div>
               </div>
@@ -394,10 +443,13 @@
 
             <div class="filter-inputs">
               <button class="btn btn-sm" onclick="window.openEvidenceFolder()" title="Mở thư mục ảnh minh chứng">
-                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"></path></svg>
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"></path>
+                </svg>
               </button>
               <button class="btn btn-sm" onclick="window.exportEvents('csv')" title="Xuất CSV (Ctrl+E)">CSV</button>
-              <button class="btn btn-sm btn-primary" onclick="window.exportEvents('zip')" title="Xuất gói ZIP (CSV + Ảnh)">Xuất ZIP</button>
+              <button class="btn btn-sm btn-primary" onclick="window.exportEvents('zip')"
+                title="Xuất gói ZIP (CSV + Ảnh)">Xuất ZIP</button>
             </div>
           </div>
 
@@ -418,15 +470,20 @@
                   </tr>
                 </thead>
                 <tbody id="events-tbody">
-                  <tr><td colspan="8" style="text-align: center; color: var(--text-muted); padding: 32px;">Đang tải dữ liệu sự kiện…</td></tr>
+                  <tr>
+                    <td colspan="8" style="text-align: center; color: var(--text-muted); padding: 32px;">Đang tải dữ
+                      liệu sự kiện…</td>
+                  </tr>
                 </tbody>
               </table>
             </div>
             <div class="table-footer">
               <span class="mono" id="events-page-info">Hiển thị 0–0 / 0 sự kiện</span>
               <div style="display: flex; gap: 6px;">
-                <button class="btn btn-sm" id="events-prev-btn" onclick="window.changeEventsPage(-1)" disabled>Trang trước</button>
-                <button class="btn btn-sm" id="events-next-btn" onclick="window.changeEventsPage(1)" disabled>Trang sau</button>
+                <button class="btn btn-sm" id="events-prev-btn" onclick="window.changeEventsPage(-1)" disabled>Trang
+                  trước</button>
+                <button class="btn btn-sm" id="events-next-btn" onclick="window.changeEventsPage(1)" disabled>Trang
+                  sau</button>
               </div>
             </div>
           </div>
@@ -443,16 +500,20 @@
               </div>
             </div>
             <div class="panel-body" style="display: flex; flex-direction: column; gap: 14px;">
-              <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+              <div
+                style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
                 <div style="display: flex; align-items: center; gap: 10px;">
                   <label class="form-label" for="policy-source">Chọn nguồn cấu hình:</label>
-                  <select class="select-control" id="policy-source" style="min-width: 280px;" onchange="window.loadPolicy()"></select>
+                  <select class="select-control" id="policy-source" style="min-width: 280px;"
+                    onchange="window.loadPolicy()"></select>
                 </div>
                 <div class="preset-pills" id="main-preset-buttons"></div>
               </div>
 
-              <div style="border: 1px solid var(--border-main); border-radius: var(--radius-sm); background: var(--bg-panel-alt);">
-                <div class="policy-table-row" style="background: var(--cds-layer-02); font-size: 13px; font-weight: 600; color: var(--text-secondary);">
+              <div
+                style="border: 1px solid var(--border-main); border-radius: var(--radius-sm); background: var(--bg-panel-alt);">
+                <div class="policy-table-row"
+                  style="background: var(--cds-layer-02); font-size: 13px; font-weight: 600; color: var(--text-secondary);">
                   <span>Mã</span>
                   <span>Trang bị bảo hộ</span>
                   <span>Vùng cơ thể &amp; Quy tắc kiểm định của hệ thống</span>
@@ -463,50 +524,60 @@
                 <div class="policy-table-row">
                   <span class="legend-code mono" style="text-align: center;">M</span>
                   <strong>Mũ bảo hộ (Helmet)</strong>
-                  <span style="color: var(--text-muted); font-size: 12.5px;">Vùng đầu · Bộ phân loại C2 phủ quyết mũ vải/mũ thường khi công nhân nhìn thẳng vào camera.</span>
+                  <span style="color: var(--text-muted); font-size: 12.5px;">Vùng đầu · Bộ phân loại C2 phủ quyết mũ
+                    vải/mũ thường khi công nhân nhìn thẳng vào camera.</span>
                   <span id="pol-status-helmet"><span class="badge badge-ok">Bắt buộc</span></span>
                   <div style="text-align: right;">
-                    <label class="switch"><input type="checkbox" id="pol-helmet" checked onchange="window.onPolicyCheckboxToggle('helmet', false)"><span class="slider"></span></label>
+                    <label class="switch"><input type="checkbox" id="pol-helmet" checked
+                        onchange="window.onPolicyCheckboxToggle('helmet', false)"><span class="slider"></span></label>
                   </div>
                 </div>
 
                 <div class="policy-table-row">
                   <span class="legend-code mono" style="text-align: center;">A</span>
                   <strong>Áo phản quang (Vest)</strong>
-                  <span style="color: var(--text-muted); font-size: 12.5px;">Vùng thân trên (vai – hông) · Kiểm tra áo bảo hộ có dải phản quang che phủ phần thân.</span>
+                  <span style="color: var(--text-muted); font-size: 12.5px;">Vùng thân trên (vai – hông) · Kiểm tra áo
+                    bảo hộ có dải phản quang che phủ phần thân.</span>
                   <span id="pol-status-vest"><span class="badge badge-ok">Bắt buộc</span></span>
                   <div style="text-align: right;">
-                    <label class="switch"><input type="checkbox" id="pol-vest" checked onchange="window.onPolicyCheckboxToggle('vest', false)"><span class="slider"></span></label>
+                    <label class="switch"><input type="checkbox" id="pol-vest" checked
+                        onchange="window.onPolicyCheckboxToggle('vest', false)"><span class="slider"></span></label>
                   </div>
                 </div>
 
                 <div class="policy-table-row">
                   <span class="legend-code mono" style="text-align: center;">G</span>
                   <strong>Găng tay bảo hộ (Gloves)</strong>
-                  <span style="color: var(--text-muted); font-size: 12.5px;">Hai cổ tay · Xét độc lập tay trái và tay phải khi cổ tay nhìn rõ; thiếu 1 bên vẫn tính vi phạm.</span>
+                  <span style="color: var(--text-muted); font-size: 12.5px;">Hai cổ tay · Xét độc lập tay trái và tay
+                    phải khi cổ tay nhìn rõ; thiếu 1 bên vẫn tính vi phạm.</span>
                   <span id="pol-status-gloves"><span class="badge badge-ok">Bắt buộc</span></span>
                   <div style="text-align: right;">
-                    <label class="switch"><input type="checkbox" id="pol-gloves" checked onchange="window.onPolicyCheckboxToggle('gloves', false)"><span class="slider"></span></label>
+                    <label class="switch"><input type="checkbox" id="pol-gloves" checked
+                        onchange="window.onPolicyCheckboxToggle('gloves', false)"><span class="slider"></span></label>
                   </div>
                 </div>
 
                 <div class="policy-table-row">
                   <span class="legend-code mono" style="text-align: center;">K</span>
                   <strong>Kính bảo hộ (Goggles)</strong>
-                  <span style="color: var(--text-muted); font-size: 12.5px;">Vùng mặt · Chỉ tính kính bảo hộ lao động; kính cận và kính râm thường bị bộ phân loại bác bỏ.</span>
+                  <span style="color: var(--text-muted); font-size: 12.5px;">Vùng mặt · Chỉ tính kính bảo hộ lao động;
+                    kính cận và kính râm thường bị bộ phân loại bác bỏ.</span>
                   <span id="pol-status-goggles"><span class="badge badge-ok">Bắt buộc</span></span>
                   <div style="text-align: right;">
-                    <label class="switch"><input type="checkbox" id="pol-goggles" checked onchange="window.onPolicyCheckboxToggle('goggles', false)"><span class="slider"></span></label>
+                    <label class="switch"><input type="checkbox" id="pol-goggles" checked
+                        onchange="window.onPolicyCheckboxToggle('goggles', false)"><span class="slider"></span></label>
                   </div>
                 </div>
 
                 <div class="policy-table-row">
                   <span class="legend-code mono" style="text-align: center;">U</span>
                   <strong>Ủng / Giày bảo hộ (Boots)</strong>
-                  <span style="color: var(--text-muted); font-size: 12.5px;">Hai cổ chân · Chỉ tính ủng/giày bảo hộ nhìn rõ; dép và giày vải thường bị bộ phân loại M1 bác bỏ.</span>
+                  <span style="color: var(--text-muted); font-size: 12.5px;">Hai cổ chân · Chỉ tính ủng/giày bảo hộ nhìn
+                    rõ; dép và giày vải thường bị bộ phân loại M1 bác bỏ.</span>
                   <span id="pol-status-boots"><span class="badge badge-ok">Bắt buộc</span></span>
                   <div style="text-align: right;">
-                    <label class="switch"><input type="checkbox" id="pol-boots" checked onchange="window.onPolicyCheckboxToggle('boots', false)"><span class="slider"></span></label>
+                    <label class="switch"><input type="checkbox" id="pol-boots" checked
+                        onchange="window.onPolicyCheckboxToggle('boots', false)"><span class="slider"></span></label>
                   </div>
                 </div>
               </div>
@@ -517,7 +588,7 @@
         </div>
       </section>
 
-      <!-- ==================== VIEW 4: THỐNG KÊ AN TOÀN HIỆN ĐẠI ==================== -->
+      <!-- ==================== VIEW 4: THỐNG KÊ AN TOÀN & CHẤT LƯỢNG AI (ECHARTS) ==================== -->
       <section class="view-pane" id="view-stats">
         <div class="view-scroll" style="gap: 14px;">
           <!-- Thanh lọc ngữ cảnh thống kê (Khoảng thời gian + Khu vực) -->
@@ -528,90 +599,128 @@
               <button class="seg-btn" onclick="window.setStatsRange(30, this)">30 ngày</button>
               <button class="seg-btn active" onclick="window.setStatsRange(null, this)">Tất cả</button>
             </div>
-            <div style="display: flex; align-items: center; gap: 8px;">
-              <select class="select-control" id="stats-source-filter" onchange="window.loadStatsView()" style="min-width: 210px;">
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+              <select class="select-control" id="stats-source-filter" onchange="window.loadStatsView()"
+                style="min-width: 210px;">
                 <option value="">Tất cả khu vực / camera</option>
               </select>
               <button class="btn" onclick="window.loadStatsView()" title="Cập nhật số liệu">Làm mới</button>
             </div>
           </div>
 
-          <!-- Hàng 1: Bento 3 khối — Tỷ lệ xử lý + Xu hướng Area Chart + Phân bố theo Ca -->
-          <div class="stats-bento-top">
-            <!-- Khối 1: Tổng quan & Vòng tròn tiến độ xử lý -->
-            <div class="panel stats-hero-card">
-              <div class="panel-header">
-                <div class="panel-title">Tổng quan an toàn</div>
-              </div>
-              <div class="panel-body stats-hero-body">
-                <div id="stats-score-ring"></div>
-                <div class="stats-hero-metrics">
-                  <div class="stats-mini-stat">
-                    <span class="stats-mini-label">Tổng sự kiện</span>
-                    <span class="stats-mini-val mono" id="kpi-total">0</span>
-                  </div>
-                  <div class="stats-mini-stat">
-                    <span class="stats-mini-label">Đang vi phạm</span>
-                    <span class="stats-mini-val mono" id="kpi-active" style="color: var(--status-danger);">0</span>
-                  </div>
-                  <div class="stats-mini-stat">
-                    <span class="stats-mini-label">Chờ xác minh</span>
-                    <span class="stats-mini-val mono" id="kpi-pending" style="color: var(--status-warn);">0</span>
-                  </div>
-                  <div class="stats-mini-stat">
-                    <span class="stats-mini-label">Đã xử lý</span>
-                    <span class="stats-mini-val mono" id="kpi-closed" style="color: var(--status-ok);">0</span>
-                  </div>
-                </div>
+          <!-- Dải KPI nhanh (Hệ thống + Độ dài đợt vi phạm + Kiểm định AI) -->
+          <div class="stats-kpi-strip">
+            <div class="panel stats-kpi-tile">
+              <span class="stats-mini-label">Tổng sự kiện</span>
+              <div class="stats-kpi-main">
+                <span class="stats-mini-val mono" id="kpi-total">0</span>
+                <span class="mono stats-kpi-sub" id="kpi-sessions">0 phiên</span>
               </div>
             </div>
-
-            <!-- Khối 2: Biểu đồ Area / Spline Xu hướng theo giờ -->
-            <div class="panel">
-              <div class="panel-header">
-                <div class="panel-title">Xu hướng vi phạm theo giờ (24h)</div>
-                <span class="mono" id="stats-peak-hour" style="font-size: 12.5px; color: var(--text-helper);">—</span>
+            <div class="panel stats-kpi-tile">
+              <span class="stats-mini-label">Đang vi phạm</span>
+              <div class="stats-kpi-main">
+                <span class="stats-mini-val mono" id="kpi-active" style="color: var(--status-danger);">0</span>
+                <span class="mono stats-kpi-sub" id="kpi-pending-inline">0 chờ xác minh</span>
               </div>
-              <div class="panel-body">
-                <div id="stats-hourly-chart" class="chart-box"></div>
+              <span id="kpi-pending" style="display: none;">0</span>
+            </div>
+            <div class="panel stats-kpi-tile">
+              <span class="stats-mini-label">Đã hoàn tất xử lý</span>
+              <div class="stats-kpi-main">
+                <span class="stats-mini-val mono" id="kpi-closed" style="color: var(--status-ok);">0</span>
+                <span class="mono stats-kpi-sub" id="kpi-resolution-pct">0%</span>
               </div>
             </div>
-
-            <!-- Khối 3: Phân bố theo Ca làm việc -->
-            <div class="panel">
-              <div class="panel-header">
-                <div class="panel-title">Theo ca làm việc</div>
+            <div class="panel stats-kpi-tile">
+              <span class="stats-mini-label">Thời lượng vi phạm (Trung vị)</span>
+              <div class="stats-kpi-main">
+                <span class="stats-mini-val mono" id="kpi-avg-duration">0.0s</span>
+                <span class="mono stats-kpi-sub" id="kpi-p95-duration">P95: 0.0s</span>
               </div>
-              <div class="panel-body" id="stats-shift-box" style="display: flex; flex-direction: column; gap: 14px; justify-content: center;"></div>
+            </div>
+            <div class="panel stats-kpi-tile">
+              <span class="stats-mini-label">Độ tin cậy AI thực địa</span>
+              <div class="stats-kpi-main">
+                <span class="stats-mini-val mono" id="kpi-false-rate">0.0%</span>
+                <span class="mono stats-kpi-sub" id="kpi-false-sub">0 đã kiểm định</span>
+              </div>
             </div>
           </div>
 
-          <!-- Hàng 2: Ma trận Heatmap Khu vực × PPE + Tỷ trọng PPE & Chất lượng AI -->
-          <div class="stats-bento-bottom">
+          <!-- Hàng 1: Xu hướng thời gian (24h / Theo ngày) + Thời lượng / Ca làm việc -->
+          <div class="stats-bento-top-2">
             <div class="panel">
-              <div class="panel-header">
-                <div class="panel-title">Bản đồ nhiệt rủi ro: Khu vực × Loại PPE</div>
-                <span style="font-size: 12.5px; color: var(--text-helper);">Phát hiện điểm nóng thiếu trang bị</span>
+              <div class="panel-header" style="gap: 8px; flex-wrap: wrap;">
+                <div>
+                  <div class="panel-title">Xu hướng vi phạm theo thời gian</div>
+                  <div class="mono" id="stats-peak-hour"
+                    style="font-size: 12px; color: var(--text-helper); margin-top: 2px;">—</div>
+                </div>
+                <div class="segmented-switch" id="stats-trend-pills">
+                  <button class="seg-btn active" data-mode="hourly" onclick="window.setTrendMode('hourly', this)">24
+                    giờ</button>
+                  <button class="seg-btn" data-mode="daily" onclick="window.setTrendMode('daily', this)">Theo
+                    ngày</button>
+                </div>
               </div>
-              <div class="panel-body" id="stats-heatmap-box" style="overflow-x: auto;"></div>
+              <div class="panel-body">
+                <div id="stats-trend-chart" class="chart-box-lg"></div>
+              </div>
             </div>
 
             <div class="panel">
-              <div class="panel-header">
-                <div class="panel-title">Tỷ trọng PPE &amp; Độ tin cậy AI</div>
+              <div class="panel-header" style="gap: 8px; flex-wrap: wrap;">
+                <div>
+                  <div class="panel-title" id="stats-breakdown-title">Phân bố thời lượng &amp; Ca</div>
+                  <div style="font-size: 12px; color: var(--text-helper); margin-top: 2px;" id="stats-breakdown-sub">
+                    Kiểm chứng bộ lọc thời gian T_on</div>
+                </div>
+                <div class="segmented-switch" id="stats-breakdown-pills">
+                  <button class="seg-btn active" data-mode="duration"
+                    onclick="window.setBreakdownMode('duration', this)">Thời lượng</button>
+                  <button class="seg-btn" data-mode="shift" onclick="window.setBreakdownMode('shift', this)">Ca làm
+                    việc</button>
+                </div>
               </div>
-              <div class="panel-body" style="display: flex; flex-direction: column; gap: 16px;">
-                <div style="display: flex; align-items: center; gap: 20px;">
-                  <div id="stats-ppe-donut" style="flex-shrink: 0;"></div>
-                  <div class="bar-list" id="ppe-bars-container" style="flex: 1; min-width: 0;"></div>
+              <div class="panel-body">
+                <div id="stats-breakdown-chart" class="chart-box-lg"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Hàng 2: Heatmap ECharts tương tác + Kiểm định AI theo lớp PPE & Vòng đời sự kiện -->
+          <div class="stats-bento-bottom">
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <div class="panel-title">Bản đồ nhiệt rủi ro: Khu vực × Loại PPE</div>
+                  <div style="font-size: 12px; color: var(--text-helper); margin-top: 2px;">Bấm vào một ô để lọc nhanh
+                    sang Nhật ký vi phạm</div>
                 </div>
-                <div id="stats-resolution-box" style="padding-top: 12px; border-top: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center;">
-                  <div>
-                    <div style="font-size: 13px; color: var(--text-secondary);">Tỷ lệ báo sai (Feedback)</div>
-                    <div style="font-size: 12px; color: var(--text-helper);" id="kpi-false-sub">0 đã đánh giá</div>
-                  </div>
-                  <div class="mono" style="font-size: 20px; font-weight: 600; color: var(--text-primary);" id="kpi-false-rate">0.0%</div>
+                <span class="mono" id="stats-hotspot-label" style="font-size: 12px; color: var(--text-helper);">—</span>
+              </div>
+              <div class="panel-body">
+                <div id="stats-heatmap-chart" class="chart-box-lg"></div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header" style="gap: 8px; flex-wrap: wrap;">
+                <div>
+                  <div class="panel-title" id="stats-ai-title">Xếp hạng PPE thiếu &amp; Vòng đời sự kiện</div>
+                  <div style="font-size: 12px; color: var(--text-helper); margin-top: 2px;" id="stats-ai-sub">Bấm vào
+                    một thanh PPE để lọc sang Nhật ký</div>
                 </div>
+                <div class="segmented-switch" id="stats-ai-pills">
+                  <button class="seg-btn active" data-mode="ppe_quality"
+                    onclick="window.setAiMode('ppe_quality', this)">Top PPE thiếu</button>
+                  <button class="seg-btn" data-mode="lifecycle" onclick="window.setAiMode('lifecycle', this)">Vòng đời
+                    đóng</button>
+                </div>
+              </div>
+              <div class="panel-body">
+                <div id="stats-ai-chart" class="chart-box-lg"></div>
               </div>
             </div>
           </div>
@@ -664,11 +773,35 @@
                 <div class="form-row">
                   <div>
                     <div class="form-label">Âm báo sự kiện mới</div>
-                    <div class="form-hint">Phát âm báo ngắn khi xác nhận vi phạm mới</div>
+                    <div class="form-hint">Phát còi 2 tông khi có vi phạm mới và tiếng nhắc khi kéo dài</div>
+                  </div>
+                  <div style="display: flex; align-items: center; gap: 10px;">
+                    <button class="btn btn-sm" type="button" onclick="window.testAlertSound()"
+                      title="Nghe thử âm báo">Nghe thử</button>
+                    <label class="switch"><input type="checkbox" id="set-sound-enabled"><span
+                        class="slider"></span></label>
+                  </div>
+                </div>
+
+                <div class="form-row">
+                  <div>
+                    <div class="form-label">Nhắc lại khi vi phạm kéo dài</div>
+                    <div class="form-hint">Nhắc lại trên màn hình nếu sự kiện đang mở chưa được xác nhận nhắc nhở</div>
                   </div>
                   <div>
-                    <label class="switch"><input type="checkbox" id="set-sound-enabled"><span class="slider"></span></label>
+                    <select class="select-control" id="set-realert-interval">
+                      <option value="0">Tắt nhắc lại</option>
+                      <option value="30">Mỗi 30 giây</option>
+                      <option value="60">Mỗi 60 giây</option>
+                      <option value="120">Mỗi 2 phút</option>
+                    </select>
                   </div>
+                </div>
+
+                <div id="settings-role-notice"
+                  style="display:none; margin-bottom: 10px; padding: 8px 10px; background: var(--vms-alarm-amber-bg); border: 1px solid var(--vms-alarm-amber-border); border-radius: var(--radius-sm); font-size: 12.5px; color: var(--text-primary);">
+                  Tài khoản Nhân viên (NV001) chỉ được xem cài đặt. Vui lòng đăng nhập quyền Admin để thay đổi hoặc dọn
+                  dữ liệu.
                 </div>
 
                 <div class="form-row">
@@ -677,7 +810,8 @@
                     <div class="form-hint">Dùng khi dọn dẹp các sự kiện đã đóng cũ</div>
                   </div>
                   <div style="display: flex; gap: 8px; align-items: center;">
-                    <input type="number" class="input-control mono" id="set-keep-days" value="30" min="1" max="365" style="width: 90px;">
+                    <input type="number" class="input-control mono" id="set-keep-days" value="30" min="1" max="365"
+                      style="width: 90px;">
                     <button class="btn btn-danger" onclick="window.runCleanupOldData()">Xóa dữ liệu cũ…</button>
                   </div>
                 </div>
@@ -708,9 +842,12 @@
                 </div>
                 <div class="panel-body" style="display: flex; flex-direction: column; gap: 10px;">
                   <div id="settings-sources-list" style="display: flex; flex-direction: column; gap: 6px;"></div>
-                  <div style="display: grid; grid-template-columns: 1fr 1.3fr auto; gap: 6px; padding-top: 8px; border-top: 1px solid var(--border-subtle);">
-                    <input type="text" class="input-control" id="set-add-cam-name" placeholder="Tên vị trí (vd: Cổng phụ)">
-                    <input type="text" class="input-control mono" id="set-add-cam-url" placeholder="rtsp://... hoặc http://.../stream.mjpg">
+                  <div
+                    style="display: grid; grid-template-columns: 1fr 1.3fr auto; gap: 6px; padding-top: 8px; border-top: 1px solid var(--border-subtle);">
+                    <input type="text" class="input-control" id="set-add-cam-name"
+                      placeholder="Tên vị trí (vd: Cổng phụ)">
+                    <input type="text" class="input-control mono" id="set-add-cam-url"
+                      placeholder="rtsp://... hoặc http://.../stream.mjpg">
                     <button class="btn btn-primary" onclick="window.addCameraFromSettings()">+ Thêm</button>
                   </div>
                 </div>
@@ -729,7 +866,8 @@
                   </div>
                   <div class="form-row">
                     <span class="form-label">Tệp trọng số Detector</span>
-                    <span class="mono" id="sys-det-weights" style="word-break: break-all;">outputs/train/yolo11s_ppe6_c6_ft/weights/best.pt</span>
+                    <span class="mono" id="sys-det-weights"
+                      style="word-break: break-all;">outputs/train/yolo11s_ppe6_c6_ft/weights/best.pt</span>
                   </div>
                   <div class="form-row">
                     <span class="form-label">Mã kiểm tra SHA-256</span>
@@ -741,7 +879,8 @@
                       <div class="form-label">Kích thước ảnh suy luận (imgsz)</div>
                       <div class="form-hint">Độ phân giải đầu vào YOLO11 (px)</div>
                     </div>
-                    <input type="number" class="input-control mono" id="set-det-imgsz" value="960" step="32" min="320" max="1280" style="width: 110px;">
+                    <input type="number" class="input-control mono" id="set-det-imgsz" value="960" step="32" min="320"
+                      max="1280" style="width: 110px;">
                   </div>
 
                   <div class="form-row">
@@ -750,21 +889,27 @@
                       <div class="form-hint">Ngưỡng phát hiện hộp người và trang bị (0.05 – 0.95)</div>
                     </div>
                     <div style="display: flex; gap: 6px; align-items: center;">
-                      <input type="number" class="input-control mono" id="set-det-conf-person" value="0.40" step="0.01" min="0.05" max="0.95" style="width: 80px;" title="conf_person">
+                      <input type="number" class="input-control mono" id="set-det-conf-person" value="0.40" step="0.01"
+                        min="0.05" max="0.95" style="width: 80px;" title="conf_person">
                       <span class="mono">/</span>
-                      <input type="number" class="input-control mono" id="set-det-conf-ppe" value="0.30" step="0.01" min="0.05" max="0.95" style="width: 80px;" title="conf_ppe">
+                      <input type="number" class="input-control mono" id="set-det-conf-ppe" value="0.30" step="0.01"
+                        min="0.05" max="0.95" style="width: 80px;" title="conf_ppe">
                     </div>
                   </div>
 
                   <div class="form-row">
                     <div>
                       <div class="form-label">Điều kiện quan sát (tau_in / tau_occ / area_min_px)</div>
-                      <div class="form-hint">Tỉ lệ trong khung, độ che khuất tối đa và diện tích vùng tối thiểu (px²)</div>
+                      <div class="form-hint">Tỉ lệ trong khung, độ che khuất tối đa và diện tích vùng tối thiểu (px²)
+                      </div>
                     </div>
                     <div style="display: flex; gap: 6px; align-items: center;">
-                      <input type="number" class="input-control mono" id="set-comp-tau-in" value="0.70" step="0.05" min="0.1" max="1.0" style="width: 72px;" title="tau_in">
-                      <input type="number" class="input-control mono" id="set-comp-tau-occ" value="0.40" step="0.05" min="0.0" max="1.0" style="width: 72px;" title="tau_occ">
-                      <input type="number" class="input-control mono" id="set-comp-area-min" value="900" step="50" min="0" max="5000" style="width: 82px;" title="area_min_px">
+                      <input type="number" class="input-control mono" id="set-comp-tau-in" value="0.70" step="0.05"
+                        min="0.1" max="1.0" style="width: 72px;" title="tau_in">
+                      <input type="number" class="input-control mono" id="set-comp-tau-occ" value="0.40" step="0.05"
+                        min="0.0" max="1.0" style="width: 72px;" title="tau_occ">
+                      <input type="number" class="input-control mono" id="set-comp-area-min" value="900" step="50"
+                        min="0" max="5000" style="width: 82px;" title="area_min_px">
                     </div>
                   </div>
 
@@ -774,9 +919,12 @@
                       <div class="form-hint">Thời gian mở sự kiện (s), đóng khắc phục (s) và tỉ lệ khung thiếu</div>
                     </div>
                     <div style="display: flex; gap: 6px; align-items: center;">
-                      <input type="number" class="input-control mono" id="set-temp-ton" value="5.0" step="0.5" min="0.5" max="30.0" style="width: 72px;" title="T_on (giây)">
-                      <input type="number" class="input-control mono" id="set-temp-toff" value="2.0" step="0.5" min="0.5" max="30.0" style="width: 72px;" title="T_off (giây)">
-                      <input type="number" class="input-control mono" id="set-temp-theta" value="0.70" step="0.05" min="0.1" max="1.0" style="width: 76px;" title="theta_on">
+                      <input type="number" class="input-control mono" id="set-temp-ton" value="5.0" step="0.5" min="0.5"
+                        max="30.0" style="width: 72px;" title="T_on (giây)">
+                      <input type="number" class="input-control mono" id="set-temp-toff" value="2.0" step="0.5"
+                        min="0.5" max="30.0" style="width: 72px;" title="T_off (giây)">
+                      <input type="number" class="input-control mono" id="set-temp-theta" value="0.70" step="0.05"
+                        min="0.1" max="1.0" style="width: 76px;" title="theta_on">
                     </div>
                   </div>
 
@@ -786,8 +934,10 @@
                       <div class="form-hint">Khoảng cách giữa 2 ảnh minh chứng và thời gian giữ vết ID</div>
                     </div>
                     <div style="display: flex; gap: 6px; align-items: center;">
-                      <input type="number" class="input-control mono" id="set-ev-interval" value="3.0" step="0.5" min="0.5" max="60.0" style="width: 80px;" title="evidence_interval_s">
-                      <input type="number" class="input-control mono" id="set-ev-relink" value="10.0" step="1.0" min="1.0" max="120.0" style="width: 80px;" title="relink_max_gap_s">
+                      <input type="number" class="input-control mono" id="set-ev-interval" value="3.0" step="0.5"
+                        min="0.5" max="60.0" style="width: 80px;" title="evidence_interval_s">
+                      <input type="number" class="input-control mono" id="set-ev-relink" value="10.0" step="1.0"
+                        min="1.0" max="120.0" style="width: 80px;" title="relink_max_gap_s">
                     </div>
                   </div>
 
@@ -797,7 +947,8 @@
                     <span class="mono" id="sys-comp-params"></span>
                   </div>
 
-                  <div style="margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center;">
+                  <div
+                    style="margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center;">
                     <button class="btn" onclick="window.saveDiagnosticBundle()">Lưu gói chẩn đoán (.zip)</button>
                     <button class="btn btn-primary" onclick="window.saveSystemSettings()">Lưu cài đặt (Ctrl+S)</button>
                   </div>
@@ -814,30 +965,48 @@
           <div class="filter-bar">
             <div style="display: flex; align-items: center; gap: 10px; width: 100%;">
               <strong style="color: var(--text-secondary); white-space: nowrap;">Tra cứu tài liệu hướng dẫn:</strong>
-              <input type="text" class="input-control" id="help-search-input" placeholder="Nhập từ khóa (ví dụ: kính cận, màu sắc, xuất CSV, GPU, webcam)…" oninput="window.filterHelpTopics()" style="flex: 1;">
+              <input type="text" class="input-control" id="help-search-input"
+                placeholder="Nhập từ khóa (ví dụ: kính cận, màu sắc, xuất CSV, GPU, webcam)…"
+                oninput="window.filterHelpTopics()" style="flex: 1;">
             </div>
           </div>
 
           <div class="grid-2col">
             <!-- Mục 1: Quy trình vận hành 4 bước -->
             <div class="panel help-section-card">
-              <div class="panel-header"><div class="panel-title">1. Hướng dẫn vận hành nhanh (4 bước)</div></div>
-              <div class="panel-body" style="display: flex; flex-direction: column; gap: 8px; color: var(--text-secondary);">
-                <p><strong>Bước 1 — Chọn nguồn phát:</strong> Tại màn hình <em>Giám sát trực tiếp</em>, chọn <strong>Webcam</strong> hoặc <strong>Tệp Video</strong> (.mp4, .avi, .mov).</p>
-                <p><strong>Bước 2 — Thiết lập PPE bắt buộc:</strong> Bấm nút <strong>Quy định PPE</strong> trên thanh công cụ để chọn mẫu nhanh (Công trường, Hàn/mài, Kho bãi) hoặc gạt từng trang bị cần kiểm tra.</p>
-                <p><strong>Bước 3 — Bắt đầu giám sát:</strong> Bấm <strong>Bắt đầu</strong> (hoặc phím <code>Space</code>). Quan sát luồng video bên trái và bảng <em>Đối tượng trong khung hình</em> bên phải.</p>
-                <p><strong>Bước 4 — Xử lý &amp; Xuất báo cáo:</strong> Bấm <strong>Chi tiết</strong> trên sự kiện để xem ảnh minh chứng theo mốc thời gian, gửi phản hồi nếu cảnh báo sai, hoặc sang mục <em>Nhật ký vi phạm</em> để <strong>Xuất CSV / ZIP</strong>.</p>
+              <div class="panel-header">
+                <div class="panel-title">1. Hướng dẫn vận hành nhanh (4 bước)</div>
+              </div>
+              <div class="panel-body"
+                style="display: flex; flex-direction: column; gap: 8px; color: var(--text-secondary);">
+                <p><strong>Bước 1 — Chọn nguồn phát:</strong> Tại màn hình <em>Giám sát trực tiếp</em>, chọn
+                  <strong>Webcam</strong> hoặc <strong>Tệp Video</strong> (.mp4, .avi, .mov).</p>
+                <p><strong>Bước 2 — Thiết lập PPE bắt buộc:</strong> Bấm nút <strong>Quy định PPE</strong> trên thanh
+                  công cụ để chọn mẫu nhanh (Công trường, Hàn/mài, Kho bãi) hoặc gạt từng trang bị cần kiểm tra.</p>
+                <p><strong>Bước 3 — Bắt đầu giám sát:</strong> Bấm <strong>Bắt đầu</strong> (hoặc phím
+                  <code>Space</code>). Quan sát luồng video bên trái và bảng <em>Đối tượng trong khung hình</em> bên
+                  phải.</p>
+                <p><strong>Bước 4 — Xử lý &amp; Xuất báo cáo:</strong> Bấm <strong>Chi tiết</strong> trên sự kiện để xem
+                  ảnh minh chứng theo mốc thời gian, gửi phản hồi nếu cảnh báo sai, hoặc sang mục <em>Nhật ký vi
+                    phạm</em> để <strong>Xuất CSV / ZIP</strong>.</p>
               </div>
             </div>
 
             <!-- Mục 2: Phím tắt bàn phím -->
             <div class="panel help-section-card">
-              <div class="panel-header"><div class="panel-title">2. Phím tắt bàn phím</div></div>
-              <div class="panel-body" style="display: flex; flex-direction: column; gap: 8px; color: var(--text-secondary);">
-                <p><code class="legend-code mono">Space</code> : Bắt đầu nguồn phát hoặc Tạm dừng / Tiếp tục khi đang phát tệp video.</p>
-                <p><code class="legend-code mono"> Trái / Phải </code> : Chuyển mốc thời gian trước / sau khi đang mở cửa sổ Chi tiết minh chứng.</p>
-                <p><code class="legend-code mono">Esc</code> : Đóng cửa sổ Chi tiết minh chứng hoặc hộp thoại trợ giúp.</p>
-                <p><code class="legend-code mono">Ctrl + E</code> : Xuất nhanh danh sách sự kiện đang lọc ra tệp CSV.</p>
+              <div class="panel-header">
+                <div class="panel-title">2. Phím tắt bàn phím</div>
+              </div>
+              <div class="panel-body"
+                style="display: flex; flex-direction: column; gap: 8px; color: var(--text-secondary);">
+                <p><code class="legend-code mono">Space</code> : Bắt đầu nguồn phát hoặc Tạm dừng / Tiếp tục khi đang
+                  phát tệp video.</p>
+                <p><code class="legend-code mono"> Trái / Phải </code> : Chuyển mốc thời gian trước / sau khi đang mở
+                  cửa sổ Chi tiết minh chứng.</p>
+                <p><code class="legend-code mono">Esc</code> : Đóng cửa sổ Chi tiết minh chứng hoặc hộp thoại trợ giúp.
+                </p>
+                <p><code class="legend-code mono">Ctrl + E</code> : Xuất nhanh danh sách sự kiện đang lọc ra tệp CSV.
+                </p>
                 <p><code class="legend-code mono">F1</code> : Mở màn hình Trợ giúp &amp; Giới thiệu.</p>
                 <p><code class="legend-code mono">F11</code> : Chuyển đổi chế độ Toàn màn hình (Fullscreen).</p>
               </div>
@@ -845,30 +1014,47 @@
 
             <!-- Mục 3: Câu hỏi thường gặp (FAQ) -->
             <div class="panel help-section-card">
-              <div class="panel-header"><div class="panel-title">3. Câu hỏi thường gặp (FAQ)</div></div>
-              <div class="panel-body" style="display: flex; flex-direction: column; gap: 10px; color: var(--text-secondary);">
+              <div class="panel-header">
+                <div class="panel-title">3. Câu hỏi thường gặp (FAQ)</div>
+              </div>
+              <div class="panel-body"
+                style="display: flex; flex-direction: column; gap: 10px; color: var(--text-secondary);">
                 <div>
                   <strong>• Vì sao người đeo kính cận hoặc đi giày vải thường vẫn bị báo Thiếu?</strong>
-                  <p style="color: var(--text-muted); font-size: 12.5px;">Theo quy tắc an toàn, kính cận/kính râm không phải kính bảo hộ (goggles) và giày vải/dép không phải ủng bảo hộ (boots). Bộ phân loại bộ phận của hệ thống tự động bác bỏ các vật dụng thông thường này.</p>
+                  <p style="color: var(--text-muted); font-size: 12.5px;">Theo quy tắc an toàn, kính cận/kính râm không
+                    phải kính bảo hộ (goggles) và giày vải/dép không phải ủng bảo hộ (boots). Bộ phân loại bộ phận của
+                    hệ thống tự động bác bỏ các vật dụng thông thường này.</p>
                 </div>
                 <div>
                   <strong>• Vì sao người ở xa hoặc quay lưng lại hiện trạng thái "Khuất / Chưa rõ"?</strong>
-                  <p style="color: var(--text-muted); font-size: 12.5px;">Để tránh phạt oan (False Positive), hệ thống chỉ kết luận "Thiếu" khi vùng cơ thể đủ kích thước (area_min_px), nằm trọn trong khung hình và không bị che khuất.</p>
+                  <p style="color: var(--text-muted); font-size: 12.5px;">Để tránh phạt oan (False Positive), hệ thống
+                    chỉ kết luận "Thiếu" khi vùng cơ thể đủ kích thước (area_min_px), nằm trọn trong khung hình và không
+                    bị che khuất.</p>
                 </div>
                 <div>
                   <strong>• Vì sao cảnh báo không nổ ngay lập tức ở khung hình đầu tiên?</strong>
-                  <p style="color: var(--text-muted); font-size: 12.5px;">Hệ thống áp dụng cửa sổ xác nhận theo thời gian (T_on) để lọc nhiễu che khuất thoáng qua trước khi mở sự kiện vi phạm chính thức.</p>
+                  <p style="color: var(--text-muted); font-size: 12.5px;">Hệ thống áp dụng cửa sổ xác nhận theo thời
+                    gian (T_on) để lọc nhiễu che khuất thoáng qua trước khi mở sự kiện vi phạm chính thức.</p>
                 </div>
               </div>
             </div>
 
             <!-- Mục 4: Giới hạn hệ thống & Quyền riêng tư -->
             <div class="panel help-section-card">
-              <div class="panel-header"><div class="panel-title">4. Giới hạn hệ thống, Dữ liệu &amp; Giấy phép</div></div>
-              <div class="panel-body" style="display: flex; flex-direction: column; gap: 8px; color: var(--text-secondary);">
-                <p><strong>Quyền riêng tư (NFR-04):</strong> Toàn bộ dữ liệu (SQLite, ảnh minh chứng) chỉ lưu cục bộ trên máy tính người dùng, không gửi qua Internet. Mã <code>Người #ID</code> chỉ là mã theo dõi tạm thời của ByteTrack trong từng phiên, không nhận diện khuôn mặt hay lưu danh tính cá nhân.</p>
-                <p><strong>Điều kiện hoạt động tốt nhất:</strong> Camera góc nhìn ngang hoặc chéo từ trên xuống, độ phân giải tối thiểu 720p, đủ ánh sáng, khoảng cách quan sát khuyến nghị từ 2m – 12m.</p>
-                <p><strong>Thông tin đề tài &amp; Giấy phép:</strong> Khóa luận tốt nghiệp — Hệ thống Nhận diện và Giám sát Tuân thủ Trang bị Bảo hộ Lao động 6 lớp (PPE-6). Sử dụng Ultralytics YOLO11 (AGPL-3.0), PyTorch, OpenCV, FastAPI và pywebview. Dữ liệu huấn luyện/đánh giá: SH17, CHV, Construction-PPE, Pictor-PPE.</p>
+              <div class="panel-header">
+                <div class="panel-title">4. Giới hạn hệ thống, Dữ liệu &amp; Giấy phép</div>
+              </div>
+              <div class="panel-body"
+                style="display: flex; flex-direction: column; gap: 8px; color: var(--text-secondary);">
+                <p><strong>Quyền riêng tư (NFR-04):</strong> Toàn bộ dữ liệu (SQLite, ảnh minh chứng) chỉ lưu cục bộ
+                  trên máy tính người dùng, không gửi qua Internet. Mã <code>Người #ID</code> chỉ là mã theo dõi tạm
+                  thời của ByteTrack trong từng phiên, không nhận diện khuôn mặt hay lưu danh tính cá nhân.</p>
+                <p><strong>Điều kiện hoạt động tốt nhất:</strong> Camera góc nhìn ngang hoặc chéo từ trên xuống, độ phân
+                  giải tối thiểu 720p, đủ ánh sáng, khoảng cách quan sát khuyến nghị từ 2m – 12m.</p>
+                <p><strong>Thông tin đề tài &amp; Giấy phép:</strong> Khóa luận tốt nghiệp — Hệ thống Nhận diện và Giám
+                  sát Tuân thủ Trang bị Bảo hộ Lao động 6 lớp (PPE-6). Sử dụng Ultralytics YOLO11 (AGPL-3.0), PyTorch,
+                  OpenCV, FastAPI và pywebview. Dữ liệu huấn luyện/đánh giá: SH17, CHV, Construction-PPE, Pictor-PPE.
+                </p>
               </div>
             </div>
           </div>
@@ -906,14 +1092,16 @@
       <div class="modal-header">
         <div>
           <h3 id="modal-title" style="font-size: 15px; font-weight: 600; color: #fff;">Chi tiết minh chứng vi phạm</h3>
-          <div class="mono" id="modal-subtitle" style="font-size: 11.5px; color: var(--text-muted); margin-top: 2px;"></div>
+          <div class="mono" id="modal-subtitle" style="font-size: 11.5px; color: var(--text-muted); margin-top: 2px;">
+          </div>
         </div>
         <button class="btn btn-sm" onclick="window.closeModal()">Đóng (Esc)</button>
       </div>
 
       <div class="modal-body">
         <!-- Dải chọn mốc thời gian -->
-        <div style="background: var(--bg-input); padding: 8px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-main);">
+        <div
+          style="background: var(--bg-input); padding: 8px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-main);">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
             <span style="font-size: 13px; font-weight: 600; color: var(--text-secondary);">
               Khung hình minh chứng theo mốc thời gian:
@@ -929,38 +1117,97 @@
         <!-- Khung hiển thị ảnh lớn -->
         <div>
           <div class="evidence-viewer" id="modal-img-wrap"></div>
-          <div id="current-frame-info" style="margin-top: 6px; padding: 7px 12px; background: var(--bg-input); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); display: flex; justify-content: space-between; align-items: center; font-size: 12.5px;"></div>
+          <div id="current-frame-info"
+            style="margin-top: 6px; padding: 7px 12px; background: var(--bg-input); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); display: flex; justify-content: space-between; align-items: center; font-size: 12.5px;">
+          </div>
         </div>
 
-        <!-- 2 cột: Dòng thời gian (Trái) & Đánh giá của Giám sát viên (Phải) -->
+        <!-- 2 cột: Dòng thời gian (Trái) & Xử lý Admin / Đánh giá AI (Phải) -->
         <div class="grid-2col">
           <div class="panel">
-            <div class="panel-header"><div class="panel-title">Dòng thời gian sự kiện (Timeline)</div></div>
+            <div class="panel-header"
+              style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+              <div>
+                <div class="panel-title">Diễn biến sự kiện (Timeline)</div>
+                <div id="modal-timeline-summary" style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">
+                </div>
+              </div>
+              <button class="btn btn-sm" id="modal-timeline-toggle" onclick="window.toggleTimelineRaw()">Log kỹ
+                thuật</button>
+            </div>
             <div class="panel-body">
               <div class="timeline-list" id="modal-timeline"></div>
             </div>
           </div>
 
           <div class="panel">
-            <div class="panel-header"><div class="panel-title">Đánh giá &amp; Xử lý sự kiện</div></div>
+            <div class="panel-header">
+              <div class="panel-title">Xử lý sự kiện (Admin) &amp; Kiểm định AI (Dev)</div>
+            </div>
             <div class="panel-body" style="display: flex; flex-direction: column; gap: 10px;">
+              <div
+                style="font-size: 11.5px; color: var(--text-muted); background: var(--bg-input); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 6px 10px;">
+                Bằng chứng ảnh và clip gốc luôn được giữ nguyên để đối chiếu. Đánh dấu báo sai chỉ phục vụ thống kê chất
+                lượng AI.
+              </div>
+
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                <div>
+                  <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 4px;">1. Trạng thái xử lý
+                    (Admin):</div>
+                  <select class="select-control" id="fb-new-state" style="width: 100%;"
+                    onchange="window.onFeedbackStateChange()">
+                    <option value="pending_verification">Chờ xác minh</option>
+                    <option value="in_progress">Đã nhắc nhở tại chỗ (Đang xử lý)</option>
+                    <option value="closed">Đã đóng (Hoàn tất xử lý)</option>
+                  </select>
+                </div>
+                <div>
+                  <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 4px;">2. Lý do đóng (bắt buộc
+                    khi đóng):</div>
+                  <select class="select-control" id="fb-close-reason" style="width: 100%;">
+                    <option value="">-- Chọn lý do đóng --</option>
+                    <option value="manual_verified_fixed">Đã khắc phục trang bị</option>
+                    <option value="manual_reminded">Đã nhắc nhở &amp; xử lý tại chỗ</option>
+                    <option value="manual_false_alarm">Xác nhận AI báo nhầm (Giữ ảnh gốc)</option>
+                  </select>
+                </div>
+              </div>
+
               <div>
-                <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 6px;">1. Kết luận kiểm tra thực tế:</div>
+                <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 4px;">Tài khoản thực hiện:</div>
+                <input type="text" id="fb-closed-by" class="input-control" style="width: 100%;" readonly
+                  value="Quản trị viên (Admin)">
+              </div>
+
+              <div>
+                <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 4px;">Ghi chú kiểm tra / Biện pháp
+                  xử lý (bắt buộc khi đóng):</div>
+                <textarea id="fb-notes" class="input-control" rows="2"
+                  style="width: 100%; resize: vertical; min-height: 62px; line-height: 1.45; padding-top: 8px; padding-bottom: 8px;"
+                  placeholder="Nhập ghi chú xử lý, biện pháp nhắc nhở hoặc nhận xét mô hình AI…"></textarea>
+              </div>
+
+              <div style="padding-top: 6px; border-top: 1px solid var(--border-subtle);">
+                <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 6px;">3. Đánh giá độ chính xác AI
+                  (Dev / Kiểm định):</div>
                 <div style="display: flex; gap: 14px;">
                   <label style="display: inline-flex; align-items: center; gap: 6px; cursor: pointer;">
-                    <input type="radio" name="fb_type" value="correct" checked onchange="window.toggleFalseAlarmSection()">
-                    <span class="badge badge-ok">Cảnh báo đúng</span>
+                    <input type="radio" name="fb_type" value="correct" checked
+                      onchange="window.toggleFalseAlarmSection()">
+                    <span class="badge badge-ok">AI bắt đúng</span>
                   </label>
                   <label style="display: inline-flex; align-items: center; gap: 6px; cursor: pointer;">
                     <input type="radio" name="fb_type" value="false_alarm" onchange="window.toggleFalseAlarmSection()">
-                    <span class="badge badge-danger">Cảnh báo sai (Phạt nhầm)</span>
+                    <span class="badge badge-danger">AI báo nhầm (False Positive)</span>
                   </label>
                 </div>
               </div>
 
-              <div id="false-alarm-items-wrap" style="display: none; padding: 9px 10px; background: var(--status-danger-bg); border: 1px solid var(--status-danger-border); border-radius: var(--radius-sm);">
+              <div id="false-alarm-items-wrap"
+                style="display: none; padding: 9px 10px; background: var(--status-danger-bg); border: 1px solid var(--status-danger-border); border-radius: var(--radius-sm);">
                 <div style="font-size: 11.5px; color: #fca5a5; font-weight: 600; margin-bottom: 6px;">
-                  Chọn trang bị thực tế công nhân CÓ MANG nhưng bị báo thiếu nhầm:
+                  Chọn trang bị thực tế công nhân CÓ MANG nhưng AI nhận nhầm là thiếu:
                 </div>
                 <div style="display: flex; gap: 12px; flex-wrap: wrap; font-size: 12.5px;">
                   <label><input type="checkbox" id="fa-helmet"> [M] Mũ</label>
@@ -971,42 +1218,13 @@
                 </div>
               </div>
 
-              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
-                <div>
-                  <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 4px;">2. Trạng thái xử lý:</div>
-                  <select class="select-control" id="fb-new-state" style="width: 100%;" onchange="window.onFeedbackStateChange()">
-                    <option value="pending_verification">Chờ xác minh</option>
-                    <option value="in_progress">Đang xử lý</option>
-                    <option value="closed">Đã đóng (Xác nhận xử lý xong)</option>
-                  </select>
-                </div>
-                <div>
-                  <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 4px;">3. Lý do đóng (bắt buộc khi đóng):</div>
-                  <select class="select-control" id="fb-close-reason" style="width: 100%;">
-                    <option value="">-- Chọn lý do đóng --</option>
-                    <option value="manual_verified_fixed">Đã khắc phục trang bị</option>
-                    <option value="manual_reminded">Đã nhắc nhở &amp; xử lý tại chỗ</option>
-                    <option value="manual_false_alarm">Báo động sai (Đã kiểm tra)</option>
-                  </select>
-                </div>
-              </div>
-
-              <div style="display: grid; grid-template-columns: 160px 1fr; gap: 8px;">
-                <div>
-                  <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 4px;">Người xác nhận:</div>
-                  <input type="text" id="fb-closed-by" class="input-control" style="width: 100%;" value="Giám sát viên" placeholder="Tên người xử lý">
-                </div>
-                <div>
-                  <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 4px;">Ghi chú kiểm tra / Biện pháp xử lý (bắt buộc khi đóng):</div>
-                  <input type="text" id="fb-notes" class="input-control" style="width: 100%;" placeholder="Nhập ghi chú xác minh (ví dụ: Đã cấp mũ bảo hộ tại xưởng)…">
-                </div>
-              </div>
-
-              <button class="btn btn-primary" onclick="window.submitFeedback()">Lưu đánh giá &amp; Cập nhật trạng thái</button>
+              <button class="btn btn-primary" onclick="window.submitFeedback()">Lưu xử lý &amp; Đánh giá AI</button>
 
               <div style="margin-top: 6px; padding-top: 8px; border-top: 1px solid var(--border-subtle);">
-                <div style="font-size: 11.5px; color: var(--text-muted); font-weight: 600; margin-bottom: 6px;">Lịch sử xử lý &amp; đánh giá:</div>
-                <div id="fb-history-list" style="max-height: 120px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px;"></div>
+                <div style="font-size: 11.5px; color: var(--text-muted); font-weight: 600; margin-bottom: 6px;">Nhật ký
+                  xử lý &amp; kiểm định (Audit Log):</div>
+                <div id="fb-history-list"
+                  style="max-height: 120px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px;"></div>
               </div>
             </div>
           </div>
@@ -1023,15 +1241,52 @@
         <button class="btn btn-sm" onclick="window.closeHelpModal()">Đóng</button>
       </div>
       <div class="modal-body" id="help-popover-body" style="font-size: 13px; line-height: 1.55;"></div>
-      <div style="padding: 10px 18px; border-top: 1px solid var(--border-subtle); display: flex; justify-content: flex-end; gap: 8px;">
-        <button class="btn btn-sm" onclick="window.closeHelpModal(); window.switchView('help');">Mở toàn bộ Trợ giúp (F1)</button>
+      <div
+        style="padding: 10px 18px; border-top: 1px solid var(--border-subtle); display: flex; justify-content: flex-end; gap: 8px;">
+        <button class="btn btn-sm" onclick="window.closeHelpModal(); window.switchView('help');">Mở toàn bộ Trợ giúp
+          (F1)</button>
       </div>
+    </div>
+  </div>
+
+  <!-- ==================== MÀN HÌNH ĐĂNG NHẬP ==================== -->
+  <div class="modal-backdrop open" id="login-overlay" style="z-index: 2500; background: #18191a;">
+    <div class="modal-dialog" style="max-width: 390px;">
+      <div class="modal-header">
+        <div>
+          <h3 style="font-size: 16px; font-weight: 600; color: #fff;">Đăng nhập hệ thống</h3>
+          <div style="font-size: 12.5px; color: var(--text-muted); margin-top: 2px;">PPE Monitor — Giám sát An toàn Lao
+            động</div>
+        </div>
+      </div>
+      <form class="modal-body" onsubmit="window.submitLoginForm(event)" autocomplete="off"
+        style="display: flex; flex-direction: column; gap: 14px;">
+        <div>
+          <label for="login-username"
+            style="display:block; font-size: 13px; color: var(--text-secondary); margin-bottom: 5px;">Tên đăng
+            nhập</label>
+          <input type="text" id="login-username" class="input-control" style="width: 100%;" value="admin"
+            placeholder="Nhập tên đăng nhập" required autofocus>
+        </div>
+        <div>
+          <label for="login-password"
+            style="display:block; font-size: 13px; color: var(--text-secondary); margin-bottom: 5px;">Mật khẩu</label>
+          <input type="password" id="login-password" class="input-control" style="width: 100%;" value="1234"
+            placeholder="Nhập mật khẩu" required>
+        </div>
+        <div id="login-error"
+          style="display:none; font-size: 12.5px; color: #fca5a5; background: var(--vms-alarm-red-bg); border: 1px solid var(--vms-alarm-red-border); padding: 7px 10px; border-radius: var(--radius-sm);">
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center;">Đăng nhập</button>
+      </form>
     </div>
   </div>
 
   <!-- Vùng hiển thị thông báo nổi (Toast) -->
   <div class="toast-container" id="toast-container"></div>
 
+  <script src="vendor/echarts.min.js"></script>
   <script type="module" src="js/settings.js"></script>
 </body>
+
 </html>

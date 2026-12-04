@@ -345,6 +345,7 @@ def test_video_file_sequential_playback_and_export_apis(tmp_path, monkeypatch):
             "/dashboard/js/monitor.js",
             "/dashboard/js/events.js",
             "/dashboard/js/settings.js",
+            "/dashboard/vendor/echarts.min.js",
         ):
             r_asset = c.get(asset)
             assert r_asset.status_code == 200
@@ -354,8 +355,17 @@ def test_video_file_sequential_playback_and_export_apis(tmp_path, monkeypatch):
         assert sys_res["app_name"] == "PPE Monitor"
         assert "model" in sys_res and "storage" in sys_res
 
-        put_res = c.put("/api/settings", json={"alerts": {"sound_enabled": True}, "retention": {"keep_days": 14}}).json()
+        put_res = c.put(
+            "/api/settings",
+            json={
+                "alerts": {"sound_enabled": True, "realert_interval_s": 60},
+                "processing": {"dev_mode": True},
+                "retention": {"keep_days": 14},
+            },
+        ).json()
         assert put_res["settings"]["alerts"]["sound_enabled"] is True
+        assert put_res["settings"]["alerts"]["realert_interval_s"] == 60
+        assert put_res["settings"]["processing"]["dev_mode"] is True
         assert put_res["settings"]["retention"]["keep_days"] == 14
 
         # 3. Chạy tệp video ở chế độ nhanh (fast) và kiểm tra thời gian theo khung t = idx / fps
@@ -367,10 +377,21 @@ def test_video_file_sequential_playback_and_export_apis(tmp_path, monkeypatch):
         assert len(seen_timestamps) == 12
         assert seen_timestamps[:4] == [0.0, 0.1, 0.2, 0.3]
 
-        # Sự kiện tạo ra từ tệp video đã được lưu vào SQLite
+        # Sự kiện tạo ra từ tệp video đã được lưu vào SQLite kèm clip minh chứng Pre+Post roll đúng FPS
         ev_list = c.get("/api/events").json()
         assert ev_list["total"] >= 1
         ev_id = ev_list["events"][0]["event_id"]
+        assert wait_for(lambda: c.get(f"/api/events/{ev_id}").json().get("clip_url") is not None, timeout=5.0)
+        from desktop.paths import get_evidence_dir
+        clip_path = get_evidence_dir() / st["session_id"] / f"{ev_id}_clip.mp4"
+        assert clip_path.exists() and clip_path.stat().st_size > 0
+        clip_cap = cv2.VideoCapture(str(clip_path))
+        try:
+            assert clip_cap.isOpened()
+            assert clip_cap.get(cv2.CAP_PROP_FRAME_COUNT) >= 8
+            assert abs(float(clip_cap.get(cv2.CAP_PROP_FPS)) - 10.0) < 0.5
+        finally:
+            clip_cap.release()
 
         # Gửi đánh giá giám sát viên có tiếng Việt
         fb_res = c.post(
@@ -379,7 +400,16 @@ def test_video_file_sequential_playback_and_export_apis(tmp_path, monkeypatch):
         )
         assert fb_res.status_code == 200
 
-        # 4. Xuất CSV (UTF-8 có BOM) và ZIP
+        # Kiểm tra /api/stats lọc đúng theo nguồn & trả đầy đủ chỉ số KHMT
+        st_ok = c.get(f"/api/stats?source_id={vid_src_id}").json()
+        assert st_ok["session_count"] >= 1
+        assert st_ok["false_alarm_by_ppe"]["helmet"] == 1
+        assert st_ok["duration_buckets"]["0_15s"] >= 1
+        assert "close_reason_counts" in st_ok
+        st_empty = c.get("/api/stats?source_id=khong_ton_tai").json()
+        assert st_empty["feedback_summary"]["reviewed_events"] == 0
+
+        # 4. Xuất CSV (UTF-8 có BOM) và ZIP (gồm cả clip MP4 minh chứng)
         csv_resp = c.get("/api/export/events.csv")
         assert csv_resp.status_code == 200
         raw_csv = csv_resp.content
@@ -392,5 +422,131 @@ def test_video_file_sequential_playback_and_export_apis(tmp_path, monkeypatch):
         import io
         with zipfile.ZipFile(io.BytesIO(zip_resp.content), "r") as zf:
             assert "events.csv" in zf.namelist()
+            assert any(name.endswith(f"{ev_id}_clip.mp4") for name in zf.namelist())
+
+        # Xóa sự kiện dọn luôn cả clip MP4 trên ổ đĩa
+        assert c.delete(f"/api/events/{ev_id}").status_code == 200
+        assert not clip_path.exists()
+
+
+def test_auth_roles_camera_anomaly_and_linear_p95(tmp_path, monkeypatch):
+    """Kiểm thử phân quyền Admin vs NV001 (1234), phát hiện bất thường camera và P95 nội suy tuyến tính."""
+    import numpy as np
+    from fastapi.testclient import TestClient
+    import backend.app as app_mod
+    import backend.db as db_mod
+    from backend.live import detect_frame_anomaly
+
+    monkeypatch.setenv("PPE_DESKTOP_MODE", "1")
+    monkeypatch.setenv("PPE_DATA_DIR", str(tmp_path / "app_data_auth"))
+    ensure_user_dirs()
+    db_mod.configure_db_path(get_db_path())
+
+    # 1. Phát hiện bất thường camera
+    black = np.zeros((120, 160, 3), dtype=np.uint8)
+    assert detect_frame_anomaly(black)[0] == "dark_occluded"
+    white = np.full((120, 160, 3), 252, dtype=np.uint8)
+    # Thêm nhiễu nhỏ để std >= 5, kiểm tra lóa sáng
+    white[::2, ::2] = 240
+    assert detect_frame_anomaly(white)[0] == "overexposed"
+    grad = np.tile(np.linspace(60, 180, 160, dtype=np.uint8), (120, 1))
+    grad_bgr = np.stack([grad, grad, grad], axis=-1)
+    assert detect_frame_anomaly(grad_bgr)[0] == "blurry"
+    sharp = np.zeros((120, 160, 3), dtype=np.uint8)
+    sharp[::4, :] = 220
+    sharp[:, ::4] = 220
+    assert detect_frame_anomaly(sharp)[0] is None
+
+    with TestClient(app_mod.app) as c:
+        # 2. Đăng nhập sai -> 401; NV001 & admin -> 200
+        assert c.post("/api/auth/login", json={"username": "NV001", "password": "sai"}).status_code == 401
+        op_login = c.post("/api/auth/login", json={"username": "NV001", "password": "1234"})
+        assert op_login.status_code == 200
+        op_tok = op_login.json()["token"]
+        assert op_login.json()["user"]["role"] == "operator"
+
+        adm_login = c.post("/api/auth/login", json={"username": "admin", "password": "1234"})
+        assert adm_login.status_code == 200
+        adm_tok = adm_login.json()["token"]
+        assert adm_login.json()["user"]["role"] == "admin"
+
+        op_hdr = {"X-Auth-Token": op_tok}
+        adm_hdr = {"X-Auth-Token": adm_tok}
+
+        # Tạo 4 sự kiện với độ dài [30, 50, 140, 1077] để kiểm tra Median & P95 tuyến tính
+        for idx, dur in enumerate((30.0, 50.0, 140.0, 1077.0)):
+            r_ev = c.post(
+                "/api/events",
+                json={
+                    "event_id": f"ev_{idx}",
+                    "source_id": "cam0",
+                    "session_id": "s_auth",
+                    "track_id": idx + 1,
+                    "start_time": 0.0,
+                    "confirmed_at": 5.0,
+                    "last_seen_time": dur,
+                    "end_time": dur,
+                    "missing_items": ["helmet"],
+                    "event_state": "closed",
+                    "close_reason": "recovered",
+                    "system_time": "2026-12-04T14:30:00",
+                },
+            )
+            assert r_ev.status_code == 200
+
+        st = c.get("/api/stats?source_id=cam0", headers=op_hdr).json()
+        assert st["median_duration_s"] == 95.0
+        assert st["p95_duration_s"] > st["avg_duration_s"]
+
+        # NV001 được nhắc nhở tại chỗ (in_progress), KHÔNG được đóng/báo sai/xóa/sửa quy định/cài đặt
+        assert c.post(
+            "/api/events/ev_0/feedback",
+            headers=op_hdr,
+            json={"feedback_type": "correct", "new_state": "in_progress", "notes": "Đã nhắc"},
+        ).status_code == 200
+        assert c.post(
+            "/api/events/ev_0/feedback",
+            headers=op_hdr,
+            json={"feedback_type": "false_alarm", "new_state": "closed", "close_reason": "manual_false_alarm", "notes": "thử"},
+        ).status_code == 403
+        assert c.delete("/api/events/ev_0", headers=op_hdr).status_code == 403
+        assert c.put("/api/sources/cam0/policy", headers=op_hdr, json={"required_ppe": ["helmet"]}).status_code == 403
+        assert c.put("/api/settings", headers=op_hdr, json={"retention": {"keep_days": 7}}).status_code == 403
+
+        # Admin có đầy đủ quyền sửa cài đặt, quy định, đánh giá báo sai và xóa sự kiện
+        assert c.put("/api/settings", headers=adm_hdr, json={"retention": {"keep_days": 15}}).status_code == 200
+        assert c.put("/api/sources/cam0/policy", headers=adm_hdr, json={"required_ppe": ["helmet", "vest"]}).status_code == 200
+        assert c.delete("/api/events/ev_0", headers=adm_hdr).status_code == 200
+
+        # Kiểm tra extract_event_frames không tạo tab trống "Không có ảnh" khi đã có ảnh minh chứng thật
+        from desktop.paths import get_evidence_dir
+        ev_file = get_evidence_dir() / "s_cam" / "ev_photo_0.jpg"
+        ev_file.parent.mkdir(parents=True, exist_ok=True)
+        ev_file.write_bytes(b"\xff\xd8\xff\xe0MOCKJPEG")
+        assert c.post(
+            "/api/events",
+            json={
+                "event_id": "ev_photo",
+                "source_id": "cam0",
+                "session_id": "s_cam",
+                "track_id": 9,
+                "start_time": 4.0,
+                "confirmed_at": 5.0,
+                "last_seen_time": 12.0,
+                "missing_items": ["goggles"],
+                "evidence_refs": [{"t": 5.0, "path": str(ev_file)}],
+                "system_time": "2026-12-04T14:48:18",
+            },
+        ).status_code == 200
+        # Mô phỏng mốc thay đổi sang "Đủ" (missing_items=[]) không chụp ảnh riêng
+        assert c.patch(
+            "/api/events/ev_photo",
+            json={"last_seen_time": 12.0, "missing_items": [], "last_change_time": 12.0, "change_type": "missing_items"},
+        ).status_code == 200
+        det = c.get("/api/events/ev_photo").json()
+        assert len(det["frames"]) >= 1
+        assert all(f["url"] is not None for f in det["frames"])
+
+
 
 

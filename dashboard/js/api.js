@@ -107,8 +107,55 @@ export const HELP_TOPICS = {
   },
 };
 
+const AUTH_TOKEN_KEY = 'ppe_auth_token';
+const AUTH_USER_KEY = 'ppe_auth_user';
+
+export function getAuthToken() {
+  try {
+    return localStorage.getItem(AUTH_TOKEN_KEY) || '';
+  } catch (_) {
+    return '';
+  }
+}
+
+export function getCurrentUser() {
+  try {
+    const raw = localStorage.getItem(AUTH_USER_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch (_) {
+    return null;
+  }
+}
+
+export function setAuthSession(token, user) {
+  try {
+    if (token) localStorage.setItem(AUTH_TOKEN_KEY, token);
+    if (user) localStorage.setItem(AUTH_USER_KEY, JSON.stringify(user));
+  } catch (_) {}
+}
+
+export function clearAuthSession() {
+  try {
+    localStorage.removeItem(AUTH_TOKEN_KEY);
+    localStorage.removeItem(AUTH_USER_KEY);
+  } catch (_) {}
+}
+
+export function isAdminUser() {
+  const u = getCurrentUser();
+  return !u || u.role === 'admin';
+}
+
+function authHeaders(extra = {}) {
+  const tok = getAuthToken();
+  return tok ? { ...extra, 'X-Auth-Token': tok } : { ...extra };
+}
+
 export async function apiGet(path) {
-  const res = await fetch(`${API_BASE}${path}`, { cache: 'no-store' });
+  const res = await fetch(`${API_BASE}${path}`, {
+    cache: 'no-store',
+    headers: authHeaders(),
+  });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     throw new Error(data.detail || `Lỗi HTTP ${res.status}`);
@@ -119,7 +166,7 @@ export async function apiGet(path) {
 export async function apiSend(path, method = 'POST', body = undefined) {
   const opts = {
     method,
-    headers: {},
+    headers: authHeaders(),
   };
   if (body !== undefined) {
     opts.headers['Content-Type'] = 'application/json';
@@ -156,6 +203,52 @@ export function fmtSeconds(sec) {
   return `${String(mins).padStart(2, '0')}:${rem}`;
 }
 
+export function fmtDurationVi(sec) {
+  const s = Math.max(0, Math.round(Number(sec) || 0));
+  if (s < 60) return `${s}s`;
+  const m = Math.floor(s / 60);
+  const remS = s % 60;
+  if (m < 60) return remS ? `${m}m ${remS}s` : `${m}m`;
+  const h = Math.floor(m / 60);
+  const remM = m % 60;
+  return remM ? `${h}h ${remM}m` : `${h}h`;
+}
+
+export function fmtVideoTime(sec) {
+  const total = Math.max(0, Math.round(Number(sec) || 0));
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s = total % 60;
+  const p = (n) => String(n).padStart(2, '0');
+  return h > 0 ? `${h}:${p(m)}:${p(s)}` : `${p(m)}:${p(s)}`;
+}
+
+export function isVideoFileSource(ev) {
+  if (!ev) return false;
+  if (ev.source_type === 'file') return true;
+  if (ev.source_type === 'camera') return false;
+  return String(ev.source_id || '').startsWith('video');
+}
+
+export function formatEventMoment(ev, tSec, { withDate = false } = {}) {
+  const t = Number(tSec);
+  if (!Number.isFinite(t)) return '—';
+  if (isVideoFileSource(ev)) {
+    return fmtVideoTime(t);
+  }
+  const baseMs = ev?.system_time ? Date.parse(ev.system_time) : NaN;
+  const confS = Number(ev?.confirmed_at);
+  if (Number.isFinite(baseMs) && Number.isFinite(confS)) {
+    const d = new Date(baseMs + (t - confS) * 1000);
+    if (!Number.isNaN(d.getTime())) {
+      const p = (n) => String(n).padStart(2, '0');
+      const hms = `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+      return withDate ? `${hms} ${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()}` : hms;
+    }
+  }
+  return fmtVideoTime(t);
+}
+
 export function showToast(message, variant = 'info', actionLabel = null, onAction = null) {
   const container = document.getElementById('toast-container');
   if (!container) return;
@@ -185,24 +278,39 @@ export function showToast(message, variant = 'info', actionLabel = null, onActio
 }
 
 let audioCtx = null;
-export function playAlertBeep() {
+function playTone(ctx, freq, startOffsetS, durationS, peakGain = 0.14, type = 'triangle') {
+  const t0 = ctx.currentTime + startOffsetS;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, t0);
+  gain.gain.setValueAtTime(0.0001, t0);
+  gain.gain.linearRampToValueAtTime(peakGain, t0 + 0.015);
+  gain.gain.exponentialRampToValueAtTime(0.0008, t0 + durationS);
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start(t0);
+  osc.stop(t0 + durationS + 0.01);
+}
+
+export function playAlertBeep(kind = 'new') {
   try {
     const Ctx = window.AudioContext || window.webkitAudioContext;
     if (!Ctx) return;
     if (!audioCtx) audioCtx = new Ctx();
     if (audioCtx.state === 'suspended') audioCtx.resume();
 
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(880, audioCtx.currentTime);
-    gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.22);
-
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
-    osc.start();
-    osc.stop(audioCtx.currentTime + 0.22);
+    if (kind === 'reminder') {
+      playTone(audioCtx, 680, 0.0, 0.18, 0.11, 'sine');
+    } else if (kind === 'anomaly') {
+      playTone(audioCtx, 520, 0.0, 0.16, 0.13, 'sawtooth');
+      playTone(audioCtx, 390, 0.18, 0.22, 0.13, 'sawtooth');
+    } else {
+      // Còi 2 tông rõ ràng khi phát hiện vi phạm mới
+      playTone(audioCtx, 920, 0.0, 0.13, 0.16, 'triangle');
+      playTone(audioCtx, 690, 0.14, 0.14, 0.15, 'triangle');
+      playTone(audioCtx, 920, 0.30, 0.20, 0.17, 'triangle');
+    }
   } catch (_) {
     // Bỏ qua nếu thiết bị âm thanh không sẵn sàng
   }

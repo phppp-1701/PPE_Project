@@ -282,6 +282,62 @@ def hide_rejected(out, cfg, box_status):
     return dict(out, ppe=[d for d in out["ppe"] if st[id(d)][0] != "bac_bo"])
 
 
+def detect_frame_anomaly(frame):
+    """Kiểm tra nhanh bất thường hình ảnh camera (< 0.3ms trên ảnh thu nhỏ).
+
+    Trả về `(code, label)` hoặc `(None, None)`.
+    """
+    if frame is None or getattr(frame, "size", 0) == 0:
+        return None, None
+    try:
+        small = cv2.resize(frame, (160, 90), interpolation=cv2.INTER_AREA)
+        gray = cv2.cvtColor(small, cv2.COLOR_BGR2GRAY) if small.ndim == 3 else small
+        mean_val = float(gray.mean())
+        std_val = float(gray.std())
+        if mean_val > 242.0:
+            return "overexposed", "Hình ảnh bị lóa sáng / cháy sáng"
+        if mean_val < 18.0 or std_val < 5.0:
+            return "dark_occluded", "Camera bị che ống kính hoặc quá tối"
+        lap_var = float(cv2.Laplacian(gray, cv2.CV_64F).var())
+        if lap_var < 15.0:
+            return "blurry", "Camera bị mờ nặng hoặc mất nét"
+    except Exception:
+        pass
+    return None, None
+
+
+def _save_event_clip(frames, out_path: Path, fps: float = 15.0):
+    """Ghi danh sách khung hình BGR ra tệp MP4 nguyên tử qua tệp tạm (H.264/avc1 -> fallback mp4v)."""
+    if not frames:
+        return
+    tmp_path = out_path.with_name(f".{out_path.stem}.tmp.mp4")
+    try:
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        h, w = frames[0].shape[:2]
+        safe_fps = max(1.0, min(60.0, float(fps)))
+        for codec in ("avc1", "mp4v"):
+            writer = cv2.VideoWriter(str(tmp_path), cv2.VideoWriter_fourcc(*codec), safe_fps, (w, h))
+            if writer.isOpened():
+                for frm in frames:
+                    if frm.shape[:2] != (h, w):
+                        frm = cv2.resize(frm, (w, h))
+                    writer.write(frm)
+                writer.release()
+                if tmp_path.exists() and tmp_path.stat().st_size > 0:
+                    tmp_path.replace(out_path)
+                    return
+            else:
+                writer.release()
+    except Exception:
+        pass
+    finally:
+        if tmp_path.exists():
+            try:
+                tmp_path.unlink()
+            except Exception:
+                pass
+
+
 def summarize_persons_in_frame(out, required_ppe, open_events_by_track=None) -> list[dict]:
     """Tổng hợp trạng thái từng người đang hiện diện trong khung hình để hiển thị trực quan cho Admin."""
     req_set = set(required_ppe or [])
@@ -389,8 +445,18 @@ class LiveCamera:
         self._jpeg, self._jpeg_seq = None, 0
         self._done = deque()       # thời điểm xử lý xong từng khung (FPS xử lý)
         self._reads = deque()      # thời điểm webcam trả từng khung (FPS camera: xử lý không thể nhanh hơn số này)
+        self._clip_buf = deque(maxlen=120)  # ring-buffer pre-roll khung hình đã vẽ trước thời điểm xác nhận
+        self._clipped_events = set()
+        self._pending_clips = {}   # event_id -> job thu thập nốt khung post-roll sau khi xác nhận vi phạm
         self.frames, self.persons, self.resolution, self.event_errors = 0, 0, None, 0
         self.persons_detail = []
+        self._anomaly_code = None
+        self._anomaly_label = None
+        self._anomaly_since = None
+        self._anomaly_cand = None
+        self._anomaly_cand_since = None
+        self._last_frame_wall = None
+        self._last_anomaly_check_wall = 0.0
         self.source_type = "camera"
         _cam_src = self.cfg.get("camera_index", 0)
         # camera_index có thể là số (webcam) hoặc chuỗi URL (MJPEG/RTSP — camera IP)
@@ -481,9 +547,23 @@ class LiveCamera:
         with self._lock:
             done = [x for x in self._done if x > now - win]
             reads = [x for x in self._reads if x > now - win]
+            anomaly = None
+            if self.state == RUNNING and self.source_type == "camera" and self._last_frame_wall is not None and (now - self._last_frame_wall) >= 3.5:
+                anomaly = {
+                    "code": "stalled",
+                    "label": "Mất luồng hình ảnh (> 3.5s)",
+                    "since_s": round(now - self._last_frame_wall, 1),
+                }
+            elif self._anomaly_code is not None and self._anomaly_since is not None:
+                anomaly = {
+                    "code": self._anomaly_code,
+                    "label": self._anomaly_label,
+                    "since_s": round(now - self._anomaly_since, 1),
+                }
             return dict(
                 state=self.state,
                 error=self.error,
+                anomaly=anomaly,
                 source_id=self.source_id,
                 source_type=self.source_type,
                 camera_index=self.camera_index if self.source_type == "camera" else None,
@@ -528,6 +608,8 @@ class LiveCamera:
     # ---------- luồng nền ----------
     def _emit(self, kind, ev):
         ev["system_time"] = datetime.now().isoformat(timespec="seconds")
+        if kind in ("created", "active", "missing_items"):
+            self._maybe_save_clip_for_event(ev)
         if self.on_event:
             try:
                 self.on_event(kind, ev)
@@ -567,6 +649,7 @@ class LiveCamera:
             fails = 0
             now = time.monotonic()
             with self._lock:
+                self._last_frame_wall = now
                 self._reads.append(now)
                 while self._reads and self._reads[0] <= now - float(self.cfg["stream"]["fps_window_s"]):
                     self._reads.popleft()
@@ -640,6 +723,7 @@ class LiveCamera:
                 if self._pipe is not None and self._t0 is not None:
                     self._pipe.close(self._now())
             finally:
+                self._flush_pending_clips()
                 self._release()
                 if self.on_session:
                     self.on_session("end", dict(session_id=self.session_id, source_id=self.source_id,
@@ -650,6 +734,53 @@ class LiveCamera:
                     self.persons_detail = []
                     self.state = ERROR if self.error else IDLE
                     self._new_jpeg.notify_all()
+
+    def _effective_clip_fps(self) -> float:
+        """FPS thực tế để xuất clip minh chứng đúng tốc độ ngoài đời (tránh slow-motion)."""
+        if self.source_type == "file" and self.video_fps > 0:
+            return float(self.video_fps)
+        with self._lock:
+            done = list(self._done)
+        if len(done) >= 2:
+            span = done[-1] - done[0]
+            if span > 0.25:
+                return max(6.0, min(30.0, (len(done) - 1) / span))
+        return 15.0
+
+    def _flush_pending_clips(self):
+        """Xuất ngay các clip đang chờ đủ post-roll khi camera/video kết thúc sớm."""
+        with self._lock:
+            jobs = list(self._pending_clips.values())
+            self._pending_clips.clear()
+        for job in jobs:
+            if job["frames"]:
+                threading.Thread(
+                    target=_save_event_clip,
+                    args=(job["frames"], job["out_path"], job["fps"]),
+                    daemon=True,
+                ).start()
+
+    def _maybe_save_clip_for_event(self, ev):
+        """Khởi tạo clip minh chứng Pre-roll (~4s trước) + Post-roll (~4s sau) quanh mốc xác nhận."""
+        ev_id = ev.get("event_id")
+        if not ev_id or not self.session_id:
+            return
+        clip_fps = self._effective_clip_fps()
+        pre_target = max(12, int(round(clip_fps * 4.0)))
+        post_target = max(12, int(round(clip_fps * 4.0)))
+        ev_dir = get_evidence_dir() / self.session_id
+        out_path = ev_dir / f"{ev_id}_clip.mp4"
+        with self._lock:
+            if ev_id in self._clipped_events:
+                return
+            self._clipped_events.add(ev_id)
+            pre_frames = list(self._clip_buf)[-pre_target:]
+            self._pending_clips[ev_id] = {
+                "frames": pre_frames,
+                "remaining": post_target,
+                "out_path": out_path,
+                "fps": clip_fps,
+            }
 
     def _process_and_publish_frame(self, frame, t, draw, max_w, quality, win_s):
         with self._lock:
@@ -666,9 +797,43 @@ class LiveCamera:
         h, w = img.shape[:2]
         if w > max_w:
             img = cv2.resize(img, (max_w, round(h * max_w / w)), interpolation=cv2.INTER_AREA)
+        frame_copy = img.copy()
+        ready_clips = []
         ok, buf = cv2.imencode(".jpg", img, [cv2.IMWRITE_JPEG_QUALITY, quality])
         now = time.monotonic()
+
+        # Kiểm tra bất thường camera mỗi ~0.5s (chống giật ngắn < 2.5s)
+        anom_update = False
+        anom_code = anom_label = None
+        if self.source_type == "camera" and (now - self._last_anomaly_check_wall) >= 0.5:
+            self._last_anomaly_check_wall = now
+            anom_code, anom_label = detect_frame_anomaly(frame)
+            anom_update = True
+
         with self._lock:
+            if anom_update:
+                if anom_code:
+                    if self._anomaly_cand != anom_code:
+                        self._anomaly_cand = anom_code
+                        self._anomaly_cand_since = now
+                    elif self._anomaly_cand_since is not None and (now - self._anomaly_cand_since) >= 2.5:
+                        if self._anomaly_code != anom_code:
+                            self._anomaly_since = self._anomaly_cand_since
+                        self._anomaly_code = anom_code
+                        self._anomaly_label = anom_label
+                else:
+                    self._anomaly_cand = None
+                    self._anomaly_cand_since = None
+                    self._anomaly_code = None
+                    self._anomaly_label = None
+                    self._anomaly_since = None
+            self._clip_buf.append(frame_copy)
+            for eid in list(self._pending_clips):
+                job = self._pending_clips[eid]
+                job["frames"].append(frame_copy)
+                job["remaining"] -= 1
+                if job["remaining"] <= 0:
+                    ready_clips.append(self._pending_clips.pop(eid))
             self.frames += 1
             self.position_s = float(t)
             self.persons = len(out.get("tracks", out.get("persons", [])))
@@ -680,6 +845,12 @@ class LiveCamera:
             if ok:
                 self._jpeg, self._jpeg_seq = buf.tobytes(), self._jpeg_seq + 1
                 self._new_jpeg.notify_all()
+        for job in ready_clips:
+            threading.Thread(
+                target=_save_event_clip,
+                args=(job["frames"], job["out_path"], job["fps"]),
+                daemon=True,
+            ).start()
 
     def _loop(self, draw):
         st = self.cfg["stream"]
@@ -718,6 +889,7 @@ class LiveCamera:
 
             now = time.monotonic()
             with self._lock:
+                self._last_frame_wall = now
                 self._reads.append(now)
                 while self._reads and self._reads[0] <= now - win_s:
                     self._reads.popleft()
