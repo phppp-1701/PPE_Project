@@ -654,9 +654,14 @@ def run_desktop_app(
             height=max(720, int(app_cfg.get("min_height") or 720)),
             min_size=(int(app_cfg.get("min_width") or 1280), int(app_cfg.get("min_height") or 720)),
             maximized=bool(app_cfg.get("maximized", True)) and auto_close_ms <= 0,
-            background_color="#0b1120",
+            background_color="#06244b",
         )
         bridge.attach_window(window)
+        shown_event = threading.Event()
+        try:
+            window.events.shown += lambda: shown_event.set()
+        except Exception:
+            shown_event.set()
 
         backend = BackendServer(
             host=effective_host,
@@ -697,6 +702,10 @@ def run_desktop_app(
 
         def _bootstrap_worker():
             try:
+                if auto_close_ms <= 0:
+                    shown_event.wait(3.5)
+                splash_shown_at = time.monotonic()
+
                 startup_state["progress"] = 40
                 startup_state["message"] = "Đang kiểm tra GPU / CPU và trọng số nhận diện…"
                 dev_info = detect_compute_device(cfg)
@@ -728,6 +737,12 @@ def run_desktop_app(
                         window.destroy()
                     return
 
+                # Đảm bảo người dùng nhìn thấy màn hình tải ít nhất ~1.4s thay vì nháy trắng/đen rồi mất
+                if auto_close_ms <= 0:
+                    elapsed = time.monotonic() - splash_shown_at
+                    if elapsed < 1.4:
+                        time.sleep(1.4 - elapsed)
+
                 target_url = f"{backend.base_url}/dashboard/index.html"
                 startup_state["checks"]["server"] = {"text": f"Sẵn sàng (127.0.0.1:{backend.port})", "level": "ok"}
                 startup_state["progress"] = 100
@@ -740,7 +755,7 @@ def run_desktop_app(
                 if not splash_url and not shutting_down.is_set():
                     window.load_url(target_url)
                 else:
-                    time.sleep(0.5 if auto_close_ms <= 0 else 0.35)
+                    time.sleep(1.1 if auto_close_ms <= 0 else 0.35)
                     cur_url = ""
                     try:
                         cur_url = str(window.get_current_url() or "")

@@ -547,6 +547,65 @@ def test_auth_roles_camera_anomaly_and_linear_p95(tmp_path, monkeypatch):
         assert len(det["frames"]) >= 1
         assert all(f["url"] is not None for f in det["frames"])
 
+        # Kiểm tra tắt auto_close_on_recover: NV001 bị chặn (403), Admin lưu được (200),
+        # và sự kiện recovered_pending_admin lưu thành pending_verification giữ nguyên missing_items
+        assert c.put("/api/settings", headers=op_hdr, json={"alerts": {"auto_close_on_recover": False}}).status_code == 403
+        set_res = c.put("/api/settings", headers=adm_hdr, json={"alerts": {"auto_close_on_recover": False}})
+        assert set_res.status_code == 200
+        assert set_res.json()["settings"]["alerts"]["auto_close_on_recover"] is False
+        app_mod._live_event("created", {
+            "event_id": "ev_rec_hold",
+            "source_id": "cam0",
+            "session_id": "s_cam",
+            "track_id": 11,
+            "start_time": 1.0,
+            "confirmed_at": 6.0,
+            "last_seen_time": 6.0,
+            "missing_items": ["goggles"],
+            "event_state": "active",
+            "policy_version": 1,
+            "evidence_refs": [],
+        })
+        app_mod._live_event("closed", {
+            "event_id": "ev_rec_hold",
+            "last_seen_time": 14.0,
+            "last_change_time": 14.0,
+            "end_time": 14.0,
+            "missing_items": ["goggles"],
+            "event_state": "closed",
+            "close_reason": "recovered_pending_admin",
+            "evidence_refs": [],
+        })
+        held = c.get("/api/events/ev_rec_hold").json()
+        assert held["event_state"] == "pending_verification"
+        assert held["close_reason"] == "recovered_pending_admin"
+        assert held["missing_items"] == ["goggles"]
+        assert c.get("/api/stats?source_id=cam0").json()["close_reason_counts"].get("recovered_pending_admin", 0) >= 1
+
+        # Kiểm tra backfill dữ liệu cũ từng bị xóa missing_items=[] lúc recovered + false_alarm fallback theo missing_items
+        conn = db_mod.get_db()
+        conn.execute(
+            "INSERT INTO violation_events "
+            "(event_id, source_id, session_id, track_id, start_time, confirmed_at, last_seen_time, "
+            "missing_items, event_state, end_time, close_reason, policy_version, last_change_time, system_time) "
+            "VALUES ('ev_legacy_empty', 'cam0', 's_cam', 12, 1.0, 6.0, 10.0, '[]', 'closed', 10.0, 'recovered', 1, 10.0, '2026-12-04T15:00:00')"
+        )
+        conn.execute(
+            "INSERT INTO event_history (event_id, t, change_type, missing_items, system_time) "
+            "VALUES ('ev_legacy_empty', 6.0, 'created', '[\"helmet\"]', '2026-12-04T15:00:00')"
+        )
+        conn.commit()
+        conn.close()
+        db_mod.init_db()
+        repaired = c.get("/api/events/ev_legacy_empty").json()
+        assert repaired["missing_items"] == ["helmet"]
+        assert c.post(
+            "/api/events/ev_legacy_empty/feedback",
+            headers=adm_hdr,
+            json={"feedback_type": "false_alarm", "false_alarm_items": [], "notes": "Test fallback", "new_state": "closed", "close_reason": "manual_false_alarm"},
+        ).status_code == 200
+        assert c.get("/api/stats?source_id=cam0").json()["false_alarm_by_ppe"]["helmet"] >= 1
+
 
 
 

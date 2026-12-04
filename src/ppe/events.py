@@ -71,7 +71,7 @@ def _draw_annotated_evidence(frame, box, ev, out=None, cfg=None):
 
 class EventManager:
     def __init__(self, source_id, session_id, required_ppe, evidence_dir=None, policy_version=1, on_change=None,
-                 evidence_interval_s=0.0, evidence_max=0, relink=None):
+                 evidence_interval_s=0.0, evidence_max=0, relink=None, auto_close_on_recover=True):
         self.source_id, self.session_id = source_id, session_id
         self.required = list(required_ppe)
         self.evidence_dir = Path(evidence_dir) if evidence_dir else None
@@ -84,6 +84,7 @@ class EventManager:
         # 0 = giữ hành vi cũ (chụp lúc phát hiện và khi thiếu món PPE mới).
         self.evidence_interval_s = float(evidence_interval_s)
         self.evidence_max = int(evidence_max)
+        self.auto_close_on_recover = bool(auto_close_on_recover)
         self.open = {}                          # track_id -> sự kiện đang mở
         self.closed = []
         # R1 (docs/experiments/2026-11-27_unknown_fix_plan.md): {iou, max_gap_s}. Người mới được xác nhận vi phạm ở đúng chỗ
@@ -91,6 +92,7 @@ class EventManager:
         # theo dõi), không tạo sự kiện mới. None: như cũ.
         self.relink = relink
         self._gone = {}                         # track_id có sự kiện mở -> t lần đầu vắng mặt (absent)
+        self._ever_missing = {}                 # event_id -> tập các PPE từng bị thiếu trong sự kiện (không bị xóa khi recovered)
 
     def _emit(self, kind, ev):
         ev["history"].append({"t": ev["last_change_time"], "change": kind, "missing_items": list(ev["missing_items"])})
@@ -138,6 +140,7 @@ class EventManager:
                           close_reason=None, evidence_refs=[], policy_version=self.policy_version,
                           history=[], last_change_time=t)
                 self.open[track_id] = ev
+                self._ever_missing[ev["event_id"]] = set(ev["missing_items"])
                 if box is not None:
                     ev["last_box"] = [float(v) for v in box]
                 self._evidence(ev, frame, box, t, out=out, cfg=cfg)
@@ -157,14 +160,21 @@ class EventManager:
             changed.append("pending_observation")
         added = [p for p in confirmed if p not in ev["missing_items"]]
         removed = [p for p in ev["missing_items"] if checks[p].recovered]
+        if added:
+            self._ever_missing.setdefault(ev["event_id"], set(ev["missing_items"])).update(added)
+        all_recovered = bool(self.required) and all(checks[p].recovered for p in self.required)
+        if all_recovered:
+            # Giữ lại các PPE từng vi phạm thay vì xóa sạch về `[]` khi người lao động đeo lại
+            ever = self._ever_missing.get(ev["event_id"]) or set(ev["missing_items"])
+            ev["missing_items"] = sorted(ever | set(added))
+            reason = "recovered" if self.auto_close_on_recover else "recovered_pending_admin"
+            self._close(ev, t, reason)
+            return ev
         if added or removed:
             ev["missing_items"] = sorted((set(ev["missing_items"]) | set(added)) - set(removed))
             changed.append("missing_items")
             if added:
                 self._evidence(ev, frame, box, t, out=out, cfg=cfg)
-        if all(checks[p].recovered for p in self.required):
-            self._close(ev, t, "recovered")
-            return ev
         if changed:
             ev["last_change_time"] = t
             self._emit("+".join(changed), ev)
@@ -206,8 +216,19 @@ class EventManager:
     def _close(self, ev, t, reason):
         ev.update(event_state=CLOSED, end_time=t, close_reason=reason, last_change_time=t)
         del self.open[ev["track_id"]]
+        self._ever_missing.pop(ev["event_id"], None)
         self.closed.append(ev)
         self._emit("closed", ev)
+
+    def mark_closed_external(self, event_id):
+        """Gỡ sự kiện đã được Admin đóng thủ công trên UI khỏi danh sách đang theo dõi trực tiếp."""
+        for tid, ev in list(self.open.items()):
+            if ev.get("event_id") == event_id:
+                del self.open[tid]
+                self._gone.pop(tid, None)
+                self._ever_missing.pop(event_id, None)
+                return True
+        return False
 
     def end_session(self, t, reason="session_ended_unverified"):
         """Kết thúc phiên (hết video / dừng camera) hoặc đổi PPE bắt buộc áp dụng ngay (reason="policy_changed")."""

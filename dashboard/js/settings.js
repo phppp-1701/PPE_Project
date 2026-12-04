@@ -22,13 +22,16 @@ import {
 } from './api.js';
 import {
   changeEventsPage,
+  closeClipFullscreen,
   closeModal,
   deleteEventItem,
+  eventsState,
   exportEvents,
   isSessionFilterUntouched,
   loadEventsAndSessions,
   onFeedbackStateChange,
   onSessionFilterAutoChanged,
+  openClipFullscreen,
   pruneMissingEvents,
   renderEventsTable,
   resetEventFilters,
@@ -140,9 +143,18 @@ export function switchView(viewId) {
    MODULE 3: QUY ĐỊNH PPE & MẪU NHANH (PRESETS)
    ========================================================================== */
 
+const sourceNameLookup = {};
+
 export async function refreshSourcesAndPolicies() {
   try {
     const sources = await apiGet('/api/sources');
+    sources.forEach((s) => {
+      if (s?.source_id) {
+        const displayName = s.name || s.source_id;
+        sourceNameLookup[s.source_id] = displayName;
+        monitorState.sourceNames[s.source_id] = displayName;
+      }
+    });
     const polSel = document.getElementById('policy-source');
     const filSel = document.getElementById('filter-source');
     const stSel = document.getElementById('stats-source-filter');
@@ -325,6 +337,7 @@ const CHART_COLORS = {
 
 const CLOSE_REASON_CHART_META = {
   recovered: { label: 'Tự khắc phục (T_off)', color: '#31a24c' },
+  recovered_pending_admin: { label: 'Đã đeo lại (Chờ Admin)', color: '#f7b928' },
   manual_verified_fixed: { label: 'Admin xác nhận đã sửa', color: '#31a24c' },
   manual_reminded: { label: 'Đã nhắc nhở tại chỗ', color: '#2d88ff' },
   policy_changed: { label: 'Đổi quy định PPE', color: '#2d88ff' },
@@ -355,16 +368,50 @@ function resizeAllStatsCharts() {
 
 window.addEventListener('resize', resizeAllStatsCharts);
 
-function drilldownToEvents(sourceId = '', ppeKey = '') {
+function localIsoDateOffset(daysBack = 0) {
+  const dt = new Date();
+  dt.setDate(dt.getDate() - Math.max(0, daysBack));
+  const p = (n) => String(n).padStart(2, '0');
+  return `${dt.getFullYear()}-${p(dt.getMonth() + 1)}-${p(dt.getDate())}`;
+}
+
+async function drilldownToEvents(sourceId = '', ppeKey = '') {
   const srcSel = document.getElementById('filter-source');
   const ppeSel = document.getElementById('filter-ppe');
   const stSel = document.getElementById('filter-state');
   const sessSel = document.getElementById('filter-session');
-  if (srcSel) srcSel.value = sourceId || '';
-  if (ppeSel) ppeSel.value = ppeKey || '';
+  const qEl = document.getElementById('filter-q');
+  const dfEl = document.getElementById('filter-date-from');
+  const dtEl = document.getElementById('filter-date-to');
+
+  // Xóa bộ lọc tìm kiếm gốc cũ và đồng bộ đúng phạm vi thời gian đang xem trên Dashboard
+  if (qEl) qEl.value = '';
   if (stSel) stSel.value = '';
+  if (dtEl) dtEl.value = '';
+  if (dfEl) {
+    dfEl.value = statsDaysFilter && Number(statsDaysFilter) > 0 ? localIsoDateOffset(Number(statsDaysFilter) - 1) : '';
+  }
+  eventsState.sessionFilterTouched = true;
   if (sessSel) sessSel.value = '';
+
+  const targetSrc = sourceId || '';
+  if (srcSel) {
+    if (targetSrc && ![...srcSel.options].some((o) => o.value === targetSrc)) {
+      const opt = document.createElement('option');
+      opt.value = targetSrc;
+      opt.textContent = sourceNameLookup[targetSrc] || monitorState.catalog.find((c) => c.source_id === targetSrc)?.name || targetSrc;
+      srcSel.appendChild(opt);
+    }
+    srcSel.value = targetSrc;
+  }
+  if (ppeSel) ppeSel.value = ppeKey || '';
+
   switchView('events');
+  await loadEventsAndSessions();
+  // Khẳng định lại giá trị lọc sau khi loadEventsAndSessions dựng lại dropdown phiên
+  if (sessSel) sessSel.value = '';
+  if (srcSel) srcSel.value = targetSrc;
+  if (ppeSel) ppeSel.value = ppeKey || '';
   runEventSearch();
 }
 
@@ -646,8 +693,10 @@ function renderHeatmapChart(stats) {
 
   const xLabels = PPE_KEYS.map((k) => PPE_META[k].name.replace(' bảo hộ', '').replace(' phản quang', ''));
   const yIds = entries.map(([src]) => src);
+  const labelForSource = (src) =>
+    sourceNameLookup[src] || monitorState.catalog.find((c) => c.source_id === src)?.name || src;
   const yLabels = yIds.map((src) => {
-    const full = monitorState.catalog.find((c) => c.source_id === src)?.name || src;
+    const full = labelForSource(src);
     return full.length > 26 ? `${full.slice(0, 25)}…` : full;
   });
 
@@ -676,7 +725,7 @@ function renderHeatmapChart(stats) {
         const xi = p.value[0];
         const yi = p.value[1];
         const v = p.value[2];
-        const fullZone = monitorState.catalog.find((c) => c.source_id === yIds[yi])?.name || yIds[yi];
+        const fullZone = labelForSource(yIds[yi]);
         return `<div class="mono"><b>${fullZone}</b><br/>${PPE_META[PPE_KEYS[xi]].name}: <b>${v} lượt</b><br/><span style="color:#8d8d8d">Click để lọc Nhật ký</span></div>`;
       },
     },
@@ -827,7 +876,8 @@ function renderAiQualityChart(stats) {
   chart.on('click', (p) => {
     if (!p || typeof p.dataIndex !== 'number') return;
     const ppeKey = sortedKeys[p.dataIndex];
-    if (ppeKey) drilldownToEvents('', ppeKey);
+    const activeSrc = document.getElementById('stats-source-filter')?.value || '';
+    if (ppeKey) drilldownToEvents(activeSrc, ppeKey);
   });
 }
 
@@ -929,6 +979,10 @@ export async function loadSettingsAndSystemInfo() {
     const realertEl = document.getElementById('set-realert-interval');
     if (realertEl) {
       realertEl.value = String(monitorState.realertIntervalS);
+    }
+    const autoCloseEl = document.getElementById('set-auto-close-recover');
+    if (autoCloseEl) {
+      autoCloseEl.checked = settings.alerts?.auto_close_on_recover !== false;
     }
 
     const camIdxEl = document.getElementById('set-camera-index');
@@ -1128,6 +1182,8 @@ export async function saveSystemSettings() {
   const sound = Boolean(document.getElementById('set-sound-enabled')?.checked);
   const realertVal = parseInt(document.getElementById('set-realert-interval')?.value ?? '30', 10);
   const realertS = Number.isFinite(realertVal) ? Math.max(0, realertVal) : 30;
+  const autoCloseEl = document.getElementById('set-auto-close-recover');
+  const autoCloseOnRecover = autoCloseEl ? Boolean(autoCloseEl.checked) : true;
 
   const numOr = (id, fb) => {
     const v = parseFloat(document.getElementById(id)?.value);
@@ -1153,7 +1209,7 @@ export async function saveSystemSettings() {
       camera: { default_index: camIdx, width: w || 1280, height: h || 720 },
       processing: { device: dev },
       retention: { keep_days: Math.max(1, keepDays) },
-      alerts: { sound_enabled: sound, realert_interval_s: realertS },
+      alerts: { sound_enabled: sound, realert_interval_s: realertS, auto_close_on_recover: autoCloseOnRecover },
       detection,
     });
     monitorState.soundEnabled = sound;
@@ -1246,8 +1302,17 @@ function setupGlobalShortcuts() {
     const tag = (e.target?.tagName || '').toLowerCase();
     const isInput = tag === 'input' || tag === 'textarea' || tag === 'select';
 
+    const vfsOverlay = document.getElementById('video-fullscreen-overlay');
     const eventModal = document.getElementById('event-modal');
     const helpModal = document.getElementById('help-popover-modal');
+
+    if (vfsOverlay && vfsOverlay.classList.contains('open')) {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        closeClipFullscreen();
+      }
+      return;
+    }
 
     if (eventModal && eventModal.classList.contains('open')) {
       if (e.key === 'ArrowLeft' && !isInput) {
@@ -1457,6 +1522,8 @@ Object.assign(window, {
   toggleFalseAlarmSection,
   onFeedbackStateChange,
   submitFeedback,
+  openClipFullscreen,
+  closeClipFullscreen,
   closeModal,
   acknowledgeLiveAlert,
   loadEventsAndSessions,

@@ -1,0 +1,275 @@
+{
+  "summary": [
+    {
+      "stage": "A",
+      "name": "A: YOLO11s thuần (Có/Thiếu theo khung)",
+      "total_alerts": 4872,
+      "tp": 11,
+      "fp_false": 2149,
+      "fp_dup": 2712,
+      "fn": 1,
+      "precision": 0.0023,
+      "recall": 0.9167,
+      "f1": 0.0045,
+      "mean_latency_s": 0.008
+    },
+    {
+      "stage": "B",
+      "name": "B: A + Vùng cơ thể/Pose & Chưa xác định",
+      "total_alerts": 2239,
+      "tp": 10,
+      "fp_false": 413,
+      "fp_dup": 1816,
+      "fn": 2,
+      "precision": 0.0045,
+      "recall": 0.8333,
+      "f1": 0.0089,
+      "mean_latency_s": 0.517
+    },
+    {
+      "stage": "C",
+      "name": "C: B + ByteTrack theo dõi quỹ đạo",
+      "total_alerts": 2214,
+      "tp": 10,
+      "fp_false": 378,
+      "fp_dup": 1826,
+      "fn": 2,
+      "precision": 0.0045,
+      "recall": 0.8333,
+      "f1": 0.009,
+      "mean_latency_s": 3.067
+    },
+    {
+      "stage": "D",
+      "name": "D: C + Cửa sổ thời gian (T_on=5s, T_off=2s)",
+      "total_alerts": 1968,
+      "tp": 10,
+      "fp_false": 335,
+      "fp_dup": 1623,
+      "fn": 2,
+      "precision": 0.0051,
+      "recall": 0.8333,
+      "f1": 0.0101,
+      "mean_latency_s": 1.859
+    },
+    {
+      "stage": "E",
+      "name": "E: D + Vòng đời sự kiện EventManager (Toàn luồng)",
+      "total_alerts": 11,
+      "tp": 10,
+      "fp_false": 1,
+      "fp_dup": 0,
+      "fn": 2,
+      "precision": 0.9091,
+      "recall": 0.8333,
+      "f1": 0.8696,
+      "mean_latency_s": 1.859
+    }
+  ],
+  "by_video": {
+    "video4": {
+      "A": {
+        "total_alerts": 2646,
+        "tp": 3,
+        "fp_false": 1596,
+        "fp_dup": 1047,
+        "fn": 1,
+        "precision": 0.0011,
+        "recall": 0.75,
+        "f1": 0.0023,
+        "mean_latency_s": 0.0
+      },
+      "B": {
+        "total_alerts": 830,
+        "tp": 2,
+        "fp_false": 406,
+        "fp_dup": 422,
+        "fn": 2,
+        "precision": 0.0024,
+        "recall": 0.5,
+        "f1": 0.0048,
+        "mean_latency_s": 0.517
+      },
+      "C": {
+        "total_alerts": 801,
+        "tp": 2,
+        "fp_false": 378,
+        "fp_dup": 421,
+        "fn": 2,
+        "precision": 0.0025,
+        "recall": 0.5,
+        "f1": 0.005,
+        "mean_latency_s": 3.067
+      },
+      "D": {
+        "total_alerts": 667,
+        "tp": 2,
+        "fp_false": 335,
+        "fp_dup": 330,
+        "fn": 2,
+        "precision": 0.003,
+        "recall": 0.5,
+        "f1": 0.006,
+        "mean_latency_s": 4.55
+      },
+      "E": {
+        "total_alerts": 3,
+        "tp": 2,
+        "fp_false": 1,
+        "fp_dup": 0,
+        "fn": 2,
+        "precision": 0.6667,
+        "recall": 0.5,
+        "f1": 0.5714,
+        "mean_latency_s": 4.55
+      },
+      "E_old_scoring": {
+        "total_alerts": 3,
+        "tp": 3,
+        "fp_false": 0,
+        "fp_dup": 0,
+        "fn": 1,
+        "precision": 1.0,
+        "recall": 0.75,
+        "f1": 0.8571,
+        "mean_latency_s": 3.189
+      }
+    },
+    "video5": {
+      "A": {
+        "total_alerts": 985,
+        "tp": 4,
+        "fp_false": 138,
+        "fp_dup": 843,
+        "fn": 0,
+        "precision": 0.0041,
+        "recall": 1.0,
+        "f1": 0.0081,
+        "mean_latency_s": 0.008
+      },
+      "B": {
+        "total_alerts": 581,
+        "tp": 4,
+        "fp_false": 4,
+        "fp_dup": 573,
+        "fn": 0,
+        "precision": 0.0069,
+        "recall": 1.0,
+        "f1": 0.0137,
+        "mean_latency_s": 0.0
+      },
+      "C": {
+        "total_alerts": 589,
+        "tp": 4,
+        "fp_false": 0,
+        "fp_dup": 585,
+        "fn": 0,
+        "precision": 0.0068,
+        "recall": 1.0,
+        "f1": 0.0135,
+        "mean_latency_s": 0.0
+      },
+      "D": {
+        "total_alerts": 533,
+        "tp": 4,
+        "fp_false": 0,
+        "fp_dup": 529,
+        "fn": 0,
+        "precision": 0.0075,
+        "recall": 1.0,
+        "f1": 0.0149,
+        "mean_latency_s": 0.467
+      },
+      "E": {
+        "total_alerts": 4,
+        "tp": 4,
+        "fp_false": 0,
+        "fp_dup": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "mean_latency_s": 0.467
+      },
+      "E_old_scoring": {
+        "total_alerts": 2,
+        "tp": 4,
+        "fp_false": 0,
+        "fp_dup": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "mean_latency_s": 0.467
+      }
+    },
+    "video6": {
+      "A": {
+        "total_alerts": 1241,
+        "tp": 4,
+        "fp_false": 415,
+        "fp_dup": 822,
+        "fn": 0,
+        "precision": 0.0032,
+        "recall": 1.0,
+        "f1": 0.0064,
+        "mean_latency_s": 0.0
+      },
+      "B": {
+        "total_alerts": 828,
+        "tp": 4,
+        "fp_false": 3,
+        "fp_dup": 821,
+        "fn": 0,
+        "precision": 0.0048,
+        "recall": 1.0,
+        "f1": 0.0096,
+        "mean_latency_s": 0.0
+      },
+      "C": {
+        "total_alerts": 824,
+        "tp": 4,
+        "fp_false": 0,
+        "fp_dup": 820,
+        "fn": 0,
+        "precision": 0.0049,
+        "recall": 1.0,
+        "f1": 0.0097,
+        "mean_latency_s": 0.0
+      },
+      "D": {
+        "total_alerts": 768,
+        "tp": 4,
+        "fp_false": 0,
+        "fp_dup": 764,
+        "fn": 0,
+        "precision": 0.0052,
+        "recall": 1.0,
+        "f1": 0.0104,
+        "mean_latency_s": 0.56
+      },
+      "E": {
+        "total_alerts": 4,
+        "tp": 4,
+        "fp_false": 0,
+        "fp_dup": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "mean_latency_s": 0.56
+      },
+      "E_old_scoring": {
+        "total_alerts": 2,
+        "tp": 4,
+        "fp_false": 0,
+        "fp_dup": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "mean_latency_s": 0.56
+      }
+    }
+  }
+}

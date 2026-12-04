@@ -30,6 +30,7 @@ export const eventsState = {
   hasSearched: false,
   currentEventData: null,
   currentFrameIdx: 0,
+  currentModalReadOnly: false,
   showRawTimeline: false,
 };
 
@@ -46,7 +47,7 @@ export function onSessionFilterAutoChanged(resetTouch = false) {
 export async function loadEventsAndSessions() {
   try {
     const [eventsRes, sessionsRes] = await Promise.all([
-      apiGet('/api/events?limit=500'),
+      apiGet('/api/events?limit=2000'),
       apiGet('/api/sessions?limit=60').catch(() => []),
     ]);
     eventsState.allEvents = eventsRes.events || [];
@@ -267,6 +268,8 @@ export function renderEventsTable() {
       const ppeHtml =
         ev.missing_items && ev.missing_items.length
           ? `<span class="ppe-inline-codes" title="${fullPpeNames}">${fullPpeNames}</span>`
+          : ev.close_reason === 'recovered' || ev.close_reason === 'recovered_pending_admin'
+          ? `<span style="color: var(--text-muted); font-size: 12px;">Đã khắc phục</span>`
           : `<span style="color: var(--text-muted); font-size: 12px;">Chờ xác minh</span>`;
 
       const closeText = CLOSE_REASON_LABELS[ev.close_reason] || ev.close_reason || '';
@@ -287,7 +290,7 @@ export function renderEventsTable() {
         : `<span style="color: var(--text-dim); font-size: 11px;">—</span>`;
 
       return `
-        <tr data-event-id="${ev.event_id}" onclick="window.viewEvent('${ev.event_id}')">
+        <tr data-event-id="${ev.event_id}" onclick="window.viewEvent('${ev.event_id}', { readOnly: false })">
           <td style="width: 64px;">${thumbHtml}</td>
           <td class="mono" style="white-space: nowrap;">
             <div style="font-weight: 500; color: var(--text-primary);">${fmtClock(ev.system_time)}</div>
@@ -301,7 +304,7 @@ export function renderEventsTable() {
           <td style="white-space: nowrap;">${stateHtml}</td>
           <td style="font-size: 11.5px; color: var(--text-muted); max-width: 180px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="${metaSub}">${metaSub}</td>
           <td style="white-space: nowrap; text-align: right;">
-            <button class="btn btn-sm" onclick="event.stopPropagation(); window.viewEvent('${ev.event_id}')">Chi tiết</button>
+            <button class="btn btn-sm" onclick="event.stopPropagation(); window.viewEvent('${ev.event_id}', { readOnly: false })">Chi tiết</button>
             ${
               isAdminUser()
                 ? `<button class="btn btn-sm btn-danger" onclick="window.deleteEventItem('${ev.event_id}', event)" title="Xóa sự kiện này (Quyền Admin)">Xóa</button>`
@@ -365,9 +368,14 @@ export async function exportEvents(kind = 'csv') {
    MODAL CHI TIẾT MINH CHỨNG & PHẢN HỒI GIÁM SÁT VIÊN
    ========================================================================== */
 
-export async function viewEvent(eventId) {
+export async function viewEvent(eventId, options = {}) {
   try {
     const data = await apiGet(`/api/events/${encodeURIComponent(eventId)}`);
+    const isReadOnly =
+      typeof options.readOnly === 'boolean'
+        ? options.readOnly
+        : Boolean(document.getElementById('view-monitor')?.classList.contains('active'));
+    eventsState.currentModalReadOnly = isReadOnly;
     let rawFrames = Array.isArray(data.frames) && data.frames.length > 0 ? data.frames : [];
     if (rawFrames.length === 0 && Array.isArray(data.evidence) && data.evidence.length > 0) {
       rawFrames = data.evidence.map((ev, i) => ({
@@ -387,15 +395,15 @@ export async function viewEvent(eventId) {
       titleEl.textContent = `Chi tiết sự kiện vi phạm — Người #${String(data.track_id).padStart(2, '0')} (tạm thời trong phiên)`;
     }
     if (subEl) {
-      const endT = data.end_time || data.last_seen_time;
+      const endT = data.end_time ?? data.last_seen_time;
       const startClock = formatEventMoment(data, data.start_time, { withDate: true });
       const endClock = formatEventMoment(data, endT);
-      const durText = fmtDurationVi((endT || data.confirmed_at) - data.start_time);
+      const durText = fmtDurationVi((endT ?? data.confirmed_at) - (data.start_time ?? data.confirmed_at));
       const rangeLabel = isVideoFileSource(data)
-        ? `Mốc video: ${startClock} – ${endClock}`
+        ? `Lúc ${fmtClock(data.system_time)} | Mốc video: ${startClock} – ${endClock}`
         : `Khung giờ: ${startClock} – ${endClock}`;
       const shortId = String(data.event_id || '').slice(0, 8).toUpperCase();
-      const srcName = monitorState.catalog.find((c) => c.source_id === data.source_id)?.name || data.source_id;
+      const srcName = monitorState.sourceNames?.[data.source_id] || monitorState.catalog.find((c) => c.source_id === data.source_id)?.name || data.source_id;
       subEl.textContent = `Mã #${shortId} | ${srcName} | ${rangeLabel} (Kéo dài ${durText}) | Quy định v${data.policy_version}`;
       subEl.title = `Mã sự kiện đầy đủ: ${data.event_id} · Phiên: ${data.session_id}`;
     }
@@ -470,26 +478,25 @@ export async function viewEvent(eventId) {
       }
     }
 
-    // Video clip minh chứng (nếu có)
-    let clipWrap = document.getElementById('modal-clip-wrap');
+    // Video clip minh chứng (đặt cạnh Ảnh trong lưới 2 cột #modal-media-grid)
+    const mediaGrid = document.getElementById('modal-media-grid');
+    const clipCol = document.getElementById('modal-clip-col');
+    const clipWrap = document.getElementById('modal-clip-wrap');
+    const clipDl = document.getElementById('modal-clip-download');
     if (data.clip_url) {
-      if (!clipWrap && ribbon && ribbon.parentNode) {
-        clipWrap = document.createElement('div');
-        clipWrap.id = 'modal-clip-wrap';
-        clipWrap.style.marginTop = '10px';
-        ribbon.parentNode.insertBefore(clipWrap, ribbon.nextSibling);
-      }
+      if (mediaGrid) mediaGrid.classList.remove('no-clip');
+      if (clipCol) clipCol.style.display = 'flex';
+      if (clipDl) clipDl.href = data.clip_url;
       if (clipWrap) {
         clipWrap.innerHTML = `
-          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
-            <span style="font-size:12px;font-weight:600;color:var(--text-secondary);">Clip minh chứng (MP4)</span>
-            <a href="${data.clip_url}" download class="btn btn-sm" style="font-size:11px;padding:2px 8px;">Tải clip</a>
-          </div>
-          <video controls preload="metadata" style="width:100%;max-height:240px;border-radius:8px;background:#000;" src="${data.clip_url}"></video>
+          <video id="modal-clip-player" controls controlsList="nofullscreen" preload="metadata" class="modal-clip-video"
+            src="${data.clip_url}" ondblclick="window.openClipFullscreen()"></video>
         `;
       }
-    } else if (clipWrap) {
-      clipWrap.remove();
+    } else {
+      if (mediaGrid) mediaGrid.classList.add('no-clip');
+      if (clipCol) clipCol.style.display = 'none';
+      if (clipWrap) clipWrap.innerHTML = '';
     }
 
     // Dòng thời gian (Timeline) — mặc định gom nhiễu nhấp nháy < 2.0s để người đọc dễ theo dõi
@@ -497,6 +504,15 @@ export async function viewEvent(eventId) {
     renderModalTimeline(data);
 
     renderFeedbackHistory(data.feedbacks || []);
+
+    const detailsGrid = document.getElementById('modal-details-grid');
+    const fbPanel = document.getElementById('modal-feedback-panel');
+    if (detailsGrid) {
+      detailsGrid.style.gridTemplateColumns = isReadOnly ? '1fr' : '';
+    }
+    if (fbPanel) {
+      fbPanel.style.display = isReadOnly ? 'none' : '';
+    }
 
     const modal = document.getElementById('event-modal');
     if (modal) modal.classList.add('open');
@@ -559,12 +575,24 @@ function describeMilestone(h, prevItems, isLast, closeReason) {
   }
   if (ct === 'closed') {
     const rText = CLOSE_REASON_LABELS[closeReason] || closeReason || 'Kết thúc';
+    if (closeReason === 'recovered' || closeReason === 'recovered_pending_admin') {
+      return {
+        label: 'Kết thúc đợt vi phạm',
+        detail: `${rText}${curItems.length ? ` · Lỗi đã ghi nhận: <strong>${formatPpeNames(curItems)}</strong>` : ''}`,
+      };
+    }
     return {
       label: 'Kết thúc sự kiện',
       detail: `${rText}${curItems.length ? ` · Còn thiếu: <strong>${formatPpeNames(curItems)}</strong>` : ' · Đã khắc phục đủ'}`,
     };
   }
   if (ct === 'pending_verification') {
+    if (closeReason === 'recovered_pending_admin') {
+      return {
+        label: 'Đã đeo lại PPE — Chờ Admin đóng',
+        detail: `Lỗi đã ghi nhận: <strong>${formatPpeNames(curItems)}</strong>`,
+      };
+    }
     return { label: 'Chuyển chờ xác minh', detail: `Ghi nhận thiếu: <strong>${formatPpeNames(curItems)}</strong>` };
   }
   if (ct === 'in_progress') {
@@ -731,6 +759,10 @@ export function onFeedbackStateChange() {
 export async function submitFeedback() {
   const data = eventsState.currentEventData;
   if (!data) return;
+  if (eventsState.currentModalReadOnly) {
+    showToast('Chỉ xem khi đang giám sát cam; vui lòng xử lý trong tab Nhật ký vi phạm.', 'info');
+    return;
+  }
 
   const fbType = document.querySelector('input[name="fb_type"]:checked')?.value || 'correct';
   const newState = document.getElementById('fb-new-state')?.value || 'pending_verification';
@@ -817,7 +849,53 @@ function renderFeedbackHistory(feedbacks) {
     .join('');
 }
 
+export function openClipFullscreen() {
+  const data = eventsState.currentEventData;
+  if (!data || !data.clip_url) return;
+  const ov = document.getElementById('video-fullscreen-overlay');
+  const vfs = document.getElementById('vfs-video');
+  const title = document.getElementById('vfs-title');
+  const smallVid = document.getElementById('modal-clip-player');
+  if (!ov || !vfs) return;
+
+  if (title) {
+    const startStr = formatEventMoment(data, data.start_time, { withDate: true });
+    title.textContent = `Clip minh chứng (MP4) — Người #${String(data.track_id).padStart(2, '0')} · ${startStr}`;
+  }
+  const resumeAt = smallVid && Number.isFinite(smallVid.currentTime) ? smallVid.currentTime : 0;
+  if (smallVid && !smallVid.paused) smallVid.pause();
+  vfs.src = data.clip_url;
+  ov.classList.add('open');
+  vfs.onloadedmetadata = () => {
+    if (resumeAt > 0 && resumeAt < (vfs.duration || Infinity)) {
+      vfs.currentTime = resumeAt;
+    }
+    vfs.play().catch(() => {});
+  };
+  vfs.play().catch(() => {});
+}
+
+export function closeClipFullscreen() {
+  const ov = document.getElementById('video-fullscreen-overlay');
+  const vfs = document.getElementById('vfs-video');
+  const smallVid = document.getElementById('modal-clip-player');
+  if (vfs) {
+    if (smallVid && Number.isFinite(vfs.currentTime) && vfs.currentTime > 0) {
+      try {
+        smallVid.currentTime = vfs.currentTime;
+      } catch (_) {}
+    }
+    vfs.pause();
+    vfs.removeAttribute('src');
+    vfs.load();
+  }
+  if (ov) ov.classList.remove('open');
+}
+
 export function closeModal() {
+  closeClipFullscreen();
+  const smallVid = document.getElementById('modal-clip-player');
+  if (smallVid) smallVid.pause();
   const modal = document.getElementById('event-modal');
   if (modal) modal.classList.remove('open');
 }

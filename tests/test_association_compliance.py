@@ -208,6 +208,24 @@ def test_gate_back_turned_goggles_unknown_not_missing(test_cfg):
     assert s[1]["goggles"]["state"] == MISSING
 
 
+def test_gate_goggles_profile_k1(test_cfg):
+    """K1 (SSRC 30/11/2026): một mắt + mũi. Không bật khóa profile: Chưa xác định như r5; bật: khe kính quan sát được."""
+    import copy
+    cfg = _six(copy.deepcopy(test_cfg))
+    p = _kps(person(1, 100, 100, 300, 700))
+    p.extra["kps"][2] = (210.0, 140.0, 0.1)          # mắt phải không thấy, mũi và mắt trái thấy
+    cfg["compliance"]["keypoint_gate"] = copy.deepcopy(cfg["compliance"]["keypoint_gate"])
+    cfg["compliance"]["keypoint_gate"]["goggles"]["profile"] = False   # r5; configs/pipeline.yaml nay là r6 (bật)
+    _, s = run(cfg, [p], [])
+    assert s[1]["goggles"]["state"] == UNKNOWN
+    cfg["compliance"]["keypoint_gate"]["goggles"]["profile"] = True
+    _, s = run(cfg, [p], [])
+    assert s[1]["goggles"]["state"] == MISSING
+    p.extra["kps"][0] = (200.0, 150.0, 0.1)          # không thấy mũi: vẫn Chưa xác định khi bật profile
+    _, s = run(cfg, [p], [])
+    assert s[1]["goggles"]["state"] == UNKNOWN
+
+
 def test_gate_head_out_of_frame_helmet_unknown(test_cfg):
     """Đầu chạm mép trên khung: không được báo Thiếu mũ."""
     cfg = _six(test_cfg)

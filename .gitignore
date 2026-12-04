@@ -158,8 +158,35 @@ outputs/results/close_eval/final/holdout_viewer/
 !outputs/train/yolo11s_ppe6_c8_ft/run_info.json
 !outputs/train/yolo11s_ppe6_c8_ft/smoke_check.json
 
+# Sửa bài SSRC (30/11-01/12/2026): nhãn kính/ủng test của người và kết quả nhỏ
+!data/ppe6/review/test_goggles_boots_human.json
+!data/ppe6/review/test_blind_review.json
+!data/ppe6/review/test_fp_review.json
+!data/ppe6/review/test_per_person_human.json
+!data/ppe6/review/test_per_person_human_truoc_kinh_ram.json
+!data/ppe6/review/per_person_items.json
+!data/ppe6/review/per_person_proposals.json
+!data/ppe6/review/per_person_proposals_v1.json
+!outputs/results/ssrc_revision/*.json
+!outputs/results/ssrc_revision/cxd_fix/*.json
+!outputs/results/ssrc_revision/cxd_fix/*.yaml
+!outputs/results/ssrc_revision/cxd_fix/*/event_eval.json
+# Notebook kết quả Chương 4 (notebooks/report_results.ipynb): file số liệu nhỏ mà báo cáo dùng
+!outputs/results/c5_eval/zoom_bench/*.yaml
+!outputs/results/c5_eval/zoom_bench/*/results.json
+!outputs/results/c5_eval/zoom_bench/*/results.md
+!outputs/results/c5_eval/zoom_bench/*/benchmark.json
+!outputs/results/c5_eval/zoom_bench/*/benchmark.md
+!outputs/results/ssrc_revision/cxd_fix/holdout_r6/results.json
+!outputs/results/ssrc_revision/cxd_fix/holdout_r6/results.md
+!outputs/results/round5/final/dev36/r5/video4/frames.csv
+!outputs/results/round5/final/dev36/r5/video4/events.jsonl
+!outputs/results/round5/final/dev36/r5/video4/summary.json
+!data/ppe6/c6/c6_extra/summary.json
+
 # App desktop Windows (PyInstaller, khóa phiên bản chạy, bộ cài)
 build/
 dist/
 *.lock
 *.iss.out/
+scripts/_mipc_libs/

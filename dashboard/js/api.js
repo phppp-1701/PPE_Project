@@ -51,6 +51,7 @@ export const STATE_LABELS = {
 
 export const CLOSE_REASON_LABELS = {
   recovered: 'Đã khắc phục đầy đủ',
+  recovered_pending_admin: 'Đã đeo lại PPE (Chờ Admin đóng)',
   session_ended_unverified: 'Chờ xác minh (hết phiên)',
   policy_changed: 'Đổi quy định PPE',
   app_crash_recovered: 'Đóng tự động khi khởi động lại',
@@ -225,7 +226,7 @@ export function fmtVideoTime(sec) {
 
 export function isVideoFileSource(ev) {
   if (!ev) return false;
-  if (ev.source_type === 'file') return true;
+  if (ev.source_type === 'file' || ev.source_type === 'video') return true;
   if (ev.source_type === 'camera') return false;
   return String(ev.source_id || '').startsWith('video');
 }

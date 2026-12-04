@@ -41,6 +41,7 @@ alerts:
   sound_enabled: false       # âm báo ngắn khi có sự kiện vi phạm mới (mặc định tắt)
   realert_interval_s: 30     # nhắc lại sau N giây nếu vi phạm vẫn đang mở và chưa được xác nhận (0 = tắt)
   toast_duration_ms: 5000    # thời gian hiện thông báo góc màn hình (ms)
+  auto_close_on_recover: true  # true = tự chuyển Đã đóng khi đeo lại đủ PPE trong T_off; false = chuyển Chờ xác minh để Admin tự đóng
 
 logging:
   level: INFO

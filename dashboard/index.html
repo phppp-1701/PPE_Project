@@ -4,7 +4,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PPE Monitor — Hệ thống Giám sát Trang bị Bảo hộ Lao động</title>
+  <title>IUH PPE — Hệ thống Giám sát Trang bị Bảo hộ Lao động</title>
+  <link rel="icon" type="image/png" href="assets/iuh_logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet"
@@ -20,8 +21,8 @@
     <aside class="sidebar" id="app-sidebar">
       <div class="sidebar-top">
         <div class="brand-box">
-          <div class="brand-mark">P6</div>
-          <span class="brand-name">PPE Monitor</span>
+          <img src="assets/iuh_logo.png" alt="IUH PPE" class="brand-logo-img">
+          <span class="brand-name"><span style="color:#f5b414;">IUH</span> PPE</span>
           <button class="sidebar-toggle-btn" onclick="window.toggleSidebar()"
             title="Thu gọn / Mở rộng thanh điều hướng">
             <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="15" height="15">
@@ -798,6 +799,17 @@
                   </div>
                 </div>
 
+                <div class="form-row">
+                  <div>
+                    <div class="form-label">Tự động đóng sự kiện khi đeo lại đủ PPE</div>
+                    <div class="form-hint">Bật: tự chuyển Đã đóng khi đạt T_off. Tắt (chỉ Admin): chuyển sang Chờ xác minh để Admin kiểm tra &amp; tự tay đóng.</div>
+                  </div>
+                  <div>
+                    <label class="switch"><input type="checkbox" id="set-auto-close-recover"><span
+                        class="slider"></span></label>
+                  </div>
+                </div>
+
                 <div id="settings-role-notice"
                   style="display:none; margin-bottom: 10px; padding: 8px 10px; background: var(--vms-alarm-amber-bg); border: 1px solid var(--vms-alarm-amber-border); border-radius: var(--radius-sm); font-size: 12.5px; color: var(--text-primary);">
                   Tài khoản Nhân viên (NV001) chỉ được xem cài đặt. Vui lòng đăng nhập quyền Admin để thay đổi hoặc dọn
@@ -1087,7 +1099,7 @@
   </div>
 
   <!-- ==================== MODAL 1: CHI TIẾT SỰ KIỆN & ĐÁNH GIÁ ==================== -->
-  <div class="modal-backdrop" id="event-modal">
+  <div class="modal-backdrop" id="event-modal" onclick="if (event.target === this) window.closeModal()">
     <div class="modal-dialog">
       <div class="modal-header">
         <div>
@@ -1114,16 +1126,35 @@
           <div class="frames-ribbon" id="modal-frames-ribbon"></div>
         </div>
 
-        <!-- Khung hiển thị ảnh lớn -->
-        <div>
-          <div class="evidence-viewer" id="modal-img-wrap"></div>
-          <div id="current-frame-info"
-            style="margin-top: 6px; padding: 7px 12px; background: var(--bg-input); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); display: flex; justify-content: space-between; align-items: center; font-size: 12.5px;">
+        <!-- Khung hiển thị song song Video (Trái) & Ảnh theo mốc (Phải) vừa trọn màn hình -->
+        <div class="modal-media-grid" id="modal-media-grid">
+          <div class="modal-media-card" id="modal-clip-col">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+              <span style="font-size:12px;font-weight:600;color:var(--text-secondary);">Clip minh chứng (MP4)</span>
+              <div style="display:flex;align-items:center;gap:6px;">
+                <a id="modal-clip-download" href="#" download class="btn btn-sm" style="font-size:11px;padding:2px 8px;">Tải clip</a>
+                <button type="button" class="btn btn-sm btn-primary" style="font-size:11px;padding:2px 10px;" onclick="window.openClipFullscreen()">Toàn màn hình</button>
+              </div>
+            </div>
+            <div id="modal-clip-wrap" style="flex:1;display:flex;align-items:center;background:#000;border-radius:6px;overflow:hidden;"></div>
+            <div style="font-size:11.5px;color:var(--text-muted);display:flex;justify-content:space-between;">
+              <span>Nhấp đúp vào video hoặc bấm Toàn màn hình để xem lớn</span>
+            </div>
+          </div>
+
+          <div class="modal-media-card" id="modal-img-col">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+              <span style="font-size:12px;font-weight:600;color:var(--text-secondary);">Ảnh minh chứng theo mốc</span>
+            </div>
+            <div class="evidence-viewer" id="modal-img-wrap"></div>
+            <div id="current-frame-info"
+              style="padding: 5px 10px; background: var(--bg-panel); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); display: flex; justify-content: space-between; align-items: center; font-size: 12px; flex-wrap: wrap; gap: 6px;">
+            </div>
           </div>
         </div>
 
         <!-- 2 cột: Dòng thời gian (Trái) & Xử lý Admin / Đánh giá AI (Phải) -->
-        <div class="grid-2col">
+        <div class="grid-2col" id="modal-details-grid">
           <div class="panel">
             <div class="panel-header"
               style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
@@ -1140,7 +1171,7 @@
             </div>
           </div>
 
-          <div class="panel">
+          <div class="panel" id="modal-feedback-panel">
             <div class="panel-header">
               <div class="panel-title">Xử lý sự kiện (Admin) &amp; Kiểm định AI (Dev)</div>
             </div>
@@ -1233,6 +1264,19 @@
     </div>
   </div>
 
+  <!-- ==================== OVERLAY TOÀN MÀN HÌNH VIDEO CLIP (CÓ NÚT THOÁT RIÊNG) ==================== -->
+  <div class="vfs-overlay" id="video-fullscreen-overlay" onclick="if (event.target === this) window.closeClipFullscreen()">
+    <div class="vfs-topbar">
+      <div class="vfs-title mono" id="vfs-title">Clip minh chứng (MP4)</div>
+      <button type="button" class="btn btn-danger" onclick="window.closeClipFullscreen()" style="font-weight:700;">
+        ✕ Thoát toàn màn hình (Esc)
+      </button>
+    </div>
+    <div class="vfs-stage" onclick="if (event.target === this) window.closeClipFullscreen()">
+      <video id="vfs-video" controls controlsList="nofullscreen" preload="metadata"></video>
+    </div>
+  </div>
+
   <!-- ==================== MODAL 2: HỘP THOẠI TRỢ GIÚP NGỮ CẢNH (!) ==================== -->
   <div class="modal-backdrop" id="help-popover-modal">
     <div class="modal-dialog" style="max-width: 520px;">
@@ -1249,36 +1293,54 @@
     </div>
   </div>
 
-  <!-- ==================== MÀN HÌNH ĐĂNG NHẬP ==================== -->
-  <div class="modal-backdrop open" id="login-overlay" style="z-index: 2500; background: #18191a;">
-    <div class="modal-dialog" style="max-width: 390px;">
-      <div class="modal-header">
-        <div>
-          <h3 style="font-size: 16px; font-weight: 600; color: #fff;">Đăng nhập hệ thống</h3>
-          <div style="font-size: 12.5px; color: var(--text-muted); margin-top: 2px;">PPE Monitor — Giám sát An toàn Lao
-            động</div>
+  <!-- ==================== MÀN HÌNH ĐĂNG NHẬP (IUH PPE) ==================== -->
+  <div class="modal-backdrop open login-screen-backdrop" id="login-overlay" style="z-index: 2500;">
+    <svg class="login-bg-decor" viewBox="0 0 1440 820" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <g fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="2">
+        <circle cx="90" cy="85" r="78" />
+        <circle cx="90" cy="85" r="52" stroke-dasharray="14 10" />
+        <circle cx="1360" cy="70" r="95" />
+        <circle cx="1360" cy="70" r="64" stroke-dasharray="16 12" />
+        <circle cx="65" cy="740" r="110" />
+        <circle cx="65" cy="740" r="74" stroke-dasharray="18 12" />
+        <path d="M840 610l85 34v64c0 56-36 106-85 122-49-16-85-66-85-122v-64l85-34z" stroke="rgba(78,161,255,0.14)" stroke-width="3" />
+        <path d="M1060 570l105 42v78c0 68-45 129-105 148-60-19-105-80-105-148v-78l105-42z" stroke="rgba(78,161,255,0.16)" stroke-width="3" />
+      </g>
+    </svg>
+
+    <div class="login-hero-wrap">
+      <div class="login-brand-col">
+        <img src="assets/iuh_logo.png" alt="Logo IUH PPE" class="login-brand-logo">
+        <div class="login-brand-wordmark">
+          <span class="word-iuh">IUH</span> <span class="word-ppe">PPE</span>
         </div>
       </div>
-      <form class="modal-body" onsubmit="window.submitLoginForm(event)" autocomplete="off"
-        style="display: flex; flex-direction: column; gap: 14px;">
-        <div>
-          <label for="login-username"
-            style="display:block; font-size: 13px; color: var(--text-secondary); margin-bottom: 5px;">Tên đăng
-            nhập</label>
-          <input type="text" id="login-username" class="input-control" style="width: 100%;" value="admin"
-            placeholder="Nhập tên đăng nhập" required autofocus>
-        </div>
-        <div>
-          <label for="login-password"
-            style="display:block; font-size: 13px; color: var(--text-secondary); margin-bottom: 5px;">Mật khẩu</label>
-          <input type="password" id="login-password" class="input-control" style="width: 100%;" value="1234"
-            placeholder="Nhập mật khẩu" required>
-        </div>
-        <div id="login-error"
-          style="display:none; font-size: 12.5px; color: #fca5a5; background: var(--vms-alarm-red-bg); border: 1px solid var(--vms-alarm-red-border); padding: 7px 10px; border-radius: var(--radius-sm);">
-        </div>
-        <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center;">Đăng nhập</button>
-      </form>
+
+      <div class="login-card">
+        <h2 class="login-card-title">ĐĂNG NHẬP</h2>
+        <form onsubmit="window.submitLoginForm(event)" autocomplete="off" class="login-card-form">
+          <div class="login-input-pill">
+            <svg class="login-input-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" width="20" height="20">
+              <path stroke-width="1.8" d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"></path>
+              <circle cx="12" cy="7" r="4" stroke-width="1.8"></circle>
+            </svg>
+            <input type="text" id="login-username" value="admin" placeholder="Tài khoản" required autofocus>
+          </div>
+
+          <div class="login-input-pill">
+            <svg class="login-input-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" width="20" height="20">
+              <rect x="3" y="11" width="18" height="11" rx="2" stroke-width="1.8"></rect>
+              <path stroke-width="1.8" d="M7 11V7a5 5 0 0110 0v4"></path>
+              <circle cx="12" cy="16.5" r="1.2" fill="currentColor"></circle>
+            </svg>
+            <input type="password" id="login-password" value="1234" placeholder="Mật khẩu" required>
+          </div>
+
+          <div id="login-error" class="login-error-box"></div>
+
+          <button type="submit" class="login-submit-pill">ĐĂNG NHẬP</button>
+        </form>
+      </div>
     </div>
   </div>
 

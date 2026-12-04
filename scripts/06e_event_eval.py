@@ -55,6 +55,21 @@ def audit_extra():
     return out
 
 
+def label_note():
+    """Ghi chú nhãn đọc từ labels/audit_result.json của tập đang chấm (không viết cứng; trước 30/11/2026 câu của event_eval
+    bị chép sang event_eval_2)."""
+    p = LAB / "audit_result.json"
+    if not p.exists():
+        return f"nhãn máy hai lượt (Claude), {EV.name}: chưa có kiểm định của người"
+    a = json.loads(p.read_text(encoding="utf-8"))
+    n = defaultdict(int)
+    for it in a["items"]:
+        n[it["verdict"]] += 1
+    names = {"dung": "Đúng", "sai": "Sai", "khong_chac": "Không chắc"}
+    parts = ", ".join(f"{c} {names.get(k, k)}" for k, c in n.items())
+    return f"nhãn máy hai lượt (Claude), {a.get('auditor', 'người')} kiểm định {len(a['items'])} thẻ ({parts}); tập {EV.name}"
+
+
 def gt_box(tr, tracks, f):
     """Hộp người nhãn ở khung gần f nhất (trong ±1 s) trên các track của người đó."""
     for d in range(0, int(tr["fps"]) + 1):
@@ -152,7 +167,7 @@ def main():
         g = gt.get(v, [])
         per_video[v] = {m: dict(E=score(alerts_e, g, spec_a[v], tr, fps, extra, v, m),
                                 frame=score(alerts_f, g, spec_a[v], tr, fps, extra, v, m)) for m in ("strict", "audit")}
-    res = dict(config=a.config, label_note="nhãn máy hai lượt (Claude), người dùng kiểm định 12/12 thẻ (11 Đúng, 1 Không chắc)",
+    res = dict(config=a.config, label_note=label_note(),
                baseline_note="theo khung = cùng trạng thái của hệ thống, mỗi khung-người có Thiếu là một cảnh báo (không phải A của 06)",
                per_video={v: {m: {k: {kk: vv for kk, vv in c.items() if kk != "lat"} | dict(mean_latency_s=round(float(np.mean(c["lat"])), 3) if c["lat"] else None)
                                   for k, c in x.items()} for m, x in pv.items()} for v, pv in per_video.items()}, summary={})

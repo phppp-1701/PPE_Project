@@ -147,6 +147,30 @@ def init_db():
     cur.execute("CREATE INDEX IF NOT EXISTS idx_events_session ON violation_events(session_id)")
     cur.execute("CREATE INDEX IF NOT EXISTS idx_feedback_event ON event_feedback(event_id)")
 
+    # Khôi phục danh sách PPE từng vi phạm cho dữ liệu cũ từng bị xóa rỗng `[]` khi auto-close `recovered`
+    cur.execute(
+        "SELECT event_id FROM violation_events "
+        "WHERE (missing_items IS NULL OR missing_items = '[]') "
+        "AND close_reason IN ('recovered', 'recovered_pending_admin')"
+    )
+    empty_rows = cur.fetchall()
+    for er in empty_rows:
+        cur.execute(
+            "SELECT missing_items FROM event_history WHERE event_id = ? AND missing_items != '[]'",
+            (er["event_id"],),
+        )
+        seen_ppe: set[str] = set()
+        for hr in cur.fetchall():
+            try:
+                seen_ppe.update(json.loads(hr["missing_items"]))
+            except Exception:
+                pass
+        if seen_ppe:
+            cur.execute(
+                "UPDATE violation_events SET missing_items = ? WHERE event_id = ?",
+                (json.dumps(sorted(seen_ppe)), er["event_id"]),
+            )
+
     conn.commit()
     conn.close()
 

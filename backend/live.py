@@ -14,6 +14,7 @@ Hai chế độ nguồn:
 """
 
 import copy
+import gc
 import importlib.util
 import json
 import os
@@ -28,6 +29,7 @@ from pathlib import Path
 os.environ.setdefault("YOLO_AUTOINSTALL", "False")   # không để Ultralytics tự cài gói
 
 import cv2
+import numpy as np
 import yaml
 
 from desktop.paths import (
@@ -86,6 +88,9 @@ def build_runtime_pipeline_config():
         by_ppe = cfg["part_cls"].get("weights_by_ppe") or {}
         cfg["part_cls"]["weights_by_ppe"] = {k: str(resolve_resource(v)) for k, v in by_ppe.items()}
     cfg["events"]["evidence_dir"] = str(get_evidence_dir())
+    cfg["events"]["auto_close_on_recover"] = bool(
+        (load_desktop_config().get("alerts") or {}).get("auto_close_on_recover", True)
+    )
     return cfg
 
 
@@ -306,19 +311,32 @@ def detect_frame_anomaly(frame):
     return None, None
 
 
+def _decode_clip_frame(frm):
+    if isinstance(frm, (bytes, bytearray, memoryview)):
+        arr = np.frombuffer(frm, dtype=np.uint8)
+        return cv2.imdecode(arr, cv2.IMREAD_COLOR)
+    return frm
+
+
 def _save_event_clip(frames, out_path: Path, fps: float = 15.0):
-    """Ghi danh sách khung hình BGR ra tệp MP4 nguyên tử qua tệp tạm (H.264/avc1 -> fallback mp4v)."""
+    """Ghi danh sách khung hình (JPEG bytes hoặc BGR ndarray) ra tệp MP4 nguyên tử (H.264/avc1 -> fallback mp4v)."""
     if not frames:
         return
     tmp_path = out_path.with_name(f".{out_path.stem}.tmp.mp4")
     try:
         out_path.parent.mkdir(parents=True, exist_ok=True)
-        h, w = frames[0].shape[:2]
+        first = _decode_clip_frame(frames[0])
+        if first is None:
+            return
+        h, w = first.shape[:2]
         safe_fps = max(1.0, min(60.0, float(fps)))
         for codec in ("avc1", "mp4v"):
             writer = cv2.VideoWriter(str(tmp_path), cv2.VideoWriter_fourcc(*codec), safe_fps, (w, h))
             if writer.isOpened():
-                for frm in frames:
+                for raw_frm in frames:
+                    frm = _decode_clip_frame(raw_frm)
+                    if frm is None:
+                        continue
                     if frm.shape[:2] != (h, w):
                         frm = cv2.resize(frm, (w, h))
                     writer.write(frm)
@@ -435,6 +453,8 @@ class LiveCamera:
         self.state, self.error, self.session_id = IDLE, None, None
         self.required, self.policy_version = [], None
         self._pending_policy = None
+        self._pending_auto_close = None
+        self._pending_external_closes = []
         self._stop = threading.Event()
         self._pause_event = threading.Event()
         self._pause_event.set()   # mặc định không tạm dừng (set = được chạy)
@@ -535,6 +555,22 @@ class LiveCamera:
         with self._lock:
             if self.state in (STARTING, RUNNING):
                 self._pending_policy = (list(required_ppe), policy_version)
+                return True
+        return False
+
+    def set_auto_close_on_recover(self, enabled: bool):
+        """Cập nhật tức thì tùy chọn tự đóng khi đeo lại PPE cho luồng đang chạy."""
+        with self._lock:
+            if self.state in (STARTING, RUNNING):
+                self._pending_auto_close = bool(enabled)
+                return True
+        return False
+
+    def mark_event_closed(self, event_id: str):
+        """Gỡ sự kiện vừa được Admin đóng thủ công khỏi EventManager đang chạy."""
+        with self._lock:
+            if self.state in (STARTING, RUNNING):
+                self._pending_external_closes.append(str(event_id))
                 return True
         return False
 
@@ -672,6 +708,14 @@ class LiveCamera:
             self._pipe = self.pipeline_factory(self.source_id, self.session_id, self._emit)
             self._pipe.set_required(self.required, self.policy_version, 0.0)   # danh sách theo nguồn (có thể rỗng)
             self.required = list(self._pipe.required)                          # thứ tự cố định theo cấu hình
+            ev_mgr = getattr(self._pipe, "events", None)
+            if ev_mgr is not None:
+                with self._lock:
+                    ac_val = self._pending_auto_close
+                    self._pending_auto_close = None
+                if ac_val is None:
+                    ac_val = bool((load_desktop_config().get("alerts") or {}).get("auto_close_on_recover", True))
+                ev_mgr.auto_close_on_recover = bool(ac_val)
             if self.source_type == "file":
                 if self._custom_capture_factory is not None and not self.file_path:
                     self._cap = self.capture_factory()
@@ -785,10 +829,21 @@ class LiveCamera:
     def _process_and_publish_frame(self, frame, t, draw, max_w, quality, win_s):
         with self._lock:
             pending, self._pending_policy = self._pending_policy, None
+            pending_ac, self._pending_auto_close = self._pending_auto_close, None
+            pending_ext = list(self._pending_external_closes)
+            self._pending_external_closes.clear()
         if pending is not None:
             self._pipe.set_required(pending[0], pending[1], t)
             with self._lock:
                 self.required, self.policy_version = self._pipe.required, pending[1]
+        ev_mgr = getattr(self._pipe, "events", None)
+        if ev_mgr is not None:
+            if pending_ac is not None:
+                ev_mgr.auto_close_on_recover = bool(pending_ac)
+            for ext_eid in pending_ext:
+                fn = getattr(ev_mgr, "mark_closed_external", None)
+                if callable(fn):
+                    fn(ext_eid)
         out = self._pipe.process(frame, t)
         open_ev_map = getattr(getattr(self._pipe, "events", None), "open", None) or {}
         persons_detail = summarize_persons_in_frame(out, self.required, open_ev_map)
@@ -797,9 +852,10 @@ class LiveCamera:
         h, w = img.shape[:2]
         if w > max_w:
             img = cv2.resize(img, (max_w, round(h * max_w / w)), interpolation=cv2.INTER_AREA)
-        frame_copy = img.copy()
         ready_clips = []
         ok, buf = cv2.imencode(".jpg", img, [cv2.IMWRITE_JPEG_QUALITY, quality])
+        clip_item = buf.tobytes() if ok else None
+        del img
         now = time.monotonic()
 
         # Kiểm tra bất thường camera mỗi ~0.5s (chống giật ngắn < 2.5s)
@@ -827,13 +883,14 @@ class LiveCamera:
                     self._anomaly_code = None
                     self._anomaly_label = None
                     self._anomaly_since = None
-            self._clip_buf.append(frame_copy)
-            for eid in list(self._pending_clips):
-                job = self._pending_clips[eid]
-                job["frames"].append(frame_copy)
-                job["remaining"] -= 1
-                if job["remaining"] <= 0:
-                    ready_clips.append(self._pending_clips.pop(eid))
+            if clip_item is not None:
+                self._clip_buf.append(clip_item)
+                for eid in list(self._pending_clips):
+                    job = self._pending_clips[eid]
+                    job["frames"].append(clip_item)
+                    job["remaining"] -= 1
+                    if job["remaining"] <= 0:
+                        ready_clips.append(self._pending_clips.pop(eid))
             self.frames += 1
             self.position_s = float(t)
             self.persons = len(out.get("tracks", out.get("persons", [])))
@@ -886,6 +943,9 @@ class LiveCamera:
             if not ok or frame is None:
                 # Đã đọc hết tệp video -> kết thúc phiên bình thường
                 return
+            fh, fw = frame.shape[:2]
+            if fw > 1920:
+                frame = cv2.resize(frame, (1920, round(fh * 1920 / fw)), interpolation=cv2.INTER_AREA)
 
             now = time.monotonic()
             with self._lock:
@@ -930,3 +990,18 @@ class LiveCamera:
             except Exception:
                 pass
             self._cap = None
+        with self._lock:
+            self._clip_buf.clear()
+            self._pending_clips.clear()
+            self._clipped_events.clear()
+            self._frame = None
+            self._jpeg = None
+            self._pipe = None
+        gc.collect()
+        torch_mod = sys.modules.get("torch")
+        if torch_mod is not None:
+            try:
+                if torch_mod.cuda.is_available():
+                    torch_mod.cuda.empty_cache()
+            except Exception:
+                pass

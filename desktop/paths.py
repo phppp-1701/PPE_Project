@@ -105,7 +105,7 @@ def load_base_desktop_config() -> dict[str, Any]:
             "camera": {"default_index": 0, "max_probe_index": 4, "backend": "dshow", "width": 1280, "height": 720},
             "processing": {"device": "auto", "dev_mode": False},
             "retention": {"keep_days": 30, "auto_cleanup": False, "low_disk_warn_gb": 2.0},
-            "alerts": {"sound_enabled": False, "realert_interval_s": 30, "toast_duration_ms": 5000},
+            "alerts": {"sound_enabled": False, "realert_interval_s": 30, "toast_duration_ms": 5000, "auto_close_on_recover": True},
             "logging": {"level": "INFO", "max_files": 7, "max_bytes": 5242880},
             "presets": [],
         }

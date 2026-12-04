@@ -824,6 +824,10 @@ def submit_feedback(event_id: str, fb: FeedbackSchema, request: Request):
 
     conn.commit()
     conn.close()
+    if fb.new_state == "closed":
+        for lv in _LIVES.values():
+            if lv.is_active():
+                lv.mark_event_closed(event_id)
     return {"status": "ok", "message": "Đã lưu đánh giá và cập nhật trạng thái sự kiện", "system_time": now}
 
 
@@ -961,7 +965,15 @@ def get_stats(source_id: Optional[str] = None, session_id: Optional[str] = None,
         elif st_name == "closed":
             closed_events += 1
 
-        reason_key = c_reason if (st_name == "closed" and c_reason) else "still_open"
+        reason_key = (
+            c_reason
+            if (st_name == "closed" and c_reason)
+            else (
+                c_reason
+                if (st_name == "pending_verification" and c_reason in ("session_ended_unverified", "recovered_pending_admin"))
+                else "still_open"
+            )
+        )
         close_reason_counts[reason_key] = close_reason_counts.get(reason_key, 0) + 1
 
         t_end = r["end_time"] if r["end_time"] is not None else (r["last_seen_time"] if r["last_seen_time"] is not None else r["confirmed_at"])
@@ -1015,7 +1027,8 @@ def get_stats(source_id: Optional[str] = None, session_id: Optional[str] = None,
     fb_filter = f"WHERE f.event_id IN (SELECT event_id FROM violation_events {where_clause})" if where_clause else ""
     cur.execute(
         f"""
-        SELECT f.feedback_type, f.false_alarm_items
+        SELECT f.feedback_type, f.false_alarm_items,
+               (SELECT ve.missing_items FROM violation_events ve WHERE ve.event_id = f.event_id) AS ev_missing_items
         FROM event_feedback f
         INNER JOIN (
             SELECT event_id, MAX(id) AS max_id FROM event_feedback GROUP BY event_id
@@ -1028,9 +1041,12 @@ def get_stats(source_id: Optional[str] = None, session_id: Optional[str] = None,
     for frow in cur.fetchall():
         ftype = frow["feedback_type"]
         fb_map[ftype] = fb_map.get(ftype, 0) + 1
-        if ftype == "false_alarm" and frow["false_alarm_items"]:
+        if ftype == "false_alarm":
             try:
-                for it in json.loads(frow["false_alarm_items"]):
+                fa_items = json.loads(frow["false_alarm_items"]) if frow["false_alarm_items"] else []
+                if not fa_items and frow["ev_missing_items"]:
+                    fa_items = json.loads(frow["ev_missing_items"])
+                for it in fa_items:
                     if it in false_alarm_by_ppe:
                         false_alarm_by_ppe[it] += 1
             except Exception:
@@ -1200,9 +1216,9 @@ def _live_event(kind, ev):
         close_reason = ev.get("close_reason")
         end_time = ev.get("end_time")
         change_type = kind
-        # P0-3: Khi kết thúc phiên mà sự kiện chưa được xác minh khắc phục (session_ended_unverified),
-        # giữ trạng thái 'pending_verification' (Chờ xác minh) thay vì tự động đóng.
-        if kind == "closed" and close_reason == "session_ended_unverified":
+        # P0-3: Khi kết thúc phiên (session_ended_unverified) hoặc khi Admin tắt tự đóng lúc đeo lại PPE
+        # (recovered_pending_admin), giữ trạng thái 'pending_verification' (Chờ xác minh) để Admin kiểm tra và tự đóng.
+        if kind == "closed" and close_reason in ("session_ended_unverified", "recovered_pending_admin"):
             ev_state = "pending_verification"
             change_type = "pending_verification"
         update_event(eid, EventPatchSchema(
@@ -1634,6 +1650,12 @@ def update_settings(request: Request, patch: dict[str, Any] = Body(...)):
     """Lưu cài đặt người dùng vào `%LOCALAPPDATA%\\PPEMonitor\\settings.yaml` (chỉ Admin)."""
     _require_admin(request)
     merged = save_user_settings(patch)
+    alerts_cfg = merged.get("alerts") or {}
+    if "auto_close_on_recover" in alerts_cfg:
+        ac_flag = bool(alerts_cfg["auto_close_on_recover"])
+        for lv in _LIVES.values():
+            if lv.is_active():
+                lv.set_auto_close_on_recover(ac_flag)
     return {
         "status": "ok",
         "message": "Đã lưu cài đặt hệ thống",

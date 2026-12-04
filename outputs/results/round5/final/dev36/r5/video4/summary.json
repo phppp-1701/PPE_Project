@@ -1,0 +1,49 @@
+{
+  "video": "D:\\KhoaLuan\\PPE_PROJECT\\data\\videos\\video4.mp4",
+  "session_id": "video4_20261128_131823",
+  "stage": "full",
+  "not_run_reason": null,
+  "frames": 349,
+  "video_fps": 30.0,
+  "resolution": [
+    1280,
+    720
+  ],
+  "elapsed_s": 22.16,
+  "pipeline_fps": 15.75,
+  "step_ms": {
+    "association": {
+      "p50": 0.28,
+      "p95": 0.36
+    },
+    "compliance": {
+      "p50": 1.67,
+      "p95": 1.95
+    },
+    "detector": {
+      "p50": 48.71,
+      "p95": 56.01
+    },
+    "parts": {
+      "p50": 22.31,
+      "p95": 27.46
+    },
+    "pose": {
+      "p50": 14.07,
+      "p95": 16.85
+    },
+    "temporal_events": {
+      "p50": 0.59,
+      "p95": 0.69
+    },
+    "tracker": {
+      "p50": 0.59,
+      "p95": 0.72
+    }
+  },
+  "events": 3,
+  "weights": "outputs/train/yolo11s_ppe6_c6_ft/weights/best.pt",
+  "imgsz": 960,
+  "config": "D:\\KhoaLuan\\PPE_PROJECT\\outputs\\results\\round5\\final\\pipeline_r5.yaml",
+  "note": "FPS toàn luồng gồm đọc khung, xử lý và vẽ/ghi video (nếu bật)"
+}

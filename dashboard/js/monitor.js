@@ -29,9 +29,12 @@ export const monitorState = {
   focusedSourceId: null,         // tile đang được xem trong Inspector
   tileSessions: {},              // source_id -> session_id đã gán vào img.src
   catalog: [],                   // danh mục camera từ /api/cameras
+  sourceNames: {},               // source_id -> tên hiển thị thân thiện (bao gồm nguồn VIDEO | ...)
   maxParallel: 4,
   liveSourceId: 'cam0',          // nguồn đang focus (quick policy áp vào nguồn này)
   liveSessionId: undefined,      // phiên của nguồn đang focus (tương thích events.js cũ)
+  lastSessionId: null,           // phiên chạy gần nhất (giữ hiển thị cảnh báo sau khi video chạy xong)
+  lastSourceType: null,
   activeSessionIds: new Set(),   // mọi phiên đang chạy (bộ lọc "live" của Nhật ký vi phạm)
   seenEventIds: new Set(),
   lastAlertAt: {},               // event_id -> timestamp (ms) lần nhắc gần nhất
@@ -66,8 +69,13 @@ function tileDomId(sourceId) {
 }
 
 function sourceName(sourceId) {
+  if (!sourceId) return '';
+  if (monitorState.sourceNames[sourceId]) return monitorState.sourceNames[sourceId];
   const item = monitorState.catalog.find((c) => c.source_id === sourceId);
-  return item ? item.name : sourceId;
+  if (item) return item.name;
+  const st = (monitorState.liveStatuses || []).find((s) => s.source_id === sourceId);
+  if (st && st.file_name) return `VIDEO | ${st.file_name}`;
+  return sourceId;
 }
 
 export async function initMonitorModule() {
@@ -305,12 +313,25 @@ export function switchSourceMode(mode) {
   const camControls = document.getElementById('mon-camera-picker-wrap');
   const fileControls = document.getElementById('mon-file-controls');
   const pauseBtn = document.getElementById('live-pause');
+  const phTitle = document.getElementById('stage-placeholder-title');
+  const phDesc = document.getElementById('stage-placeholder-desc');
 
   if (btnCam) btnCam.classList.toggle('active', monitorState.sourceMode === 'camera');
   if (btnFile) btnFile.classList.toggle('active', monitorState.sourceMode === 'file');
   if (camControls) camControls.style.display = monitorState.sourceMode === 'camera' ? 'inline-flex' : 'none';
   if (fileControls) fileControls.style.display = monitorState.sourceMode === 'file' ? 'inline-flex' : 'none';
   if (pauseBtn) pauseBtn.style.display = monitorState.sourceMode === 'file' ? 'inline-flex' : 'none';
+  if (phTitle && phDesc) {
+    if (monitorState.sourceMode === 'file') {
+      phTitle.textContent = 'Chế độ kiểm tra Tệp Video';
+      phDesc.textContent = monitorState.selectedFilePath
+        ? `Đã chọn tệp: ${monitorState.selectedFilePath.replace(/\\/g, '/').split('/').pop()}. Bấm "Bắt đầu giám sát" hoặc "Bật theo dõi" để chạy.`
+        : 'Bấm "Chọn tệp…" ở thanh công cụ phía trên để chọn video (.mp4, .avi, .mov) rồi bấm Bắt đầu.';
+    } else {
+      phTitle.textContent = 'Chưa có luồng camera đang chạy';
+      phDesc.textContent = 'Chọn camera (Fofu, Laptop, iVCam) ở thanh công cụ phía trên hoặc bấm Bắt đầu.';
+    }
+  }
 }
 
 export async function pickVideoFile() {
@@ -337,10 +358,18 @@ export function setSelectedVideoPath(pathStr) {
     display.textContent = parts[parts.length - 1] || pathStr;
     display.title = pathStr;
   }
+  if (monitorState.sourceMode === 'file') {
+    switchSourceMode('file');
+  }
 }
 
 export async function quickStartLive() {
-  // CTA từ empty-state: chưa tick cam nào thì tự chọn tất cả camera có sẵn rồi bật
+  // CTA từ empty-state: nếu đang chọn chế độ Tệp Video thì phát video đó, không tự bật 3 camera
+  if (monitorState.sourceMode === 'file') {
+    await startLive();
+    return;
+  }
+  // Chế độ Webcam: chưa tick cam nào thì tự chọn tất cả camera có sẵn rồi bật
   if (monitorState.selectedCameras.size === 0) {
     for (const c of monitorState.catalog) {
       if (!c.in_use) monitorState.selectedCameras.add(c.source_id);
@@ -360,13 +389,22 @@ export async function startLive() {
   if (errText) errText.textContent = '';
 
   if (monitorState.sourceMode === 'file') {
-    // Chế độ tệp video: một phiên như trước (hiển thị thành một tile trong lưới)
+    // Chế độ tệp video: tự dừng mọi luồng camera đang chạy để giải phóng GPU/VRAM, không đụng 3 cam
     if (!monitorState.selectedFilePath) {
       await pickVideoFile();
       if (!monitorState.selectedFilePath) {
         if (startBtn) startBtn.disabled = false;
         return;
       }
+    }
+    const runningCams = (monitorState.liveStatuses || []).filter(
+      (s) => s.source_type !== 'file' && (s.state === 'running' || s.state === 'starting' || s.state === 'error')
+    );
+    if (runningCams.length > 0) {
+      try {
+        await apiSend('/api/live/stop', 'POST');
+        showToast('Đã tự dừng các camera đang chạy để phát tệp video.', 'info');
+      } catch (_) { }
     }
     const modeSel = document.getElementById('mon-playback-mode');
     const payload = {
@@ -383,9 +421,20 @@ export async function startLive() {
       if (errText) errText.textContent = `Không khởi động được nguồn phát: ${err.message}`;
       if (errBanner) errBanner.style.display = 'flex';
     }
+    await loadCamerasList();
     await pollLive();
     if (startBtn) startBtn.disabled = false;
     return;
+  }
+
+  // Nếu đang phát tệp video mà chuyển sang bật Webcam thì dừng tệp video trước
+  const activeFiles = (monitorState.liveStatuses || []).filter(
+    (s) => s.source_type === 'file' && (s.state === 'running' || s.state === 'starting')
+  );
+  for (const fs of activeFiles) {
+    try {
+      await apiSend(`/api/live/stop?source_id=${encodeURIComponent(fs.source_id)}`, 'POST');
+    } catch (_) { }
   }
 
   // Chế độ camera: bật theo dõi mọi camera đã tick và chưa chạy
@@ -468,6 +517,8 @@ export async function stopLive(sourceId) {
         tile.remove();
       }
       monitorState.tileSessions = {};
+      monitorState.lastSessionId = null;
+      monitorState.lastSourceType = null;
     }
     const remaining = grid.querySelectorAll('.cam-tile');
     const placeholder = document.getElementById('live-placeholder');
@@ -562,19 +613,27 @@ export async function pollLive() {
   if (focused) {
     monitorState.liveSourceId = focused.source_id;
     monitorState.liveSessionId = focused.session_id;
+    if (focused.session_id) {
+      monitorState.lastSessionId = focused.session_id;
+      monitorState.lastSourceType = focused.source_type || 'camera';
+    }
+    if (focused.file_name && !monitorState.sourceNames[focused.source_id]) {
+      monitorState.sourceNames[focused.source_id] = `VIDEO | ${focused.file_name}`;
+    }
   } else {
     monitorState.liveSourceId = null;
     monitorState.liveSessionId = null;
   }
 
-  // tự đặt bộ lọc sự kiện về "live" khi một phiên mới xuất hiện
+  // tự đặt bộ lọc sự kiện về "live" khi người dùng chưa chủ động lọc (tránh ghi đè khi bấm từ Heatmap/Nhật ký)
   const filSession = document.getElementById('filter-session');
   if (filSession) {
     const hasNew = activeStatuses.some((s) => s.session_id && (s.state === 'running' || s.state === 'starting'));
-    if (hasNew && filSession.value !== 'live') {
+    const untouched = window.isSessionFilterUntouched ? window.isSessionFilterUntouched() : true;
+    if (hasNew && untouched && filSession.value !== 'live') {
       filSession.value = 'live';
       if (window.onSessionFilterAutoChanged) window.onSessionFilterAutoChanged(true);
-    } else if (!hasNew && !s_statusesHasAnySession(activeStatuses) && window.isSessionFilterUntouched && window.isSessionFilterUntouched()) {
+    } else if (!hasNew && !s_statusesHasAnySession(activeStatuses) && untouched) {
       filSession.value = '';
     }
     if (window.renderEventsTable) window.renderEventsTable();
@@ -871,7 +930,7 @@ function renderPersonsInspector(s) {
       }).join('');
 
       const actionBtn = p.event_id
-        ? `<button class="btn btn-sm" onclick="window.viewEvent('${p.event_id}')">Minh chứng</button>`
+        ? `<button class="btn btn-sm" onclick="window.viewEvent('${p.event_id}', { readOnly: true })">Minh chứng</button>`
         : '';
 
       return `
@@ -914,9 +973,9 @@ export async function acknowledgeLiveAlert(eventId, e) {
 }
 
 function formatDurationBadge(ev) {
-  const endT = ev.end_time || ev.last_seen_time || ev.confirmed_at || 0;
-  const startT = ev.start_time || ev.confirmed_at || 0;
-  const sec = Math.max(0, Math.round(endT - startT));
+  const endT = ev.end_time ?? ev.last_seen_time ?? ev.confirmed_at ?? 0;
+  const startT = ev.start_time ?? ev.confirmed_at ?? 0;
+  const sec = Math.max(0, Math.round(Number(endT) - Number(startT)));
   if (sec < 60) return `${sec}s`;
   const m = Math.floor(sec / 60);
   const s = sec % 60;
@@ -941,7 +1000,7 @@ export function renderLiveAlertFeed(allEvents) {
             `Phát hiện vi phạm mới (${sourceName(ev.source_id)}): Người #${ev.track_id} thiếu ${missText}`,
             'danger',
             'Xem',
-            () => window.viewEvent(ev.event_id)
+            () => window.viewEvent(ev.event_id, { readOnly: true })
           );
           if (monitorState.soundEnabled) {
             playAlertBeep('new');
@@ -959,7 +1018,7 @@ export function renderLiveAlertFeed(allEvents) {
             `Nhắc lại (${formatDurationBadge(ev)} · ${sourceName(ev.source_id)}): Người #${ev.track_id} vẫn thiếu ${missText}`,
             'danger',
             'Xem',
-            () => window.viewEvent(ev.event_id)
+            () => window.viewEvent(ev.event_id, { readOnly: true })
           );
           if (monitorState.soundEnabled) {
             playAlertBeep('reminder');
@@ -977,11 +1036,16 @@ export function renderLiveAlertFeed(allEvents) {
     monitorState.initialEventsLoaded = true;
   }
 
-  // Ưu tiên hiển thị sự kiện của các phiên đang chạy; nếu chưa chạy gì thì 8 sự kiện gần nhất
+  // Ưu tiên hiển thị sự kiện của các phiên đang chạy; nếu tệp video vừa phát xong thì giữ lại sự kiện của phiên đó
   const activeSessions = [...monitorState.activeSessionIds];
-  const sessionEvents = activeSessions.length
-    ? allEvents.filter((e) => activeSessions.includes(e.session_id))
-    : allEvents.slice(0, 8);
+  let sessionEvents;
+  if (activeSessions.length) {
+    sessionEvents = allEvents.filter((e) => activeSessions.includes(e.session_id));
+  } else if (monitorState.lastSourceType === 'file' && monitorState.lastSessionId) {
+    sessionEvents = allEvents.filter((e) => e.session_id === monitorState.lastSessionId);
+  } else {
+    sessionEvents = allEvents.slice(0, 8);
+  }
 
   if (countBadge) {
     countBadge.textContent = String(sessionEvents.length).padStart(2, '0');
@@ -1010,6 +1074,8 @@ export function renderLiveAlertFeed(allEvents) {
 
       const missNames = ev.missing_items.length
         ? ev.missing_items.map((k) => PPE_META[k]?.name || k).join(', ')
+        : ev.close_reason === 'recovered' || ev.close_reason === 'recovered_pending_admin'
+        ? 'Đã khắc phục'
         : 'Chờ xác minh mục còn lại';
 
       const durBadge = formatDurationBadge(ev);
@@ -1030,7 +1096,7 @@ export function renderLiveAlertFeed(allEvents) {
           : '';
 
       const timeSub = isVideoFileSource(ev)
-        ? `${fmtTimeShort(ev.system_time)} · Video ${fmtVideoTime(ev.confirmed_at)}`
+        ? `${fmtTimeShort(ev.system_time)} · Video ${fmtVideoTime(ev.confirmed_at)} · Kéo dài ${durBadge}`
         : `${fmtTimeShort(ev.system_time)} · Kéo dài ${durBadge}`;
 
       return `
@@ -1043,7 +1109,7 @@ export function renderLiveAlertFeed(allEvents) {
             <div>${stBadge}</div>
           </div>
           <div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end;">
-            <button class="btn btn-sm" onclick="window.viewEvent('${ev.event_id}')">Chi tiết</button>
+            <button class="btn btn-sm" onclick="window.viewEvent('${ev.event_id}', { readOnly: true })">Chi tiết</button>
             ${ackBtn}
           </div>
         </div>
