@@ -100,6 +100,23 @@ const VIEW_METADATA = {
 };
 
 let policySaveTimer = null;
+let policySaveInFlight = false;
+let policyLockUntil = 0;
+let policyPendingTarget = null;
+
+export function isPolicySyncLocked(sourceId = null, liveVersion = 0) {
+  if (policySaveTimer !== null || policySaveInFlight) return true;
+  const drawerOpen = document.getElementById('quick-policy-drawer')?.classList.contains('open');
+  if (drawerOpen && Date.now() < policyLockUntil) return true;
+  if (policyPendingTarget && sourceId && policyPendingTarget.sourceId === sourceId) {
+    if (policyPendingTarget.minVersion && (liveVersion || 0) < policyPendingTarget.minVersion) {
+      return Date.now() < policyLockUntil;
+    }
+    if (Date.now() < policyLockUntil) return true;
+    policyPendingTarget = null;
+  }
+  return Date.now() < policyLockUntil;
+}
 
 export function toggleSidebar() {
   const shell = document.getElementById('app-shell');
@@ -200,9 +217,11 @@ export async function refreshSourcesAndPolicies() {
 }
 
 export function getActivePolicySourceId() {
+  const onPolicyView = document.getElementById('view-policy')?.classList.contains('active');
   const polSel = document.getElementById('policy-source');
-  if (polSel && polSel.value) return polSel.value;
+  if (onPolicyView && polSel && polSel.value) return polSel.value;
   if (monitorState.focusedSourceId) return monitorState.focusedSourceId;
+  if (polSel && polSel.value) return polSel.value;
   if (monitorState.liveSourceId) return monitorState.liveSourceId;
   return 'cam0';
 }
@@ -269,7 +288,8 @@ export function onPolicyCheckboxToggle(ppeKey, fromQuick = false) {
     }
   }
   syncPolicyCheckboxes(PPE_KEYS.filter((p) => document.getElementById(`pol-${p}`)?.checked));
-  schedulePolicySave();
+  policyLockUntil = Date.now() + 2500;
+  schedulePolicySave(300);
 }
 
 export function applyPolicyPreset(items, confirmEmpty = false) {
@@ -280,32 +300,46 @@ export function applyPolicyPreset(items, confirmEmpty = false) {
     if (!ok) return;
   }
   syncPolicyCheckboxes(items);
-  schedulePolicySave();
+  policyLockUntil = Date.now() + 2500;
+  schedulePolicySave(100);
 }
 
-export function schedulePolicySave() {
+export function schedulePolicySave(delayMs = 350) {
   updatePolicyNoteText('Đang lưu quy định…');
   clearTimeout(policySaveTimer);
-  policySaveTimer = setTimeout(savePolicyNow, 500);
+  policySaveTimer = setTimeout(() => {
+    policySaveTimer = null;
+    savePolicyNow();
+  }, delayMs);
 }
 
 export async function savePolicyNow() {
   const src = getActivePolicySourceId();
   const items = PPE_KEYS.filter((p) => document.getElementById(`pol-${p}`)?.checked);
+  policySaveInFlight = true;
+  policyLockUntil = Date.now() + 2500;
+  policyPendingTarget = { sourceId: src, requiredPpe: items, minVersion: 0 };
   try {
     const data = await apiSend(`/api/sources/${encodeURIComponent(src)}/policy`, 'PUT', {
       required_ppe: items,
     });
-    syncPolicyCheckboxes(data.required_ppe || items);
+    const saved = data.required_ppe || items;
+    policyPendingTarget = { sourceId: src, requiredPpe: saved, minVersion: data.version || 0 };
+    policyLockUntil = Date.now() + 1800;
+    syncPolicyCheckboxes(saved);
     const msg = data.applied_live
-      ? `Đã áp dụng quy định v${data.version} (${items.length}/5 món) cho luồng đang chạy. Các sự kiện đang mở được đóng với lý do "Đổi quy định PPE".`
-      : `Đã lưu quy định v${data.version} (${items.length}/5 món) cho nguồn ${src}.`;
+      ? `Đã áp dụng quy định v${data.version} (${saved.length}/5 món) cho luồng đang chạy. Các sự kiện đang mở được đóng với lý do "Đổi quy định PPE".`
+      : `Đã lưu quy định v${data.version} (${saved.length}/5 món) cho nguồn ${src}.`;
     updatePolicyNoteText(msg);
-    showToast(`Đã áp dụng quy định PPE v${data.version} (${items.length}/5 trang bị).`, 'ok');
+    showToast(`Đã áp dụng quy định PPE v${data.version} (${saved.length}/5 trang bị).`, 'ok');
     pollLive();
   } catch (err) {
+    policyPendingTarget = null;
+    policyLockUntil = 0;
     updatePolicyNoteText(`Lỗi lưu quy định: ${err.message}`);
     showToast(`Lỗi lưu quy định: ${err.message}`, 'danger');
+  } finally {
+    policySaveInFlight = false;
   }
 }
 
@@ -1502,6 +1536,7 @@ Object.assign(window, {
   fetchData: fetchAllData,
   refreshSourcesAndPolicies,
   loadPolicy: loadPolicyForCurrentSource,
+  isPolicySyncLocked,
   syncPolicyCheckboxes,
   onPolicyCheckboxToggle,
   applyPolicyPreset,

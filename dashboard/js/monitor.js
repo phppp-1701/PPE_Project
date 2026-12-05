@@ -25,6 +25,9 @@ export const monitorState = {
   selectedFilePath: '',
   playbackMode: 'realtime',
   liveStatuses: [],              // trạng thái mọi nguồn từ /api/live/statuses
+  pollEpoch: 0,                  // bộ đếm tránh phản hồi pollLive cũ ghi đè sau khi bấm Dừng/Bật
+  stoppingAll: false,
+  stoppingSources: new Set(),
   selectedCameras: new Set(),    // source_id người dùng tick chọn theo dõi
   focusedSourceId: null,         // tile đang được xem trong Inspector
   tileSessions: {},              // source_id -> session_id đã gán vào img.src
@@ -413,14 +416,21 @@ export async function startLive() {
       mode: modeSel ? modeSel.value : 'realtime',
     };
     try {
-      await apiSend('/api/live/start', 'POST', payload);
+      const started = await apiSend('/api/live/start', 'POST', payload);
+      monitorState.stoppingAll = false;
+      if (started?.source_id) {
+        monitorState.stoppingSources.delete(started.source_id);
+        monitorState.focusedSourceId = started.source_id;
+        monitorState.liveSourceId = started.source_id;
+      }
       if (window.refreshSourcesAndPolicies) {
-        window.refreshSourcesAndPolicies();
+        await window.refreshSourcesAndPolicies();
       }
     } catch (err) {
       if (errText) errText.textContent = `Không khởi động được nguồn phát: ${err.message}`;
       if (errBanner) errBanner.style.display = 'flex';
     }
+    monitorState.pollEpoch += 1;
     await loadCamerasList();
     await pollLive();
     if (startBtn) startBtn.disabled = false;
@@ -451,6 +461,8 @@ export async function startLive() {
 
   let failures = [];
   for (const sid of targets) {
+    monitorState.stoppingAll = false;
+    monitorState.stoppingSources.delete(sid);
     try {
       await apiSend('/api/live/start', 'POST', { source: 'camera', source_id: sid });
     } catch (err) {
@@ -466,8 +478,9 @@ export async function startLive() {
     showToast(`Đã bật theo dõi ${targets.length} camera.`, 'ok');
   }
   if (window.refreshSourcesAndPolicies) {
-    window.refreshSourcesAndPolicies();
+    await window.refreshSourcesAndPolicies();
   }
+  monitorState.pollEpoch += 1;
   await loadCamerasList();
   await pollLive();
   if (startBtn) startBtn.disabled = false;
@@ -490,30 +503,38 @@ export async function togglePauseLive() {
 
 export async function stopLive(sourceId) {
   // Không truyền sourceId = dừng tất cả camera đang chạy (nút "Dừng tất cả")
-  try {
-    const qs = sourceId ? `?source_id=${encodeURIComponent(sourceId)}` : '';
-    await apiSend(`/api/live/stop${qs}`, 'POST');
-  } catch (err) {
-    console.error(err);
+  monitorState.pollEpoch += 1;
+  if (sourceId) {
+    monitorState.stoppingSources.add(sourceId);
+  } else {
+    monitorState.stoppingAll = true;
   }
-  if (sourceId && monitorState.focusedSourceId === sourceId) {
+
+  if (!sourceId || monitorState.focusedSourceId === sourceId) {
     monitorState.focusedSourceId = null;
   }
-  // Gỡ bỏ ngay tile trong giao diện để ẩn tức thì, không bị chớp ô đen
+
+  // Gỡ bỏ ngay tile và cắt luồng MJPEG trước khi chờ API stop để pollLive() không tự bật lại màn hình cũ
   const grid = document.getElementById('live-tiles');
   if (grid) {
     if (sourceId) {
       const tile = grid.querySelector(`.cam-tile[data-source="${CSS.escape(sourceId)}"]`);
       if (tile) {
         const img = tile.querySelector('img');
-        if (img) img.removeAttribute('src');
+        if (img) {
+          img.onerror = null;
+          img.removeAttribute('src');
+        }
         tile.remove();
-        delete monitorState.tileSessions[sourceId];
       }
+      delete monitorState.tileSessions[sourceId];
     } else {
       for (const tile of Array.from(grid.querySelectorAll('.cam-tile'))) {
         const img = tile.querySelector('img');
-        if (img) img.removeAttribute('src');
+        if (img) {
+          img.onerror = null;
+          img.removeAttribute('src');
+        }
         tile.remove();
       }
       monitorState.tileSessions = {};
@@ -525,7 +546,27 @@ export async function stopLive(sourceId) {
     if (placeholder) {
       placeholder.style.display = remaining.length ? 'none' : 'flex';
     }
+    if (!remaining.length) {
+      renderFileProgress(null);
+      renderPersonsInspector(null);
+    }
   }
+
+  try {
+    const qs = sourceId ? `?source_id=${encodeURIComponent(sourceId)}` : '';
+    await apiSend(`/api/live/stop${qs}`, 'POST');
+  } catch (err) {
+    console.error(err);
+  } finally {
+    if (sourceId) {
+      monitorState.stoppingSources.delete(sourceId);
+    } else {
+      monitorState.stoppingAll = false;
+      monitorState.stoppingSources.clear();
+    }
+    monitorState.pollEpoch += 1;
+  }
+
   await loadCamerasList();
   await pollLive();
   if (window.fetchAllData) {
@@ -589,13 +630,20 @@ export function updateSoundButtonUI() {
 }
 
 export async function pollLive() {
+  const myEpoch = monitorState.pollEpoch;
   let data;
   try {
     data = await apiGet('/api/live/statuses');
   } catch (_) {
     return;   // backend chưa sẵn sàng (desktop đang khởi động)
   }
-  const statuses = data.cameras || [];
+  // Bỏ qua kết quả cũ nếu người dùng vừa bấm Dừng hoặc Bật nguồn mới trong lúc request đang bay
+  if (myEpoch !== monitorState.pollEpoch) {
+    return;
+  }
+  const statuses = (data.cameras || []).filter(
+    (s) => !monitorState.stoppingAll && !monitorState.stoppingSources.has(s.source_id)
+  );
   // Lọc chỉ các nguồn đang hoạt động (starting, running, stopping) hoặc có lỗi cần báo (error)
   const activeStatuses = statuses.filter((s) => s.state && s.state !== 'idle');
   monitorState.liveStatuses = activeStatuses;
@@ -670,16 +718,22 @@ export async function pollLive() {
     pauseBtn.textContent = fileStatus && fileStatus.paused ? 'Tiếp tục' : 'Tạm dừng';
   }
 
-  // quy định nhanh: đồng bộ theo nguồn đang focus hoặc nguồn đang chọn ở Quy định PPE
-  if (focused && Array.isArray(focused.required_ppe)) {
-    const polSel = document.getElementById('policy-source');
-    if (polSel && [...polSel.options].some((o) => o.value === focused.source_id)) {
+  // quy định nhanh: đồng bộ theo nguồn đang focus, nhưng không ghi đè khi Admin đang thao tác sửa
+  // hoặc đang tự chọn nguồn khác ở màn hình Quy định PPE
+  const policyLocked = window.isPolicySyncLocked && focused
+    ? window.isPolicySyncLocked(focused.source_id, focused.policy_version)
+    : false;
+  const onPolicyView = document.getElementById('view-policy')?.classList.contains('active');
+  const polSel = document.getElementById('policy-source');
+  if (focused && Array.isArray(focused.required_ppe) && !policyLocked) {
+    if (!onPolicyView && polSel && [...polSel.options].some((o) => o.value === focused.source_id)) {
       polSel.value = focused.source_id;
     }
-    if (window.syncPolicyCheckboxes) {
+    const selMatchesFocused = !polSel || !polSel.value || polSel.value === focused.source_id;
+    if ((!onPolicyView || selMatchesFocused) && window.syncPolicyCheckboxes) {
       window.syncPolicyCheckboxes(focused.required_ppe);
     }
-  } else {
+  } else if (!focused) {
     const quickPolLabel = document.getElementById('quick-policy-summary');
     if (quickPolLabel) {
       const checkedCount = ['helmet', 'vest', 'gloves', 'goggles', 'boots'].filter(

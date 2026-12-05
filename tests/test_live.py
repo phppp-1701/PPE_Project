@@ -354,3 +354,27 @@ def test_ws_pushes_changes_and_live_status(client):
             if all(got.values()):
                 break
         assert all(got.values())
+
+
+def test_live_stop_clears_error_and_admin_edits_policy_while_running(client):
+    """Dừng khi nguồn ở trạng thái lỗi phải đưa hẳn về idle; Admin đổi PPE được ngay khi nguồn đang chạy."""
+    c, cam, _, _ = client
+    src = cam.source_id
+    tok = c.post("/api/auth/login", json={"username": "admin", "password": "1234"}).json()["token"]
+    hdr = {"X-Auth-Token": tok}
+
+    # Bắt đầu và xác nhận Admin chỉnh được quy định PPE khi nguồn đang chạy
+    c.post("/api/live/start")
+    assert wait_for(lambda: cam.state == RUNNING and cam.frames >= 3)
+    res = c.put(f"/api/sources/{src}/policy", json={"required_ppe": ["helmet", "boots"]}, headers=hdr)
+    assert res.status_code == 200 and res.json()["applied_live"] is True
+    assert wait_for(lambda: cam.required == ["helmet", "boots"])
+
+    # Mô phỏng nguồn rơi vào lỗi rồi bấm Dừng -> phải xóa error, trả về idle, /api/live/statuses rỗng
+    cam._fail("Lỗi mô phỏng")
+    assert wait_for(lambda: cam.state == "error")
+    assert len(c.get("/api/live/statuses").json()["cameras"]) == 1
+    c.post(f"/api/live/stop?source_id={src}")
+    st = cam.status()
+    assert st["state"] == IDLE and st["error"] is None
+    assert c.get("/api/live/statuses").json()["cameras"] == []

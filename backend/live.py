@@ -537,7 +537,7 @@ class LiveCamera:
     def stop(self, timeout=10.0):
         """Dừng phiên: đóng sự kiện đang mở (session_ended_unverified), tắt webcam / đóng tệp video."""
         with self._lock:
-            active = self.state in (STARTING, RUNNING)
+            active = self.state in (STARTING, RUNNING, STOPPING)
             if active:
                 self.state = STOPPING
                 self.paused = False
@@ -548,6 +548,17 @@ class LiveCamera:
         if active:
             for th in list(self._threads):
                 th.join(timeout)
+        # Khi người dùng chủ động bấm Dừng (kể cả khi nguồn đang ở trạng thái ERROR),
+        # đưa hẳn nguồn về IDLE và xóa thông báo lỗi cũ để tile không tự bật lại trên UI.
+        with self._lock:
+            still_alive = any(th.is_alive() for th in self._threads)
+            if not still_alive:
+                self.error = None
+                self.paused = False
+                self.persons = 0
+                self.persons_detail = []
+                self.state = IDLE
+                self._new_jpeg.notify_all()
         return self.status()   # gọi ngoài khóa: status() tự lấy khóa (Lock không lấy lại được)
 
     def set_policy(self, required_ppe, policy_version):
