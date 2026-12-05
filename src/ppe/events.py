@@ -15,11 +15,154 @@ ACTIVE, PENDING, CLOSED = "active", "pending_observation", "closed"
 _RV_MODULE = None
 
 
+def _compute_evidence_crop(h, w, box):
+    """Tính vùng crop quanh người vi phạm đủ ngữ cảnh đầu-chân và chỗ đặt banner."""
+    if not box or len(box) < 4 or h <= 0 or w <= 0:
+        return None
+    x1, y1, x2, y2 = [float(v) for v in box[:4]]
+    x1, x2 = max(0.0, min(w - 1.0, min(x1, x2))), max(0.0, min(float(w), max(x1, x2)))
+    y1, y2 = max(0.0, min(h - 1.0, min(y1, y2))), max(0.0, min(float(h), max(y1, y2)))
+    bw, bh = x2 - x1, y2 - y1
+    if bw < 4.0 or bh < 4.0:
+        return None
+
+    pad_x = max(bw * 0.48, 56.0)
+    pad_top = max(bh * 0.30, 88.0)
+    pad_bot = max(bh * 0.14, 32.0)
+
+    crop_h = min(float(h), max(bh + pad_top + pad_bot, 420.0))
+    crop_w = min(float(w), max(bw + 2.0 * pad_x, crop_h * 0.78, 340.0))
+
+    cx = 0.5 * (x1 + x2)
+    cy = 0.5 * ((y1 - pad_top) + (y2 + pad_bot))
+    cx1 = max(0.0, min(float(w) - crop_w, cx - 0.5 * crop_w))
+    cy1 = max(0.0, min(float(h) - crop_h, cy - 0.5 * crop_h))
+    ix1, iy1 = int(round(cx1)), int(round(cy1))
+    ix2, iy2 = min(w, max(ix1 + 1, int(round(cx1 + crop_w)))), min(h, max(iy1 + 1, int(round(cy1 + crop_h))))
+    if (ix2 - ix1) >= int(w * 0.96) and (iy2 - iy1) >= int(h * 0.96):
+        return None
+    ch = iy2 - iy1
+    scale = min(2.2, 600.0 / ch) if ch < 600 else 1.0
+    return ix1, iy1, ix2, iy2, scale
+
+
+def _shift_box(b, cx1, cy1, scale):
+    import numpy as np
+    arr = np.asarray(b, dtype=float)
+    return np.array(
+        [(arr[0] - cx1) * scale, (arr[1] - cy1) * scale, (arr[2] - cx1) * scale, (arr[3] - cy1) * scale],
+        dtype=float,
+    )
+
+
+def _zoom_out_for_track(out, tid, crop):
+    """Tạo bản sao tối giản của `out` chỉ giữ đúng người vi phạm `tid` trong tọa độ ảnh zoom."""
+    if out is None or crop is None:
+        return out
+    import numpy as np
+    from types import SimpleNamespace
+
+    cx1, cy1, cx2, cy2, scale = crop
+    tracks = []
+    for t in out.get("tracks", []):
+        if getattr(t, "track_id", None) != tid:
+            continue
+        tc = copy.copy(t)
+        tc.xyxy = _shift_box(t.xyxy, cx1, cy1, scale)
+        extra = getattr(t, "extra", None)
+        if isinstance(extra, dict):
+            tc.extra = dict(extra)
+            kps = extra.get("kps")
+            if kps is not None:
+                k_arr = np.asarray(kps, dtype=float).copy()
+                if k_arr.ndim == 2 and k_arr.shape[1] >= 2:
+                    k_arr[:, 0] = (k_arr[:, 0] - cx1) * scale
+                    k_arr[:, 1] = (k_arr[:, 1] - cy1) * scale
+                tc.extra["kps"] = k_arr.tolist()
+        tracks.append(tc)
+
+    ppe_list = []
+    assoc_orig = out.get("assoc")
+    assoc_copy = None
+    if assoc_orig is not None and hasattr(assoc_orig, "owned"):
+        tid_items = assoc_orig.owned.get(tid, {})
+        owned_copy = {}
+        id_map = {}
+        for key, dets in tid_items.items():
+            copied_dets = []
+            for d in dets:
+                dc = id_map.get(id(d))
+                if dc is None:
+                    dc = copy.copy(d)
+                    dc.xyxy = _shift_box(d.xyxy, cx1, cy1, scale)
+                    id_map[id(d)] = dc
+                    ppe_list.append(dc)
+                copied_dets.append(dc)
+            owned_copy[key] = copied_dets
+        assoc_copy = SimpleNamespace(owned={tid: owned_copy}, rejected=[])
+    else:
+        for d in out.get("ppe", []):
+            bx = getattr(d, "xyxy", None)
+            if bx is not None and bx[2] >= cx1 and bx[0] <= cx2 and bx[3] >= cy1 and bx[1] <= cy2:
+                dc = copy.copy(d)
+                dc.xyxy = _shift_box(bx, cx1, cy1, scale)
+                ppe_list.append(dc)
+
+    states_copy = {}
+    orig_st = (out.get("states") or {}).get(tid)
+    if isinstance(orig_st, dict):
+        st_tid = {}
+        for nm, val in orig_st.items():
+            vc = dict(val)
+            sides = val.get("sides")
+            if isinstance(sides, dict):
+                sides_c = {}
+                for sd, (state_v, det_v) in sides.items():
+                    if isinstance(det_v, dict) and det_v.get("held_box") is not None:
+                        dc = dict(det_v)
+                        dc["held_box"] = _shift_box(det_v["held_box"], cx1, cy1, scale)
+                        sides_c[sd] = (state_v, dc)
+                    else:
+                        sides_c[sd] = (state_v, det_v)
+                vc["sides"] = sides_c
+            st_tid[nm] = vc
+        states_copy[tid] = st_tid
+
+    zoomed = {
+        "tracks": tracks,
+        "lost": [],
+        "ppe": ppe_list,
+        "states": states_copy,
+        "display": {tid: dict((out.get("display") or {}).get(tid, {}))} if out.get("display") else {},
+    }
+    if assoc_copy is not None:
+        zoomed["assoc"] = assoc_copy
+    return zoomed
+
+
 def _draw_annotated_evidence(frame, box, ev, out=None, cfg=None):
     import cv2
-    img = frame.copy()
+
+    fh, fw = frame.shape[:2]
+    crop = _compute_evidence_crop(fh, fw, box)
+    if crop is not None:
+        cx1, cy1, cx2, cy2, scale = crop
+        patch = frame[cy1:cy2, cx1:cx2]
+        if scale > 1.01:
+            zw = max(1, int(round((cx2 - cx1) * scale)))
+            zh = max(1, int(round((cy2 - cy1) * scale)))
+            img = cv2.resize(patch, (zw, zh), interpolation=cv2.INTER_CUBIC)
+        else:
+            img = patch.copy()
+        draw_out = _zoom_out_for_track(out, ev.get("track_id"), crop)
+        draw_box = _shift_box(box, cx1, cy1, scale) if box is not None else None
+    else:
+        img = frame.copy()
+        draw_out = out
+        draw_box = box
+
     drawn = False
-    if out is not None and cfg is not None:
+    if draw_out is not None and cfg is not None:
         global _RV_MODULE
         try:
             if _RV_MODULE is None:
@@ -31,24 +174,33 @@ def _draw_annotated_evidence(frame, box, ev, out=None, cfg=None):
                     spec.loader.exec_module(m)
                     _RV_MODULE = m
             if _RV_MODULE is not None:
-                filtered_out = out
-                if "assoc" in out and out.get("ppe") and hasattr(_RV_MODULE, "box_status"):
-                    st = _RV_MODULE.box_status(out, cfg)
-                    filtered_out = dict(out, ppe=[d for d in out["ppe"] if st[id(d)][0] != "bac_bo"])
+                filtered_out = draw_out
+                if "assoc" in draw_out and draw_out.get("ppe") and hasattr(_RV_MODULE, "box_status"):
+                    st = _RV_MODULE.box_status(draw_out, cfg)
+                    filtered_out = dict(draw_out, ppe=[d for d in draw_out["ppe"] if st[id(d)][0] != "bac_bo"])
                 img = _RV_MODULE.draw(img, filtered_out, cfg, False)
                 drawn = True
         except Exception:
             pass
 
-    x1, y1, x2, y2 = [int(v) for v in box]
+    if draw_box is None:
+        return img
+
+    x1, y1, x2, y2 = [int(round(float(v))) for v in draw_box[:4]]
     h, w = img.shape[:2]
+    x1, x2 = max(0, min(w - 1, x1)), max(0, min(w - 1, x2))
+    y1, y2 = max(0, min(h - 1, y1)), max(0, min(h - 1, y2))
+
     tag_map = {"helmet": "Mu", "vest": "Ao", "gloves": "Gang", "goggles": "Kinh", "boots": "Ung"}
     missing_vi = [tag_map.get(m, m).upper() for m in ev.get("missing_items", [])]
     label = f"VI PHAM ID {ev['track_id']}: THIEU {', '.join(missing_vi) if missing_vi else 'PPE'}"
     s = max(0.5, h / 1080 * 0.75)
-    (tw, th), base = cv2.getTextSize(label, cv2.FONT_HERSHEY_SIMPLEX, s, 2)
+    (tw, th), _ = cv2.getTextSize(label, cv2.FONT_HERSHEY_SIMPLEX, s, 2)
+    if tw + 16 > w and tw > 0:
+        s = max(0.36, s * (w - 16) / tw)
+        (tw, th), _ = cv2.getTextSize(label, cv2.FONT_HERSHEY_SIMPLEX, s, 2)
     banner_h = th + 10
-    bx1 = max(0, x1)
+    bx1 = max(0, min(max(0, w - tw - 14), x1))
     if drawn:
         s_tag = max(0.45, h / 1080 * 0.7)
         (_, tag_th), tag_base = cv2.getTextSize("ID 0 (0.99)", cv2.FONT_HERSHEY_SIMPLEX, s_tag, 1)

@@ -92,3 +92,41 @@ def test_min_valid_frac_blocks_sparse_missing():
         tc = TemporalConfirmer(params=dict(base, min_valid_frac_on=frac))
         got = any(tc.update(t, 1, "goggles", s).missing_confirmed for t, s in seq)
         assert got == expect
+
+
+def test_evidence_image_zooms_violator_without_mutating_frame():
+    """Ảnh minh chứng phải zoom vào người vi phạm, loại người khác và không làm biến dạng out/frame gốc."""
+    from types import SimpleNamespace
+    import numpy as np
+    from ppe import load_config
+    from ppe.events import _draw_annotated_evidence
+
+    cfg = load_config("configs/pipeline.yaml")
+    frame = np.zeros((1080, 1920, 3), dtype=np.uint8)
+    # Đánh dấu màu riêng tại vùng người 1 (góc dưới trái) và người 2 (góc trên phải)
+    frame[500:950, 200:450] = (0, 255, 0)
+    frame[120:420, 1300:1460] = (200, 180, 160)
+
+    t1 = SimpleNamespace(track_id=1, xyxy=np.array([200.0, 500.0, 450.0, 950.0]), confident=True, det_conf=0.95, extra={})
+    t2 = SimpleNamespace(track_id=2, xyxy=np.array([1300.0, 120.0, 1460.0, 420.0]), confident=True, det_conf=0.89, extra={})
+    out = {
+        "tracks": [t1, t2],
+        "lost": [],
+        "ppe": [],
+        "assoc": SimpleNamespace(owned={1: {}, 2: {}}, reason={}),
+        "states": {
+            1: {"helmet": {"state": HAVE, "sides": {None: (HAVE, {"has": True})}}},
+            2: {"helmet": {"state": MISSING, "sides": {None: (MISSING, {"has": False})}}},
+        },
+        "display": {},
+    }
+    ev = {"track_id": 2, "missing_items": ["helmet"]}
+
+    zoom = _draw_annotated_evidence(frame, [1300.0, 120.0, 1460.0, 420.0], ev, out=out, cfg=cfg)
+    zh, zw = zoom.shape[:2]
+    assert zw < 1920 and zh < 1080
+    # Vùng xanh của người 1 không lọt vào ảnh minh chứng của người 2
+    assert not np.any((zoom[:, :, 1] == 255) & (zoom[:, :, 0] == 0) & (zoom[:, :, 2] == 0))
+    # Hệ tọa độ gốc dùng cho video trực tiếp không bị sửa đổi
+    assert t2.xyxy.tolist() == [1300.0, 120.0, 1460.0, 420.0]
+    assert frame[500, 200].tolist() == [0, 255, 0]
