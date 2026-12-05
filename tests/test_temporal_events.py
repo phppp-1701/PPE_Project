@@ -122,7 +122,7 @@ def test_evidence_image_zooms_violator_without_mutating_frame():
     }
     ev = {"track_id": 2, "missing_items": ["helmet"]}
 
-    zoom = _draw_annotated_evidence(frame, [1300.0, 120.0, 1460.0, 420.0], ev, out=out, cfg=cfg)
+    zoom = _draw_annotated_evidence(frame, t2.xyxy, ev, out=out, cfg=cfg)
     zh, zw = zoom.shape[:2]
     assert zw < 1920 and zh < 1080
     # Vùng xanh của người 1 không lọt vào ảnh minh chứng của người 2

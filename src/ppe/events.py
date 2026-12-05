@@ -17,7 +17,7 @@ _RV_MODULE = None
 
 def _compute_evidence_crop(h, w, box):
     """Tính vùng crop quanh người vi phạm đủ ngữ cảnh đầu-chân và chỗ đặt banner."""
-    if not box or len(box) < 4 or h <= 0 or w <= 0:
+    if box is None or len(box) < 4 or h <= 0 or w <= 0:
         return None
     x1, y1, x2, y2 = [float(v) for v in box[:4]]
     x1, x2 = max(0.0, min(w - 1.0, min(x1, x2))), max(0.0, min(float(w), max(x1, x2)))
