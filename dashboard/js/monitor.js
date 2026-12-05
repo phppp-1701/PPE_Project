@@ -569,6 +569,10 @@ export async function stopLive(sourceId) {
 
   await loadCamerasList();
   await pollLive();
+  if (!monitorState.activeSessionIds.size) {
+    monitorState.lastSessionId = null;
+    monitorState.lastSourceType = null;
+  }
   if (window.fetchAllData) {
     window.fetchAllData();
   }
@@ -1090,7 +1094,8 @@ export function renderLiveAlertFeed(allEvents) {
     monitorState.initialEventsLoaded = true;
   }
 
-  // Ưu tiên hiển thị sự kiện của các phiên đang chạy; nếu tệp video vừa phát xong thì giữ lại sự kiện của phiên đó
+  // Chỉ hiển thị sự kiện của các phiên đang chạy (hoặc tệp video vừa phát xong trước khi bấm Dừng);
+  // khi đã dừng toàn bộ camera/video thì ẩn danh sách trực tiếp để tránh nhầm với dữ liệu lịch sử trong Nhật ký
   const activeSessions = [...monitorState.activeSessionIds];
   let sessionEvents;
   if (activeSessions.length) {
@@ -1098,7 +1103,7 @@ export function renderLiveAlertFeed(allEvents) {
   } else if (monitorState.lastSourceType === 'file' && monitorState.lastSessionId) {
     sessionEvents = allEvents.filter((e) => e.session_id === monitorState.lastSessionId);
   } else {
-    sessionEvents = allEvents.slice(0, 8);
+    sessionEvents = [];
   }
 
   if (countBadge) {
@@ -1109,7 +1114,7 @@ export function renderLiveAlertFeed(allEvents) {
     container.innerHTML = `<div class="dock-empty">${
       activeSessions.length
         ? 'Chưa ghi nhận sự kiện vi phạm nào trong các phiên hiện tại.'
-        : 'Chưa có sự kiện vi phạm nào.'
+        : 'Chưa có phiên giám sát đang chạy. Xem lịch sử tại Nhật ký vi phạm.'
     }</div>`;
     return;
   }

@@ -353,6 +353,8 @@ let statsTrendTouched = false;
 let statsBreakdownMode = 'duration'; // 'duration' | 'shift'
 let statsAiMode = 'ppe_quality';     // 'ppe_quality' | 'lifecycle'
 let lastStatsPayload = null;
+let lastStatsSignature = null;
+let lastStatsQueryKey = null;
 const chartRegistry = {};
 
 const CHART_COLORS = {
@@ -915,7 +917,7 @@ function renderAiQualityChart(stats) {
   });
 }
 
-export async function loadStatsView({ withLoading = false } = {}) {
+export async function loadStatsView({ withLoading = false, force = false } = {}) {
   const chartIds = ['stats-trend-chart', 'stats-breakdown-chart', 'stats-heatmap-chart', 'stats-ai-chart'];
   if (withLoading) {
     chartIds.forEach((cid) => {
@@ -933,8 +935,13 @@ export async function loadStatsView({ withLoading = false } = {}) {
     const qs = new URLSearchParams();
     if (srcFilter) qs.set('source_id', srcFilter);
     if (statsDaysFilter !== null) qs.set('days', String(statsDaysFilter));
-    const stats = await apiGet(`/api/stats${qs.toString() ? `?${qs.toString()}` : ''}`);
+    const queryKey = qs.toString();
+    const stats = await apiGet(`/api/stats${queryKey ? `?${queryKey}` : ''}`);
+    const sig = JSON.stringify(stats);
+    const unchanged = !force && !withLoading && sig === lastStatsSignature && queryKey === lastStatsQueryKey;
     lastStatsPayload = stats;
+    lastStatsSignature = sig;
+    lastStatsQueryKey = queryKey;
     chartIds.forEach((cid) => getOrInitChart(cid)?.hideLoading());
 
     const setTxt = (id, val) => {
@@ -977,6 +984,10 @@ export async function loadStatsView({ withLoading = false } = {}) {
     if (sbActive) {
       sbActive.textContent = String(activeEv);
       sbActive.style.color = activeEv > 0 ? 'var(--status-danger)' : 'var(--text-secondary)';
+    }
+
+    if (unchanged) {
+      return;
     }
 
     renderTrendChart(stats);
@@ -1313,7 +1324,11 @@ export function filterHelpTopics() {
    ========================================================================== */
 
 export async function fetchAllData() {
-  await Promise.all([loadStatsView(), loadEventsAndSessions()]);
+  // Chỉ làm mới danh sách sự kiện & badge nền; tránh tự vẽ lại biểu đồ Thống kê gây giật/tắt tooltip khi đang xem
+  await loadEventsAndSessions();
+  if (!document.getElementById('view-stats')?.classList.contains('active')) {
+    await loadStatsView();
+  }
 }
 
 function startClockTicker() {
