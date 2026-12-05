@@ -1,6 +1,6 @@
 # Hệ thống giám sát và cảnh báo thiếu trang bị bảo hộ cá nhân trong xưởng lao động (IUH PPE)
 
-Khóa luận tốt nghiệp của nhóm **Hoàng Định Huy — Hoàng Phương** (ĐH Công nghiệp TP.HCM — IUH).
+Khóa luận tốt nghiệp của nhóm **Hoàng Đình Huy — Phạm Trương Hoàng Phương** (ĐH Công nghiệp TP.HCM — IUH).
 
 Hệ thống nhận diện người và 5 trang bị bảo hộ cá nhân (**6 lớp**: người, mũ bảo hộ, áo phản quang, găng tay, kính bảo hộ, ủng/giày bảo hộ) bằng **YOLO11s (`c6_ft` + zoom)**, theo dõi từng đối tượng bằng **ByteTrack + bộ ổn định ID**, suy luận 3 trạng thái (**Có / Thiếu / Chưa xác định** với `YOLO11n-pose` và `YOLO11n-cls`), lọc vi phạm qua cửa sổ thời gian (`T_on = 5,0s`, `T_off = 2,0s`), ghi nhận vòng đời sự kiện và phát cảnh báo trên **Ứng dụng Desktop Windows (FastAPI + SQLite + WebSocket + pywebview)**.
 
