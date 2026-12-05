@@ -27,7 +27,7 @@ export const eventsState = {
   currentPage: 1,
   pageSize: 50,
   sessionFilterTouched: false,
-  hasSearched: false,
+  hasSearched: true,
   currentEventData: null,
   currentFrameIdx: 0,
   currentModalReadOnly: false,
@@ -139,7 +139,7 @@ export function resetEventFilters() {
   const ses = document.getElementById('filter-session');
   if (ses) ses.value = '';
   eventsState.sessionFilterTouched = true;
-  eventsState.hasSearched = false;
+  eventsState.hasSearched = true;
   eventsState.currentPage = 1;
   renderEventsTable();
 }

@@ -677,19 +677,9 @@ export async function pollLive() {
     monitorState.liveSessionId = null;
   }
 
-  // tự đặt bộ lọc sự kiện về "live" khi người dùng chưa chủ động lọc (tránh ghi đè khi bấm từ Heatmap/Nhật ký)
-  const filSession = document.getElementById('filter-session');
-  if (filSession) {
-    const hasNew = activeStatuses.some((s) => s.session_id && (s.state === 'running' || s.state === 'starting'));
-    const untouched = window.isSessionFilterUntouched ? window.isSessionFilterUntouched() : true;
-    if (hasNew && untouched && filSession.value !== 'live') {
-      filSession.value = 'live';
-      if (window.onSessionFilterAutoChanged) window.onSessionFilterAutoChanged(true);
-    } else if (!hasNew && !s_statusesHasAnySession(activeStatuses) && untouched) {
-      filSession.value = '';
-    }
-    if (window.renderEventsTable) window.renderEventsTable();
-  }
+  // Giữ nguyên bộ lọc Nhật ký vi phạm ở "Tất cả các phiên" (hoặc theo lựa chọn tay của người dùng)
+  // để lịch sử vi phạm luôn hiển thị đầy đủ; chỉ lọc tự động ở khung Sự kiện vi phạm gần nhất.
+  if (window.renderEventsTable) window.renderEventsTable();
 
   renderAllTiles(activeStatuses);
   renderPersonsInspector(focused);
